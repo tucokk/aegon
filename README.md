@@ -33,7 +33,7 @@ O backlog fica no [board do Jira](https://aegonbank.atlassian.net/jira/software/
 - O milestone em andamento é filtrado pela label `MIL-01`. As labels `spi` e `accounts` filtram por módulo.
 - Épicos e tarefas têm a ordem de execução no título (épico `1.`, tarefa `1.1`). As dependências são links `Blocks`, e uma tarefa bloqueada aparece sinalizada no board.
 - As subtarefas são os passos de cada tarefa, e cada tarefa indica em Referências onde está o contexto (`docs/pix/` e as notas em `.obsidian/Pix/Pix/`).
-- O panorama de todos os milestones (M1 a M7) está no canvas `.obsidian/Pix/Pix/Desenvolvimento/Milestone/Milestones Aegon.canvas`. Hoje só o M1 tem épicos no Jira.
+- O panorama de todos os milestones (M1 a M7) está no canvas `.obsidian/Pix/Aegon/Milestones Aegon.canvas`. Hoje só o M1 tem épicos no Jira.
 
 ---
 
