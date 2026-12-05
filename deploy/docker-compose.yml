@@ -1,0 +1,52 @@
+services:
+  aegon.api:
+    build:
+      context: ..
+      dockerfile: src/API/Aegon.Api/Dockerfile
+    ports:
+      - "5141:8080"
+    environment:
+      # A API aplica as migrations só em Development.
+      - ASPNETCORE_ENVIRONMENT=Development
+      # Dentro da rede do compose, os serviços são acessados pelo nome do serviço, não por localhost.
+      - ConnectionStrings__Database=Host=aegon.database;Port=5432;Database=aegon;Username=postgres;Password=postgres;Include Error Detail=true
+      - ConnectionStrings__Cache=aegon.redis:6379
+      # O índice 1 de WriteTo é o sink do Seq no appsettings.Development.json.
+      - Serilog__WriteTo__1__Args__serverUrl=http://aegon.seq:5341
+    depends_on:
+      aegon.database:
+        condition: service_healthy
+      aegon.redis:
+        condition: service_started
+      aegon.seq:
+        condition: service_started
+    restart: unless-stopped
+
+  aegon.database:
+    image: postgres:17
+    environment:
+      - POSTGRES_DB=aegon
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - aegon-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d aegon"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  aegon.redis:
+    image: redis:latest
+    restart: unless-stopped
+
+  aegon.seq:
+    image: datalust/seq:latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SEQ_FIRSTRUN_ADMINPASSWORD=admin
+    restart: unless-stopped
+
+volumes:
+  aegon-db:
