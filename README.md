@@ -307,32 +307,46 @@ Os jobs herdam de `BaseJob<TJob>`, e os de intervalo ou cron herdam de `Interval
 ### Estrutura de pastas
 
 ```
-Aegon.slnx                    solução
-Directory.Build.props         configurações comuns (net11.0, nullable, analyzers)
-Directory.Packages.props      versões centralizadas dos pacotes NuGet
-docker-compose.yml            infraestrutura local
-src/
-  API/Aegon.Api/              host: Program.cs, Dockerfile, configurações e launchSettings
-  Common/                     blocos compartilhados (Domain, Application, Infrastructure, Presentation)
-  Modules/
-    Example/                  módulo de exemplo (entidade Item)
-      Aegon.Modules.Example.Domain
-      Aegon.Modules.Example.Application
-      Aegon.Modules.Example.Infrastructure
-      Aegon.Modules.Example.Presentation
-      Aegon.Modules.Example.IntegrationEvents
-      Aegon.Modules.Example.Domain.UnitTests
-      Aegon.Modules.Example.Application.UnitTests
-      Aegon.Modules.Example.IntegrationTests
-      Aegon.Modules.Example.ArchitectureTests
-test/
-  Aegon.ArchitectureTests     regras de arquitetura da solução inteira
-.bruno/                       coleção do Bruno (API/ pública, Modules/ internas)
-.claude/
-  agents/                     subagentes de pesquisa do Pix (SPI e DICT)
-  skills/                     skills do projeto (bruno-collection, obsidian-mcp-setup)
-docs/pix/                     acervo oficial do Pix (índice em docs/pix/README.md)
-.obsidian/Pix/                vault do Obsidian com o conhecimento do Pix
+Aegon/
+|-- src/
+|   |-- API/
+|   |   `-- Aegon.Api/                  host: Program.cs, Dockerfile e configurações
+|   |-- Common/                         blocos compartilhados entre os módulos
+|   |   |-- Aegon.Common.Domain
+|   |   |-- Aegon.Common.Application
+|   |   |-- Aegon.Common.Infrastructure
+|   |   `-- Aegon.Common.Presentation
+|   `-- Modules/
+|       `-- Example/                    módulo de exemplo (entidade Item)
+|           |-- Aegon.Modules.Example.Domain
+|           |-- Aegon.Modules.Example.Application
+|           |-- Aegon.Modules.Example.Infrastructure
+|           |-- Aegon.Modules.Example.Presentation
+|           |-- Aegon.Modules.Example.IntegrationEvents
+|           |-- Aegon.Modules.Example.Domain.UnitTests
+|           |-- Aegon.Modules.Example.Application.UnitTests
+|           |-- Aegon.Modules.Example.IntegrationTests
+|           `-- Aegon.Modules.Example.ArchitectureTests
+|-- test/
+|   `-- Aegon.ArchitectureTests         regras de arquitetura da solução inteira
+|-- deploy/
+|   `-- docker-compose.yml              stack completa, com a API
+|-- docs/
+|   |-- architecture/                   diagramas da arquitetura (SVG)
+|   `-- pix/                            acervo oficial do Pix
+|-- .bruno/                             coleção do Bruno (API/ pública, Modules/ internas)
+|-- .claude/
+|   |-- agents/                         subagentes de pesquisa do Pix (SPI e DICT)
+|   `-- skills/                         bruno-collection, create-new-module, obsidian-mcp-setup
+|-- .github/
+|   `-- pull_request_template.md        modelo de descrição de PR
+|-- .obsidian/Pix/                      vault do Obsidian com o conhecimento do Pix
+|-- Aegon.slnx                          solução
+|-- Directory.Build.props               configurações comuns (net11.0, nullable, analyzers)
+|-- Directory.Packages.props            versões centralizadas dos pacotes NuGet
+|-- docker-compose.yml                  infraestrutura local (PostgreSQL, Redis, Seq)
+|-- CLAUDE.md                           guia para o Claude Code
+`-- README.md
 ```
 
 ---
