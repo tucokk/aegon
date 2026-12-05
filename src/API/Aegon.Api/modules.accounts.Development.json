@@ -1,0 +1,8 @@
+{
+  "Accounts": {
+    "Outbox": {
+      "IntervalInSeconds": 15,
+      "BatchSize": 20
+    }
+  }
+}

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Aegon.Modules.Accounts.Application.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Aegon.Common.Application\Aegon.Common.Application.csproj" />
+    <ProjectReference Include="..\Aegon.Modules.Accounts.Domain\Aegon.Modules.Accounts.Domain.csproj" />
+    <ProjectReference Include="..\Aegon.Modules.Accounts.IntegrationEvents\Aegon.Modules.Accounts.IntegrationEvents.csproj" />
+  </ItemGroup>
+
+</Project>

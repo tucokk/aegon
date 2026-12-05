@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\..\Common\Aegon.Common.Infrastructure\Aegon.Common.Infrastructure.csproj" />
+      <ProjectReference Include="..\..\..\Common\Aegon.Common.Presentation\Aegon.Common.Presentation.csproj" />
+      <ProjectReference Include="..\Aegon.Modules.Accounts.Application\Aegon.Modules.Accounts.Application.csproj" />
+      <ProjectReference Include="..\Aegon.Modules.Accounts.Presentation\Aegon.Modules.Accounts.Presentation.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+    </ItemGroup>
+
+</Project>

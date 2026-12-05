@@ -6,6 +6,7 @@ using Aegon.Common.Application;
 using Aegon.Common.Infrastructure;
 using Aegon.Common.Presentation.Endpoints;
 using Aegon.Modules.Example.Infrastructure;
+using Aegon.Modules.Accounts.Infrastructure;
 using Aegon.Modules.Spi.Infrastructure;
 using Scalar.AspNetCore;
 using Serilog;
@@ -22,7 +23,8 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddApplication([
     Aegon.Modules.Example.Application.AssemblyReference.Assembly,
-    Aegon.Modules.Spi.Application.AssemblyReference.Assembly
+    Aegon.Modules.Spi.Application.AssemblyReference.Assembly,
+    Aegon.Modules.Accounts.Application.AssemblyReference.Assembly
 ]);
 
 string databaseConnectionString = builder.Configuration.GetConnectionString("Database")!;
@@ -35,7 +37,7 @@ builder.Services.AddInfrastructure(
     redisConnectionString);
 
 builder.Configuration.AddModuleConfiguration(
-    ["example", "spi"]);
+    ["example", "spi", "accounts"]);
 
 builder.Services.AddHealthChecks()
     .AddNpgSql(databaseConnectionString)
@@ -43,6 +45,7 @@ builder.Services.AddHealthChecks()
 
 builder.Services.AddExampleModule(builder.Configuration);
 builder.Services.AddSpiModule(builder.Configuration);
+builder.Services.AddAccountsModule(builder.Configuration);
 
 var app = builder.Build();
 

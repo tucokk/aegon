@@ -24,10 +24,15 @@ COPY ["src/Modules/Example/Aegon.Modules.Example.Infrastructure/Aegon.Modules.Ex
 COPY ["src/Modules/Example/Aegon.Modules.Example.IntegrationEvents/Aegon.Modules.Example.IntegrationEvents.csproj", "src/Modules/Example/Aegon.Modules.Example.IntegrationEvents/"]
 COPY ["src/Modules/Example/Aegon.Modules.Example.Presentation/Aegon.Modules.Example.Presentation.csproj", "src/Modules/Example/Aegon.Modules.Example.Presentation/"]
 COPY ["src/Modules/Spi/Aegon.Modules.Spi.Application/Aegon.Modules.Spi.Application.csproj", "src/Modules/Spi/Aegon.Modules.Spi.Application/"]
+COPY ["src/Modules/Accounts/Aegon.Modules.Accounts.Application/Aegon.Modules.Accounts.Application.csproj", "src/Modules/Accounts/Aegon.Modules.Accounts.Application/"]
 COPY ["src/Modules/Spi/Aegon.Modules.Spi.Domain/Aegon.Modules.Spi.Domain.csproj", "src/Modules/Spi/Aegon.Modules.Spi.Domain/"]
+COPY ["src/Modules/Accounts/Aegon.Modules.Accounts.Domain/Aegon.Modules.Accounts.Domain.csproj", "src/Modules/Accounts/Aegon.Modules.Accounts.Domain/"]
 COPY ["src/Modules/Spi/Aegon.Modules.Spi.Infrastructure/Aegon.Modules.Spi.Infrastructure.csproj", "src/Modules/Spi/Aegon.Modules.Spi.Infrastructure/"]
+COPY ["src/Modules/Accounts/Aegon.Modules.Accounts.Infrastructure/Aegon.Modules.Accounts.Infrastructure.csproj", "src/Modules/Accounts/Aegon.Modules.Accounts.Infrastructure/"]
 COPY ["src/Modules/Spi/Aegon.Modules.Spi.IntegrationEvents/Aegon.Modules.Spi.IntegrationEvents.csproj", "src/Modules/Spi/Aegon.Modules.Spi.IntegrationEvents/"]
+COPY ["src/Modules/Accounts/Aegon.Modules.Accounts.IntegrationEvents/Aegon.Modules.Accounts.IntegrationEvents.csproj", "src/Modules/Accounts/Aegon.Modules.Accounts.IntegrationEvents/"]
 COPY ["src/Modules/Spi/Aegon.Modules.Spi.Presentation/Aegon.Modules.Spi.Presentation.csproj", "src/Modules/Spi/Aegon.Modules.Spi.Presentation/"]
+COPY ["src/Modules/Accounts/Aegon.Modules.Accounts.Presentation/Aegon.Modules.Accounts.Presentation.csproj", "src/Modules/Accounts/Aegon.Modules.Accounts.Presentation/"]
 
 RUN dotnet restore "src/API/Aegon.Api/Aegon.Api.csproj"
 

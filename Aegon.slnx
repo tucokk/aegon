@@ -36,6 +36,19 @@
     <Project Path="src/Modules/Spi/Aegon.Modules.Spi.Domain.UnitTests/Aegon.Modules.Spi.Domain.UnitTests.csproj" />
     <Project Path="src/Modules/Spi/Aegon.Modules.Spi.ArchitectureTests/Aegon.Modules.Spi.ArchitectureTests.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Accounts/">
+    <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.Application/Aegon.Modules.Accounts.Application.csproj" />
+    <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.Domain/Aegon.Modules.Accounts.Domain.csproj" />
+    <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.Infrastructure/Aegon.Modules.Accounts.Infrastructure.csproj" />
+    <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.IntegrationEvents/Aegon.Modules.Accounts.IntegrationEvents.csproj" />
+    <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.Presentation/Aegon.Modules.Accounts.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Accounts/tests/">
+    <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.Application.UnitTests/Aegon.Modules.Accounts.Application.UnitTests.csproj" />
+    <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.IntegrationTests/Aegon.Modules.Accounts.IntegrationTests.csproj" />
+    <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.Domain.UnitTests/Aegon.Modules.Accounts.Domain.UnitTests.csproj" />
+    <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.ArchitectureTests/Aegon.Modules.Accounts.ArchitectureTests.csproj" />
+  </Folder>
   <Folder Name="/test/">
     <Project Path="test/Aegon.ArchitectureTests/Aegon.ArchitectureTests.csproj" />
   </Folder>
