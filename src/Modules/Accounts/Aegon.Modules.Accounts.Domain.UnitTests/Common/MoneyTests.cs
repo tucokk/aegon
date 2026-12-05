@@ -65,6 +65,13 @@ public sealed class MoneyTests
         zero.Currency.ShouldBe(Currency.Brl);
     }
 
+    [Fact]
+    public void Currency_Should_OnlyAllowBrl()
+    {
+        // Assert (RN-03)
+        Enum.GetValues<Currency>().ShouldBe([Currency.Brl]);
+    }
+
     #endregion
 
     #region Sum
@@ -83,6 +90,35 @@ public sealed class MoneyTests
         result.IsSuccess.ShouldBeTrue();
         result.Value.Amount.ShouldBe(150.25m);
         result.Value.Currency.ShouldBe(Currency.Brl);
+    }
+
+    [Fact]
+    public void Sum_Should_BeExact_WhenAmountsHaveDecimalPlaces()
+    {
+        // Arrange
+        Money first = Money.Create(0.1m, Currency.Brl).Value;
+        Money second = Money.Create(0.2m, Currency.Brl).Value;
+
+        // Act
+        Result<Money> result = first.Sum(second);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.Amount.ShouldBe(0.3m);
+    }
+
+    [Fact]
+    public void Sum_Should_KeepAmount_WhenAddingZero()
+    {
+        // Arrange
+        Money amount = Money.Create(42.42m, Currency.Brl).Value;
+
+        // Act
+        Result<Money> result = amount.Sum(Money.Zero(Currency.Brl));
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ShouldBe(amount);
     }
 
     #endregion
@@ -131,6 +167,35 @@ public sealed class MoneyTests
         // Assert
         result.IsFailure.ShouldBeTrue();
         result.Error.ShouldBe(MoneyErrors.NegativeAmount);
+    }
+
+    [Fact]
+    public void Subtract_Should_BeExact_WhenAmountsHaveDecimalPlaces()
+    {
+        // Arrange
+        Money balance = Money.Create(0.3m, Currency.Brl).Value;
+        Money amount = Money.Create(0.1m, Currency.Brl).Value;
+
+        // Act
+        Result<Money> result = balance.Subtract(amount);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.Amount.ShouldBe(0.2m);
+    }
+
+    [Fact]
+    public void Subtract_Should_KeepAmount_WhenSubtractingZero()
+    {
+        // Arrange
+        Money balance = Money.Create(42.42m, Currency.Brl).Value;
+
+        // Act
+        Result<Money> result = balance.Subtract(Money.Zero(Currency.Brl));
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ShouldBe(balance);
     }
 
     #endregion
