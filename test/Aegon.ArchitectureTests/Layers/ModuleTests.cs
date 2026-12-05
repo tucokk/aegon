@@ -21,14 +21,7 @@ public class ModuleTests : BaseTest
             typeof(ExampleModule).Assembly
         ];
 
-        IEnumerable<string> otherModules = exampleAssemblies
-            .SelectMany(assembly => assembly.GetReferencedAssemblies())
-            .Select(reference => reference.Name ?? string.Empty)
-            .Where(name => name.StartsWith("Aegon.Modules.", StringComparison.Ordinal) &&
-                           !name.StartsWith(ExampleNamespace, StringComparison.Ordinal))
-            .Distinct();
-
-        otherModules.Should().BeEmpty();
+        GetForbiddenModuleReferences(exampleAssemblies, "Example").Should().BeEmpty();
     }
 
     [Fact]
@@ -42,14 +35,7 @@ public class ModuleTests : BaseTest
             typeof(SpiModule).Assembly
         ];
 
-        IEnumerable<string> otherModules = spiAssemblies
-            .SelectMany(assembly => assembly.GetReferencedAssemblies())
-            .Select(reference => reference.Name ?? string.Empty)
-            .Where(name => name.StartsWith("Aegon.Modules.", StringComparison.Ordinal) &&
-                           !name.StartsWith("Aegon.Modules.Spi", StringComparison.Ordinal))
-            .Distinct();
-
-        otherModules.Should().BeEmpty();
+        GetForbiddenModuleReferences(spiAssemblies, "Spi").Should().BeEmpty();
     }
 
     [Fact]
@@ -63,13 +49,36 @@ public class ModuleTests : BaseTest
             typeof(AccountsModule).Assembly
         ];
 
-        IEnumerable<string> otherModules = accountsAssemblies
-            .SelectMany(assembly => assembly.GetReferencedAssemblies())
-            .Select(reference => reference.Name ?? string.Empty)
-            .Where(name => name.StartsWith("Aegon.Modules.", StringComparison.Ordinal) &&
-                           !name.StartsWith("Aegon.Modules.Accounts", StringComparison.Ordinal))
-            .Distinct();
+        GetForbiddenModuleReferences(accountsAssemblies, "Accounts").Should().BeEmpty();
+    }
 
-        otherModules.Should().BeEmpty();
+    [Fact]
+    public void Module_ShouldAllowReferencingOtherModulePublicApi()
+    {
+        GetForbiddenModuleReferences(["Aegon.Modules.Accounts.PublicApi"], "Spi").Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Aegon.Modules.Accounts.Application")]
+    [InlineData("Aegon.Modules.Accounts.Domain")]
+    [InlineData("Aegon.Modules.Accounts.Infrastructure")]
+    [InlineData("Aegon.Modules.Accounts.Presentation")]
+    [InlineData("Aegon.Modules.Accounts.IntegrationEvents")]
+    public void SpiModule_ShouldNotReferenceOtherModuleLayers(string reference)
+    {
+        GetForbiddenModuleReferences([reference], "Spi").Should().Contain(reference);
+    }
+
+    [Fact]
+    public void SpiAssemblyReferencingAccountsApplication_ShouldBeDetected()
+    {
+        List<Assembly> accountsAssemblies =
+        [
+            Modules.Accounts.Presentation.AssemblyReference.Assembly,
+            typeof(AccountsModule).Assembly
+        ];
+
+        GetForbiddenModuleReferences(accountsAssemblies, "Spi")
+            .Should().Contain("Aegon.Modules.Accounts.Application");
     }
 }
