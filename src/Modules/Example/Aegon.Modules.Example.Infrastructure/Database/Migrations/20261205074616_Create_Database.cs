@@ -15,6 +15,40 @@ namespace Aegon.Modules.Example.Infrastructure.Database.Migrations
                 name: "example");
 
             migrationBuilder.CreateTable(
+                name: "inbox_message_consumers",
+                schema: "example",
+                columns: table => new
+                {
+                    inbox_message_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    name = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_inbox_message_consumers", x => new { x.inbox_message_id, x.name });
+                });
+
+            migrationBuilder.CreateTable(
+                name: "inbox_messages",
+                schema: "example",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    type = table.Column<string>(type: "text", nullable: false),
+                    content = table.Column<string>(type: "jsonb", maxLength: 2000, nullable: false),
+                    occurred_on_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    attempts = table.Column<int>(type: "integer", nullable: false),
+                    processed_on_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    updated_on_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    next_attempt_on_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    error = table.Column<string>(type: "text", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_inbox_messages", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "items",
                 schema: "example",
                 columns: table => new
@@ -64,6 +98,12 @@ namespace Aegon.Modules.Example.Infrastructure.Database.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "ix_inbox_messages_status_occurred_on_utc",
+                schema: "example",
+                table: "inbox_messages",
+                columns: new[] { "status", "occurred_on_utc" });
+
+            migrationBuilder.CreateIndex(
                 name: "ix_outbox_messages_status_occurred_on_utc",
                 schema: "example",
                 table: "outbox_messages",
@@ -73,6 +113,14 @@ namespace Aegon.Modules.Example.Infrastructure.Database.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "inbox_message_consumers",
+                schema: "example");
+
+            migrationBuilder.DropTable(
+                name: "inbox_messages",
+                schema: "example");
+
             migrationBuilder.DropTable(
                 name: "items",
                 schema: "example");
