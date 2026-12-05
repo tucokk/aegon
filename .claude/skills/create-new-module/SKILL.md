@@ -93,6 +93,15 @@ Se a escolha em 1c for "PublicApi com facade", crie também `Aegon.Modules.<Nome
 - Crie `src/API/Aegon.Api/modules.<nome>.json` com as opções do módulo. Se não houver nenhuma, use `{}`.
 - Crie `Schemas.cs` no módulo (padrão do `Example`) com a constante do schema, em minúsculas.
 - Crie o `<Nome>DbContext`, com `UseSnakeCaseNamingConvention()` e `MigrationsHistoryTable` no schema do módulo. Implemente `IUnitOfWork` e as interfaces de contexto de `Application`, como o `ExampleDbContext`.
+- No `OnModelCreating` do `<Nome>DbContext`, aplique sempre as quatro configurações de infraestrutura, independentemente das escolhas de 1d, para que a migration inicial crie as tabelas de Outbox e Inbox:
+  - `OutboxMessageConfiguration` (`outbox_messages`)
+  - `OutboxMessageConsumerConfiguration` (`outbox_message_consumers`)
+  - `InboxMessageConfiguration` (`inbox_messages`)
+  - `InboxMessageConsumerConfiguration` (`inbox_message_consumers`)
+  
+  Essas classes ficam em `Common.Infrastructure` (`Outbox/` e `Inbox/`). Sem a aplicação delas, a tabela não é criada, mesmo que o código do Outbox ou do Inbox exista.
+- Aplicar a migration no startup da API: em `src/API/Aegon.Api/Extensions/MigrationExtensions.cs`, adicione `ApplyMigration<<Nome>DbContext>(scope);` dentro de `ApplyMigrations`, e o `using` do namespace do DbContext do módulo. Sem isso, o schema do módulo não é criado em Development, mesmo com a migration gerada.
+- Na factory de teste de integração do módulo (`IntegrationTestWebAppFactory`), o `InitializeAsync` precisa migrar o `<Nome>DbContext` também. Sem isso, os testes de integração rodam sem as tabelas.
 - Crie o método `Add<Nome>Module` em `<Nome>Module.cs` (Infrastructure), registrando o DbContext e as interfaces, e chamando `AddDomainEventHandlers` e `AddEndpoints`.
 - Gere a migration inicial no projeto `Infrastructure` do módulo. O nome da migration deve descrever a criação do schema.
 - Se a escolha em 1d for "Sim", copie estes quatro arquivos do `Example` para `src/Modules/<Nome>/Aegon.Modules.<Nome>.Infrastructure/Outbox/`: `ProcessOutboxJob.cs`, `ConfigureProcessOutboxJob.cs`, `OutboxOptions.cs` e `IdempotentDomainEventHandler.cs`. Copie o `IdempotentDomainEventHandler` somente se o módulo tiver domain events, porque o `AddDomainEventHandlers` depende dele. Sem domain events, não copie. Nos três, troque o namespace para `Aegon.Modules.<Nome>.Infrastructure.Outbox`, a string `example.outbox_messages` por `<nome>.outbox_messages`, `ModuleName = "Example"` por `"<Nome>"`, e a referência à `Application.AssemblyReference` pela do módulo novo. Não copie `OutboxMessage`: ela fica em `Common.Infrastructure`. No `IdempotentDomainEventHandler`, troque `example.outbox_message_consumers` por `<nome>.outbox_message_consumers`. As opções ficam na seção `<Nome>:Outbox` do `modules.<nome>.json` (ver "Modelos").
@@ -302,6 +311,8 @@ Remova o `AddInterceptors` se a escolha em 1d for "Não". Adicione `AddDomainEve
 using Microsoft.EntityFrameworkCore;
 // Clean Architecture: Application.Abstractions.Data. Em vertical slices: Abstractions.Data (projeto principal).
 using Aegon.Modules.<Nome>.Application.Abstractions.Data;
+using Aegon.Common.Infrastructure.Inbox;
+using Aegon.Common.Infrastructure.Outbox;
 
 
 namespace Aegon.Modules.<Nome>.Infrastructure.Database;
@@ -311,6 +322,12 @@ public sealed class <Nome>DbContext(DbContextOptions<<Nome>DbContext> options) :
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schemas.<Nome>);
+
+        modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
+        modelBuilder.ApplyConfiguration(new OutboxMessageConsumerConfiguration());
+        modelBuilder.ApplyConfiguration(new InboxMessageConfiguration());
+        modelBuilder.ApplyConfiguration(new InboxMessageConsumerConfiguration());
+
         base.OnModelCreating(modelBuilder);
     }
 }
