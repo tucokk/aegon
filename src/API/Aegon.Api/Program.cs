@@ -1,0 +1,66 @@
+using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Aegon.Api.Extensions;
+using Aegon.Api.Middleware;
+using Aegon.Common.Application;
+using Aegon.Common.Infrastructure;
+using Aegon.Common.Presentation.Endpoints;
+using Aegon.Modules.Example.Infrastructure;
+using Scalar.AspNetCore;
+using Serilog;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((context, config) =>
+    config.ReadFrom.Configuration(context.Configuration));
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
+builder.Services.AddOpenApi();
+
+builder.Services.AddApplication([
+    Aegon.Modules.Example.Application.AssemblyReference.Assembly
+]);
+
+string databaseConnectionString = builder.Configuration.GetConnectionString("Database")!;
+string redisConnectionString = builder.Configuration.GetConnectionString("Cache")!;
+
+builder.Services.AddInfrastructure(
+    [
+    ],
+    databaseConnectionString,
+    redisConnectionString);
+
+builder.Configuration.AddModuleConfiguration(
+    ["example"]);
+
+builder.Services.AddHealthChecks()
+    .AddNpgSql(databaseConnectionString)
+    .AddRedis(redisConnectionString);
+
+builder.Services.AddExampleModule(builder.Configuration);
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+    app.ApplyMigrations();
+}
+
+app.MapEndpoints();
+
+app.MapHealthChecks("health", new HealthCheckOptions()
+{
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
+
+app.UseSerilogRequestLogging();
+
+app.UseExceptionHandler();
+
+app.Run();
+
+public partial class Program;

@@ -1,0 +1,9 @@
+{
+  "Example": {
+    "Outbox": {
+      "IntervalInSeconds": 5,
+      "BatchSize": 50,
+      "MaxAttempts": 5
+    }
+  }
+}

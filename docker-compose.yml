@@ -1,0 +1,39 @@
+services:
+  aegon.database:
+    image: postgres:17
+    container_name: Aegon.Database
+    environment:
+      - POSTGRES_DB=aegon
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - 5432:5432
+    volumes:
+      - aegon-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d aegon"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  aegon.redis:
+    image: redis:latest
+    container_name: Aegon.Redis
+    ports:
+      - 6379:6379
+    restart: unless-stopped
+
+  aegon.seq:
+    image: datalust/seq:latest
+    container_name: Aegon.Seq
+    environment:
+      - ACCEPT_EULA=Y
+      - SEQ_FIRSTRUN_ADMINPASSWORD=admin
+    ports:
+      - 5341:5341
+      - 8081:80
+    restart: unless-stopped
+
+volumes:
+  aegon-db:

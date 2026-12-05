@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/API/">
+    <Project Path="src/API/Aegon.Api/Aegon.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Common/">
+    <Project Path="src/Common/Aegon.Common.Application/Aegon.Common.Application.csproj" />
+    <Project Path="src/Common/Aegon.Common.Domain/Aegon.Common.Domain.csproj" />
+    <Project Path="src/Common/Aegon.Common.Infrastructure/Aegon.Common.Infrastructure.csproj" />
+    <Project Path="src/Common/Aegon.Common.Presentation/Aegon.Common.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Example/">
+    <Project Path="src/Modules/Example/Aegon.Modules.Example.Application/Aegon.Modules.Example.Application.csproj" />
+    <Project Path="src/Modules/Example/Aegon.Modules.Example.Domain/Aegon.Modules.Example.Domain.csproj" />
+    <Project Path="src/Modules/Example/Aegon.Modules.Example.Infrastructure/Aegon.Modules.Example.Infrastructure.csproj" />
+    <Project Path="src/Modules/Example/Aegon.Modules.Example.IntegrationEvents/Aegon.Modules.Example.IntegrationEvents.csproj" />
+    <Project Path="src/Modules/Example/Aegon.Modules.Example.Presentation/Aegon.Modules.Example.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Example/tests/">
+    <Project Path="src/Modules/Example/Aegon.Modules.Example.Application.UnitTests/Aegon.Modules.Example.Application.UnitTests.csproj" />
+    <Project Path="src/Modules/Example/Aegon.Modules.Example.IntegrationTests/Aegon.Modules.Example.IntegrationTests.csproj" />
+    <Project Path="src/Modules/Example/Aegon.Modules.Example.Domain.UnitTests/Aegon.Modules.Example.Domain.UnitTests.csproj" />
+    <Project Path="src/Modules/Example/Aegon.Modules.Example.ArchitectureTests/Aegon.Modules.Example.ArchitectureTests.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Aegon.ArchitectureTests/Aegon.ArchitectureTests.csproj" />
+  </Folder>
+</Solution>
