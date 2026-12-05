@@ -16,7 +16,7 @@
   <!-- Module boundaries -->
   <rect x="70" y="60" width="480" height="180" fill="#ffffff" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="10 6"/>
   <rect x="590" y="60" width="480" height="180" fill="#ffffff" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="10 6"/>
-  <rect x="70" y="270" width="480" height="180" fill="#ffffff" stroke="#9a9a9a" stroke-width="1.5" stroke-dasharray="10 6"/>
+  <rect x="70" y="270" width="480" height="180" fill="#ffffff" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="10 6"/>
   <rect x="590" y="270" width="480" height="180" fill="#ffffff" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="10 6"/>
 
   <!-- Module labels -->
@@ -26,8 +26,8 @@
   <text x="610" y="205" font-size="18" font-weight="700" fill="#333333">Spi Module</text>
   <text x="610" y="222" font-size="13" fill="#555555">[Module]</text>
 
-  <text x="90" y="415" font-size="18" font-weight="700" fill="#333333">Próximo módulo</text>
-  <text x="90" y="432" font-size="13" fill="#555555">[Module, planejado]</text>
+  <text x="90" y="415" font-size="18" font-weight="700" fill="#333333">Accounts Module</text>
+  <text x="90" y="432" font-size="13" fill="#555555">[Module]</text>
 
   <text x="610" y="415" font-size="18" font-weight="700" fill="#333333">Common</text>
   <text x="610" y="432" font-size="13" fill="#555555">[Shared Components]</text>
@@ -43,10 +43,10 @@
   <text x="830" y="124" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">Spi Component</text>
   <text x="830" y="146" font-size="13" fill="#ffffff" text-anchor="middle">[Component: C# class libraries]</text>
 
-  <!-- Placeholder component C -->
-  <rect x="180" y="295" width="260" height="90" rx="8" fill="#eeeeee" stroke="#bdbdbd" stroke-width="1" stroke-dasharray="6 4"/>
-  <text x="310" y="334" font-size="18" font-weight="700" fill="#777777" text-anchor="middle">Component</text>
-  <text x="310" y="356" font-size="13" fill="#777777" text-anchor="middle">[Component: C# class libraries]</text>
+  <!-- Accounts component -->
+  <rect x="180" y="295" width="260" height="90" rx="8" fill="#56ADE6" stroke="#3A8EC9" stroke-width="1"/>
+  <text x="310" y="334" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">Accounts Component</text>
+  <text x="310" y="356" font-size="13" fill="#ffffff" text-anchor="middle">[Component: C# class libraries]</text>
 
   <!-- Common component -->
   <rect x="700" y="295" width="260" height="90" rx="8" fill="#56ADE6" stroke="#3A8EC9" stroke-width="1"/>
