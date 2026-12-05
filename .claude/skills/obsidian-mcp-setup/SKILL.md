@@ -29,7 +29,7 @@ Peça ao usuário para confirmar, no Obsidian:
 2. O plugin **Local REST API with MCP** está ativado em Community plugins.
 3. Em Configurações do plugin, **Enable insecure HTTP server** está ligado, na porta 27123.
 
-Se o plugin não estiver instalado, oriente a instalação pelo README da raiz do repositório (seção 3.2).
+Se o plugin não estiver instalado, oriente a instalação pela seção "Instalar o plugin Local REST API with MCP" do README da raiz do repositório.
 
 ### 3. Obter a API Key
 
