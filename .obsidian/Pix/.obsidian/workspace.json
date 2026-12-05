@@ -4,17 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "40b0ae07fc5ebde4",
+        "id": "3a48e0a1b138b082",
         "type": "tabs",
         "children": [
           {
-            "id": "f64a72a742239c68",
+            "id": "f5304614579606e3",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "Pix/admi.002.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "New tab"
+              "title": "admi.002"
             }
           }
         ]
@@ -95,6 +99,7 @@
             "state": {
               "type": "backlink",
               "state": {
+                "file": "Pix/admi.002.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -113,6 +118,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
+                "file": "Pix/admi.002.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -155,6 +161,7 @@
             "state": {
               "type": "outline",
               "state": {
+                "file": "Pix/admi.002.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -181,9 +188,34 @@
       "bases:Create new base": false
     }
   },
-  "active": "f64a72a742239c68",
+  "active": "f5304614579606e3",
   "lastOpenFiles": [
-    "file:/home/tuco/Documents/repos/aegon/.claude/agents/pix-spi-regras.md",
-    "Welcome.md"
+    "Pix/Divergências e pendências.md",
+    "Pix/Estrutura basica do Pix.md",
+    "Pix/Infração.md",
+    "Pix/pacs.004.md",
+    "Pix/pacs.002.md",
+    "Pix/Idempotência.md",
+    "Pix/Transação Pix.md",
+    "Pix/Canal CSM.md",
+    "Pix/Canal CPM.md",
+    "Pix/pacs.008.md",
+    "Pix/Conta PI.md",
+    "Pix/Participante indireto.md",
+    "Pix/SPI.md",
+    "Pix/PSP.md",
+    "Pix/Participante direto.md",
+    "Pix/ISO 20022.md",
+    "Pix/DICT.md",
+    "Pix/Pix - Índice.md",
+    "Pix/Posse da chave.md",
+    "Pix/Chave Pix.md",
+    "Pix/Prazos do Pix.md",
+    "Pix/Vínculo chave-conta.md",
+    "Pix/admi.002.md",
+    "Pix/MED 2.0 rastreio.md",
+    "Pix/Agendamento camt.055.md",
+    "Pix/Bloqueio judicial.md",
+    "Pix"
   ]
 }
