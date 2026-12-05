@@ -47,7 +47,7 @@ Projetos de outros módulos nunca são referenciados diretamente, exceto o proje
 ## Comunicação entre módulos
 
 - **Preferencial: eventos de integração.** O módulo publica um evento em seu projeto `IntegrationEvents`, entregue de forma assíncrona pelo barramento. O emissor não conhece os consumidores.
-- **Exceção: projeto `PublicApi`.** Quando um módulo precisa de uma chamada síncrona a outro, ele usa uma interface exposta pelo projeto `PublicApi` do módulo de destino. Esse projeto é um facade: contém somente a interface e os tipos que ela usa, sem implementação. Ele ainda não existe no repositório e é criado quando houver necessidade.
+- **Exceção: projeto `PublicApi`.** Quando um módulo precisa de uma chamada síncrona a outro, ele usa uma interface exposta pelo projeto `PublicApi` do módulo de destino. Esse projeto é um facade: contém somente a interface e os tipos que ela usa, sem implementação. Hoje existe só o `Aegon.Modules.Accounts.PublicApi`, com a `IAccountsApi` ainda vazia; o Spi ainda não o referencia. Os demais módulos criam o seu quando houver necessidade. O `ModuleTests` aceita referência a `*.PublicApi` de outro módulo e proíbe qualquer outra camada.
 - Consumidores de eventos ainda não estão registrados em nenhum módulo. O `ItemCreatedIntegrationEvent` é publicado, mas ninguém o consome.
 
 ## Convenções de código

@@ -42,6 +42,7 @@
     <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.Infrastructure/Aegon.Modules.Accounts.Infrastructure.csproj" />
     <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.IntegrationEvents/Aegon.Modules.Accounts.IntegrationEvents.csproj" />
     <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.Presentation/Aegon.Modules.Accounts.Presentation.csproj" />
+    <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.PublicApi/Aegon.Modules.Accounts.PublicApi.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Accounts/tests/">
     <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.Application.UnitTests/Aegon.Modules.Accounts.Application.UnitTests.csproj" />

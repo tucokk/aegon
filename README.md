@@ -75,7 +75,7 @@ Pontos importantes:
 A comunicação segue uma ordem de preferência:
 
 1. **Eventos de integração (preferencial).** O módulo publica um evento em `IntegrationEvents`, que é entregue de forma assíncrona pelo barramento. O emissor não sabe quem consome.
-2. **Projeto `PublicApi` (exceção).** Quando um módulo precisa de uma resposta imediata de outro, ele usa uma interface de métodos exposta pelo projeto `PublicApi` do módulo de destino. Esse projeto funciona como um facade: contém somente a interface e os tipos que ela usa, nada de implementação. Ele ainda não existe no repositório e é criado quando houver necessidade.
+2. **Projeto `PublicApi` (exceção).** Quando um módulo precisa de uma resposta imediata de outro, ele usa uma interface de métodos exposta pelo projeto `PublicApi` do módulo de destino. Esse projeto funciona como um facade: contém somente a interface e os tipos que ela usa, nada de implementação. Hoje só existe o `Aegon.Modules.Accounts.PublicApi` (com a `IAccountsApi` vazia); os demais são criados quando houver necessidade.
 
 ```mermaid
 flowchart LR
