@@ -1,0 +1,24 @@
+info:
+  name: Create Item Invalid Name
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/items"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "",
+        "description": null
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Sends an empty name, which is rejected by validation. Expects `400 Bad Request` with the validation errors.

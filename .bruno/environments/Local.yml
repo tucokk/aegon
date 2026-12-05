@@ -1,0 +1,12 @@
+name: Local
+variables:
+  - name: baseUrl
+    value: http://localhost:5141
+    enabled: true
+    secret: false
+    type: text
+  - name: itemId
+    value: ""
+    enabled: true
+    secret: false
+    type: text

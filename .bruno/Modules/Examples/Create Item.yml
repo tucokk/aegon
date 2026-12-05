@@ -1,0 +1,25 @@
+info:
+  name: Create Item
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/items"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Sample item",
+        "description": "Sample description"
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Creates an item. Returns `201 Created` with the new item id in the body and in the `Location` header.
+  Copy the returned id into the `itemId` variable of the Local environment to use the Get Item request.

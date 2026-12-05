@@ -1,0 +1,23 @@
+info:
+  name: Get Item
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{baseUrl}}/items/:id"
+  params:
+    - name: id
+      value: d535abea-3d4d-4223-bbc0-ef105a198936
+      type: path
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Returns the item with the id stored in the `itemId` variable of the Local environment.
+  Run Create Item first to fill that variable.

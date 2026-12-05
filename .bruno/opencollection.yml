@@ -1,7 +1,26 @@
 opencollection: 1.0.0
 
 info:
-  name: .bruno
+  name: Aegon
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+request:
+  vars:
+    req:
+      - name: baseUrl
+        value: http://localhost:5141
+        enabled: true
+        secret: false
+        type: text
 bundled: false
 extensions:
   bruno:
