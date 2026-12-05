@@ -6,7 +6,7 @@ Guia para o Claude Code neste repositório. O README tem o passo a passo de inst
 
 Aegon é um PSP no arranjo Pix, rodando contra um Banco Central simulado. É um monolito modular: um único processo (a API) hospeda todos os módulos de negócio, cada um com seu schema no banco.
 
-Hoje existe um único módulo, `Example`, com uma entidade (`Item`), e ele usa Clean Architecture. Clean Architecture não é obrigatória: cada módulo escolhe o próprio estilo interno (por exemplo, vertical slices). O `Example` serve de referência prática, não de regra. As abstrações de `Common` foram pensadas principalmente para Clean Architecture e podem ser usadas ou ignoradas por um módulo.
+Hoje existe um único módulo, `Example`, com uma entidade (`Item`), e ele usa Clean Architecture com DDD (entidades com fábrica e regras, erros de domínio e domain events). Clean Architecture não é obrigatória: cada módulo escolhe o próprio estilo interno (por exemplo, vertical slices). O `Example` serve de referência prática, não de regra. As abstrações de `Common` foram pensadas principalmente para Clean Architecture e podem ser usadas ou ignoradas por um módulo.
 
 Idioma: o código e os nomes de classes estão em inglês. A documentação e a conversa com o usuário são em português.
 

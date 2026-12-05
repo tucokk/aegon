@@ -15,6 +15,7 @@ Implementação de um PSP no arranjo Pix, rodando contra um Banco Central (BCB) 
 - [Configurando o ambiente](#configurando-o-ambiente)
   - [Pré-requisitos](#pré-requisitos)
   - [Subir a infraestrutura](#subir-a-infraestrutura)
+  - [Subir tudo com Docker (deploy)](#subir-tudo-com-docker-deploy)
   - [Rodar a API](#rodar-a-api)
   - [Configuração](#configuração)
   - [Testes](#testes)
@@ -102,7 +103,7 @@ flowchart LR
 
 Não há um estilo obrigatório. Cada módulo escolhe como organizar o próprio código, de acordo com o problema que resolve. Alguns exemplos:
 
-- **Clean Architecture**, usada pelo `Example`: camadas Domain, Application, Infrastructure e Presentation, com dependências em uma única direção, de fora para dentro.
+- **Clean Architecture com DDD**, usada pelo `Example`: camadas Domain, Application, Infrastructure e Presentation, com dependências em uma única direção, de fora para dentro. No domínio, a entidade `Item` tem regras e fábrica (`Item.Create`), erros de domínio (`ItemErrors`) e domain events (`ItemCreatedDomainEvent`).
 - **Vertical slices**: cada funcionalidade concentra o próprio endpoint, handler, validação e acesso a dados numa mesma pasta. É indicado quando as funcionalidades são relativamente independentes e a lógica de domínio é simples.
 
 As abstrações de `Common` (`Result`, `Error`, `IApplicationDbContext`, `IUnitOfWork`, contratos de command e query) foram pensadas principalmente para Clean Architecture. Um módulo em vertical slices pode usar as que fizerem sentido, ou nenhuma delas, sem quebrar a plataforma.
@@ -374,6 +375,21 @@ docker compose up -d
 | PostgreSQL 17 | `5432` | Banco `aegon`, usuário e senha `postgres`. |
 | Redis | `6379` | Cache. |
 | Seq | `5341` (ingestão), `8081` (interface) | Logs. Na interface, usuário `admin` e senha `admin`. |
+
+### Subir tudo com Docker (deploy)
+
+Para subir a API junto com a infraestrutura, sem rodar o `dotnet` localmente:
+
+```bash
+docker compose -f deploy/docker-compose.yml up -d --build
+```
+
+Depois que os containers estiverem saudáveis, a API responde em `http://localhost:5141/health`.
+
+- Banco, Redis e Seq ficam só na rede do compose, sem portas publicadas no host. Apenas a API (`5141`) é acessível de fora.
+- A API roda com `ASPNETCORE_ENVIRONMENT=Development`, porque as migrations só são aplicadas nesse ambiente. Por isso o Scalar também fica disponível.
+- O compose de deploy não pode rodar junto com o `docker-compose.yml` da raiz, que publica as portas 5432, 6379, 5341 e 8081. Suba um por vez.
+- Para derrubar a stack: `docker compose -f deploy/docker-compose.yml down`. Adicione `-v` para apagar também o volume do banco.
 
 ### Rodar a API
 
