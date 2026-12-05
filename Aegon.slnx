@@ -23,6 +23,19 @@
     <Project Path="src/Modules/Example/Aegon.Modules.Example.Domain.UnitTests/Aegon.Modules.Example.Domain.UnitTests.csproj" />
     <Project Path="src/Modules/Example/Aegon.Modules.Example.ArchitectureTests/Aegon.Modules.Example.ArchitectureTests.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Spi/">
+    <Project Path="src/Modules/Spi/Aegon.Modules.Spi.Application/Aegon.Modules.Spi.Application.csproj" />
+    <Project Path="src/Modules/Spi/Aegon.Modules.Spi.Domain/Aegon.Modules.Spi.Domain.csproj" />
+    <Project Path="src/Modules/Spi/Aegon.Modules.Spi.Infrastructure/Aegon.Modules.Spi.Infrastructure.csproj" />
+    <Project Path="src/Modules/Spi/Aegon.Modules.Spi.IntegrationEvents/Aegon.Modules.Spi.IntegrationEvents.csproj" />
+    <Project Path="src/Modules/Spi/Aegon.Modules.Spi.Presentation/Aegon.Modules.Spi.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Spi/tests/">
+    <Project Path="src/Modules/Spi/Aegon.Modules.Spi.Application.UnitTests/Aegon.Modules.Spi.Application.UnitTests.csproj" />
+    <Project Path="src/Modules/Spi/Aegon.Modules.Spi.IntegrationTests/Aegon.Modules.Spi.IntegrationTests.csproj" />
+    <Project Path="src/Modules/Spi/Aegon.Modules.Spi.Domain.UnitTests/Aegon.Modules.Spi.Domain.UnitTests.csproj" />
+    <Project Path="src/Modules/Spi/Aegon.Modules.Spi.ArchitectureTests/Aegon.Modules.Spi.ArchitectureTests.csproj" />
+  </Folder>
   <Folder Name="/test/">
     <Project Path="test/Aegon.ArchitectureTests/Aegon.ArchitectureTests.csproj" />
   </Folder>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Aegon.Modules.Spi.Application.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Aegon.Common.Application\Aegon.Common.Application.csproj" />
+    <ProjectReference Include="..\Aegon.Modules.Spi.Domain\Aegon.Modules.Spi.Domain.csproj" />
+    <ProjectReference Include="..\Aegon.Modules.Spi.IntegrationEvents\Aegon.Modules.Spi.IntegrationEvents.csproj" />
+  </ItemGroup>
+
+</Project>

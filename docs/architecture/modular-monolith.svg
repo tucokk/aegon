@@ -23,8 +23,8 @@
   <text x="90" y="205" font-size="18" font-weight="700" fill="#333333">Example Module</text>
   <text x="90" y="222" font-size="13" fill="#555555">[Module]</text>
 
-  <text x="610" y="205" font-size="18" font-weight="700" fill="#333333">Próximo módulo</text>
-  <text x="610" y="222" font-size="13" fill="#555555">[Module, planejado]</text>
+  <text x="610" y="205" font-size="18" font-weight="700" fill="#333333">Spi Module</text>
+  <text x="610" y="222" font-size="13" fill="#555555">[Module]</text>
 
   <text x="90" y="415" font-size="18" font-weight="700" fill="#333333">Próximo módulo</text>
   <text x="90" y="432" font-size="13" fill="#555555">[Module, planejado]</text>
@@ -38,10 +38,10 @@
   <text x="310" y="124" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">Example Component</text>
   <text x="310" y="146" font-size="13" fill="#ffffff" text-anchor="middle">[Component: C# class libraries]</text>
 
-  <!-- Placeholder component B -->
-  <rect x="700" y="85" width="260" height="90" rx="8" fill="#eeeeee" stroke="#bdbdbd" stroke-width="1" stroke-dasharray="6 4"/>
-  <text x="830" y="124" font-size="18" font-weight="700" fill="#777777" text-anchor="middle">Component</text>
-  <text x="830" y="146" font-size="13" fill="#777777" text-anchor="middle">[Component: C# class libraries]</text>
+  <!-- Spi component -->
+  <rect x="700" y="85" width="260" height="90" rx="8" fill="#56ADE6" stroke="#3A8EC9" stroke-width="1"/>
+  <text x="830" y="124" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">Spi Component</text>
+  <text x="830" y="146" font-size="13" fill="#ffffff" text-anchor="middle">[Component: C# class libraries]</text>
 
   <!-- Placeholder component C -->
   <rect x="180" y="295" width="260" height="90" rx="8" fill="#eeeeee" stroke="#bdbdbd" stroke-width="1" stroke-dasharray="6 4"/>
