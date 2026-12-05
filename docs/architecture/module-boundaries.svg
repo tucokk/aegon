@@ -48,21 +48,17 @@
   <text x="555" y="370" font-size="11" fill="#ffffff" text-anchor="middle">[Component: contratos]</text>
 
   <!-- Next module boundary (planned) -->
-  <rect x="720" y="170" width="400" height="250" fill="#ffffff" stroke="#999999" stroke-width="1.5" stroke-dasharray="10 6"/>
-  <text x="740" y="192" font-size="16" font-weight="700" fill="#333333">Próximo módulo</text>
-  <text x="740" y="208" font-size="12" fill="#555555">[Module, planejado]</text>
+  <rect x="720" y="170" width="400" height="250" fill="#ffffff" stroke="#2E86C1" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="740" y="192" font-size="16" font-weight="700" fill="#333333">Spi Module</text>
+  <text x="740" y="208" font-size="12" fill="#555555">[Module]</text>
 
-  <rect x="750" y="225" width="170" height="70" rx="8" fill="#eeeeee" stroke="#bdbdbd" stroke-dasharray="6 4"/>
-  <text x="835" y="255" font-size="14" font-weight="700" fill="#777777" text-anchor="middle">Application</text>
-  <text x="835" y="275" font-size="11" fill="#777777" text-anchor="middle">[Component]</text>
+  <rect x="750" y="225" width="170" height="70" rx="8" fill="#56ADE6" stroke="#3A8EC9"/>
+  <text x="835" y="255" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">Application</text>
+  <text x="835" y="275" font-size="11" fill="#ffffff" text-anchor="middle">[Component: commands e queries]</text>
 
-  <rect x="750" y="320" width="170" height="70" rx="8" fill="#eeeeee" stroke="#bdbdbd" stroke-dasharray="6 4"/>
-  <text x="835" y="350" font-size="14" font-weight="700" fill="#777777" text-anchor="middle">Consumer</text>
-  <text x="835" y="370" font-size="11" fill="#777777" text-anchor="middle">[Component: IntegrationEvents]</text>
-
-  <!-- Integration event: Example publishes, next module consumes -->
-  <line x1="640" y1="355" x2="748" y2="355" stroke="#555555" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="694" y="347" font-size="11" fill="#555555" text-anchor="middle">evento</text>
+  <rect x="750" y="320" width="170" height="70" rx="8" fill="#56ADE6" stroke="#3A8EC9"/>
+  <text x="835" y="350" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">IntegrationEvents</text>
+  <text x="835" y="370" font-size="11" fill="#ffffff" text-anchor="middle">[Component: contratos]</text>
 
   <!-- Common boundary -->
   <rect x="40" y="440" width="1080" height="110" fill="#ffffff" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="10 6"/>

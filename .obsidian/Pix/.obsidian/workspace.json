@@ -4,21 +4,24 @@
     "type": "split",
     "children": [
       {
-        "id": "3a48e0a1b138b082",
+        "id": "f67440e70b25966d",
         "type": "tabs",
         "children": [
           {
-            "id": "f5304614579606e3",
+            "id": "5755badf80ca637b",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "canvas",
               "state": {
-                "file": "Pix/admi.002.md",
-                "mode": "source",
-                "source": false
+                "file": "Pix/Desenvolvimento/Milestone/Milestones Aegon.canvas",
+                "viewState": {
+                  "x": 1634.157993823973,
+                  "y": 668.6612865185944,
+                  "zoom": -0.9184571302934786
+                }
               },
-              "icon": "lucide-file",
-              "title": "admi.002"
+              "icon": "lucide-layout-dashboard",
+              "title": "Milestones Aegon"
             }
           }
         ]
@@ -188,8 +191,16 @@
       "bases:Create new base": false
     }
   },
-  "active": "f5304614579606e3",
+  "active": "5755badf80ca637b",
   "lastOpenFiles": [
+    "Pix/Desenvolvimento/Milestone/sedwEp9df",
+    "Pix/PSP.md",
+    "Pix/Desenvolvimento/Milestone/Milestones Aegon.canvas",
+    "Pix/Desenvolvimento/Milestone",
+    "Pix/Desenvolvimento",
+    "Pix/DICT.md",
+    "Pix/Pix - Índice.md",
+    "Pix/admi.002.md",
     "Pix/Divergências e pendências.md",
     "Pix/Estrutura basica do Pix.md",
     "Pix/Infração.md",
@@ -203,19 +214,14 @@
     "Pix/Conta PI.md",
     "Pix/Participante indireto.md",
     "Pix/SPI.md",
-    "Pix/PSP.md",
     "Pix/Participante direto.md",
     "Pix/ISO 20022.md",
-    "Pix/DICT.md",
-    "Pix/Pix - Índice.md",
     "Pix/Posse da chave.md",
     "Pix/Chave Pix.md",
     "Pix/Prazos do Pix.md",
     "Pix/Vínculo chave-conta.md",
-    "Pix/admi.002.md",
     "Pix/MED 2.0 rastreio.md",
     "Pix/Agendamento camt.055.md",
-    "Pix/Bloqueio judicial.md",
     "Pix"
   ]
 }

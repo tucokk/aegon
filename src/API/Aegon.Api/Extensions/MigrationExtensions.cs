@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Aegon.Modules.Example.Infrastructure.Database;
+using Aegon.Modules.Spi.Infrastructure.Database;
 
 namespace Aegon.Api.Extensions;
 
@@ -11,6 +12,7 @@ internal static class MigrationExtensions
         using IServiceScope scope = app.ApplicationServices.CreateScope();
 
         ApplyMigration<ExampleDbContext>(scope);
+        ApplyMigration<SpiDbContext>(scope);
     }
 
     private static void ApplyMigration<TDbContext>(this IServiceScope scope)

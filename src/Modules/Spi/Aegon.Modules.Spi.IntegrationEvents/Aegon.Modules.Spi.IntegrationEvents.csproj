@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\..\Common\Aegon.Common.Application\Aegon.Common.Application.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -4,6 +4,7 @@ Implementação de um PSP no arranjo Pix, rodando contra um Banco Central (BCB) 
 
 ## Sumário
 
+- [Planejamento](#planejamento)
 - [Arquitetura do sistema](#arquitetura-do-sistema)
   - [Visão geral](#visão-geral)
   - [Monolito modular](#monolito-modular)
@@ -25,11 +26,22 @@ Implementação de um PSP no arranjo Pix, rodando contra um Banco Central (BCB) 
 
 ---
 
+## Planejamento
+
+O backlog fica no [board do Jira](https://aegonbank.atlassian.net/jira/software/projects/KAN/boards/1) (projeto `KAN`), organizado em épicos, tarefas e subtarefas. O acesso é restrito a quem foi convidado para o projeto.
+
+- O milestone em andamento é filtrado pela label `MIL-01`. As labels `spi` e `accounts` filtram por módulo.
+- Épicos e tarefas têm a ordem de execução no título (épico `1.`, tarefa `1.1`). As dependências são links `Blocks`, e uma tarefa bloqueada aparece sinalizada no board.
+- As subtarefas são os passos de cada tarefa, e cada tarefa indica em Referências onde está o contexto (`docs/pix/` e as notas em `.obsidian/Pix/Pix/`).
+- O panorama de todos os milestones (M1 a M7) está no canvas `.obsidian/Pix/Pix/Desenvolvimento/Milestone/Milestones Aegon.canvas`. Hoje só o M1 tem épicos no Jira.
+
+---
+
 ## Arquitetura do sistema
 
 O Aegon é um **monolito modular**. Um único processo (a API) hospeda todos os módulos de negócio, e cada módulo tem suas próprias camadas e seu próprio schema no banco. A comunicação entre módulos acontece, primariamente, por **eventos de integração**. Quando uma chamada direta for realmente necessária, o módulo expõe um projeto `PublicApi` com uma única interface de métodos (um facade), e somente esse projeto pode ser referenciado por outros módulos.
 
-Hoje existe um módulo, o `Example`, com a entidade `Item`. Ele serve de referência prática para os próximos, mas cada módulo escolhe a forma de organizar o próprio código interno.
+Hoje existem dois módulos: o `Example`, com a entidade `Item`, que serve de referência prática para os próximos, e o `Spi`, que nasce só com a estrutura e ainda não tem entidades. Cada módulo escolhe a forma de organizar o próprio código interno.
 
 Os diagramas seguem a notação do [modelo C4](https://www.milanjovanovic.tech/blog/visualize-your-software-architecture-with-the-c4-model): caixas azuis são componentes, retângulos tracejados são fronteiras (container ou módulo) e o cilindro é um banco de dados.
 
@@ -55,7 +67,7 @@ A seta mostra o fluxo principal: o `Example` publica eventos de integração, e 
 
 Pontos importantes:
 
-- A API é o **único** ponto de composição. Ela registra os módulos (`AddExampleModule`) e os blocos comuns (`AddApplication`, `AddInfrastructure`).
+- A API é o **único** ponto de composição. Ela registra os módulos (`AddExampleModule` e `AddSpiModule`) e os blocos comuns (`AddApplication`, `AddInfrastructure`).
 - Hoje, o evento `ItemCreatedIntegrationEvent` é publicado no barramento, mas nenhum módulo tem consumidor registrado ainda.
 
 ### Comunicação entre módulos
@@ -302,6 +314,7 @@ Os jobs usam Quartz e ficam registrados no mesmo processo da API:
 | Job | Tipo | Frequência | Função |
 |---|---|---|---|
 | `ProcessOutboxJob` (Example) | Intervalo | 15 s, lote de 20 (`modules.example.json`) | Processa a outbox do módulo. |
+| `ProcessOutboxJob` (Spi) | Intervalo | 15 s, lote de 20 (`modules.spi.json`) | Processa a outbox do módulo. |
 
 Os jobs herdam de `BaseJob<TJob>`, e os de intervalo ou cron herdam de `IntervalJob<TJob>` ou `CronJob<TJob>`. O `ProcessOutboxJob` implementa `IJob` diretamente, porque usa SQL cru para o `FOR UPDATE`.
 
@@ -318,16 +331,26 @@ Aegon/
 |   |   |-- Aegon.Common.Infrastructure
 |   |   `-- Aegon.Common.Presentation
 |   `-- Modules/
-|       `-- Example/                    módulo de exemplo (entidade Item)
-|           |-- Aegon.Modules.Example.Domain
-|           |-- Aegon.Modules.Example.Application
-|           |-- Aegon.Modules.Example.Infrastructure
-|           |-- Aegon.Modules.Example.Presentation
-|           |-- Aegon.Modules.Example.IntegrationEvents
-|           |-- Aegon.Modules.Example.Domain.UnitTests
-|           |-- Aegon.Modules.Example.Application.UnitTests
-|           |-- Aegon.Modules.Example.IntegrationTests
-|           `-- Aegon.Modules.Example.ArchitectureTests
+|       |-- Example/                    módulo de exemplo (entidade Item)
+|       |   |-- Aegon.Modules.Example.Domain
+|       |   |-- Aegon.Modules.Example.Application
+|       |   |-- Aegon.Modules.Example.Infrastructure
+|       |   |-- Aegon.Modules.Example.Presentation
+|       |   |-- Aegon.Modules.Example.IntegrationEvents
+|       |   |-- Aegon.Modules.Example.Domain.UnitTests
+|       |   |-- Aegon.Modules.Example.Application.UnitTests
+|       |   |-- Aegon.Modules.Example.IntegrationTests
+|       |   `-- Aegon.Modules.Example.ArchitectureTests
+|       `-- Spi/                        módulo do SPI (estrutura, sem entidades ainda)
+|           |-- Aegon.Modules.Spi.Domain
+|           |-- Aegon.Modules.Spi.Application
+|           |-- Aegon.Modules.Spi.Infrastructure
+|           |-- Aegon.Modules.Spi.Presentation
+|           |-- Aegon.Modules.Spi.IntegrationEvents
+|           |-- Aegon.Modules.Spi.Domain.UnitTests
+|           |-- Aegon.Modules.Spi.Application.UnitTests
+|           |-- Aegon.Modules.Spi.IntegrationTests
+|           `-- Aegon.Modules.Spi.ArchitectureTests
 |-- test/
 |   `-- Aegon.ArchitectureTests         regras de arquitetura da solução inteira
 |-- deploy/
@@ -412,6 +435,7 @@ Em `Development`, a API aplica as migrations ao iniciar e expõe:
 | `src/API/Aegon.Api/appsettings.Development.json` | Connection strings de banco e Redis, e o envio de logs ao Seq. |
 | `src/API/Aegon.Api/appsettings.json` | Padrões. As connection strings ficam vazias e devem vir do ambiente. |
 | `src/API/Aegon.Api/modules.example.json` | Opções do módulo Example: intervalo e tamanho de lote da outbox. |
+| `src/API/Aegon.Api/modules.spi.json` | Opções do módulo Spi: intervalo e tamanho de lote da outbox. |
 
 Não coloque segredos de produção em `appsettings*.json`. Use variáveis de ambiente ou um gerenciador de segredos.
 
