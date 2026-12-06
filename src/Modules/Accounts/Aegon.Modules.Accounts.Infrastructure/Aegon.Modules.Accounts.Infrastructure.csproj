@@ -13,7 +13,4 @@
       <ProjectReference Include="..\Aegon.Modules.Accounts.Presentation\Aegon.Modules.Accounts.Presentation.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-    </ItemGroup>
-
 </Project>

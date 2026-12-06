@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Aegon.Common.Application.Messaging;
+using Aegon.Common.Infrastructure.Data;
 using Aegon.Common.Infrastructure.Outbox;
 using Aegon.Common.Presentation.Endpoints;
 using Aegon.Modules.Accounts.Application.Abstractions.Data;
@@ -33,7 +34,9 @@ public static class AccountsModule
                         configuration.GetConnectionString("Database"),
                         npgsqlOptions => npgsqlOptions
                             .MigrationsHistoryTable(HistoryRepository.DefaultTableName, Schemas.Accounts))
-                    .AddInterceptors(sp.GetRequiredService<InsertOutboxMessagesInterceptor>())
+                    .AddInterceptors(
+                        sp.GetRequiredService<InsertOutboxMessagesInterceptor>(),
+                        sp.GetRequiredService<VersionInterceptor>())
                     .UseSnakeCaseNamingConvention());
 
             services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AccountsDbContext>());

@@ -20,7 +20,7 @@ public sealed class Reservation : Entity
     public DateTime? ResolvedAtUtc { get; private set; }
     public DateTime? UpdatedAtUtc { get; private set; }
     
-    public uint Version { get; private set; }
+    public long Version { get; private set; }
 
     internal static Result<Reservation> Create(
         Guid accountId,

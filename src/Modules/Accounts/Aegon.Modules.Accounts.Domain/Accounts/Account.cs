@@ -30,7 +30,9 @@ public sealed class Account : Entity
     
     public IReadOnlyCollection<AccountMovement> Movements => _accountMovements.AsReadOnly();
     public IReadOnlyCollection<Reservation> Reservations => _reservations.AsReadOnly();
-    public uint Version { get; private set; }
+    public bool Deleted { get; private set; }
+
+    public long Version { get; private set; }
     
     public Money ReservedBalance => Money.Create(
         _reservations

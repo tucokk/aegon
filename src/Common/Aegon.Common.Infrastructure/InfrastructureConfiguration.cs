@@ -30,6 +30,7 @@ public static class InfrastructureConfiguration
             services.AddScoped<IDbConnectionFactory, DbConnectionFactory>();
             
             services.TryAddSingleton<InsertOutboxMessagesInterceptor>();
+            services.TryAddSingleton<VersionInterceptor>();
 
             services.TryAddSingleton<IDateTimeProvider, DateTimeProvider>();
 
