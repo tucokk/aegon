@@ -85,7 +85,7 @@ public class Result<TValue> : Result
         return bind(Value);
     }
 
-    public bool TryGetValue([MaybeNullWhen(false)] out TValue value, out Error error)
+    public bool TryGetValue(out TValue value, out Error error)
     {
         if (IsSuccess)
         {

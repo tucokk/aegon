@@ -23,4 +23,8 @@
     <ProjectReference Include="..\Aegon.Modules.Accounts.Domain\Aegon.Modules.Accounts.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
 </Project>
