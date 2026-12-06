@@ -4,6 +4,10 @@ namespace Aegon.Modules.Accounts.Domain.Customers;
 
 public static class CustomerErrors
 {
+    public static Error NotFound(Guid customerId) => Error.NotFound(
+        "Customers.NotFound",
+        $"The customer with the identifier {customerId} was not found.");
+
     public static Error InvalidStatus => Error.Validation(
         "Customers.InvalidStatus",
         "The customer status does not permit to perform this operation.");
@@ -35,4 +39,8 @@ public static class CustomerErrors
     public static Error AlreadyInactive => Error.Conflict(
         "Customers.AlreadyInactive",
         "The customer is already inactive.");
+    
+    public static Error AlreadyRegistered => Error.Conflict(
+        "Customers.AlreadyRegistered",
+        "There is a customer registered with the provided document.");
 }

@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Aegon.Modules.Accounts.Application\Aegon.Modules.Accounts.Application.csproj" />
+    <ProjectReference Include="..\Aegon.Modules.Accounts.Infrastructure\Aegon.Modules.Accounts.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

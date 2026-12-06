@@ -28,17 +28,33 @@ public abstract class PersistenceTestBase(IntegrationTestWebAppFactory factory)
     protected static ReconciliationIdentifier Ref() =>
         ReconciliationIdentifier.Create(Guid.NewGuid().ToString("N")).Value;
 
+    protected static Customer NewCustomer() =>
+        Customer.Create(
+            "Maria da Silva",
+            null,
+            Document.Create(NextCpf()).Value,
+            Address.Create("01310100", "SP", "São Paulo", "Avenida Paulista, 1000").Value,
+            Now).Value;
+
+    /// <summary>Persists a new active customer and returns its id.</summary>
+    protected async Task<Guid> SeedCustomerAsync()
+    {
+        using IServiceScope scope = CreateScope();
+        AccountsDbContext db = Db(scope);
+
+        Customer customer = NewCustomer();
+        db.Customers.Add(customer);
+        await db.SaveChangesAsync();
+
+        return customer.Id;
+    }
+
     protected async Task<Guid> SeedAccountAsync(decimal balance = 0)
     {
         using IServiceScope scope = CreateScope();
         AccountsDbContext db = Db(scope);
 
-        Customer customer = Customer.Create(
-            "Maria da Silva",
-            null,
-            Document.Create(NextCpf()).Value,
-            new Address("01310100", "SP", "São Paulo", "Avenida Paulista, 1000"),
-            Now).Value;
+        Customer customer = NewCustomer();
 
         Account account = Account.Open(
             customer, AccountNumber.Create(Interlocked.Increment(ref _sequence)).Value, Now).Value;
