@@ -107,4 +107,6 @@ public sealed record Document
         var remainder = sum % 11;
         return remainder < 2 ? 0 : 11 - remainder;
     }
+
+    public override string ToString() => Value;
 }
