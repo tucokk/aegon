@@ -1,6 +1,6 @@
 using Aegon.Common.Domain;
 
-namespace Aegon.Modules.Accounts.Domain.Accounts.AccountNumbers;
+namespace Aegon.Modules.Accounts.Domain.Accounts;
 
 public static class AccountNumberErrors
 {

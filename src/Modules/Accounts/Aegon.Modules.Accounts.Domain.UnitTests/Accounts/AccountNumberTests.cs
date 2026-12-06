@@ -1,8 +1,8 @@
 using Aegon.Common.Domain;
-using Aegon.Modules.Accounts.Domain.Accounts.AccountNumbers;
+using Aegon.Modules.Accounts.Domain.Accounts;
 using Shouldly;
 
-namespace Aegon.Modules.Accounts.Domain.UnitTests.Accounts.AccountNumbers;
+namespace Aegon.Modules.Accounts.Domain.UnitTests.Accounts;
 
 public sealed class AccountNumberTests
 {
