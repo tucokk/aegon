@@ -7,7 +7,9 @@ using Aegon.Common.Application.Messaging;
 using Aegon.Common.Infrastructure.Data;
 using Aegon.Common.Infrastructure.Outbox;
 using Aegon.Common.Presentation.Endpoints;
+using Aegon.Modules.Accounts.Application.Abstractions.AccountNumber;
 using Aegon.Modules.Accounts.Application.Abstractions.Data;
+using Aegon.Modules.Accounts.Infrastructure.AccountNumbers;
 using Aegon.Modules.Accounts.Infrastructure.Database;
 using Aegon.Modules.Accounts.Infrastructure.Outbox;
 
@@ -41,6 +43,9 @@ public static class AccountsModule
 
             services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AccountsDbContext>());
             services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<AccountsDbContext>());
+
+            // TODO: replace with the PostgreSQL sequence implementation.
+            services.AddSingleton<IAccountNumberSequenceResolver, TemporaryAccountNumberSequenceResolver>();
 
             services.Configure<OutboxOptions>(configuration.GetSection("Accounts:Outbox"));
             services.ConfigureOptions<ConfigureProcessOutboxJob>();
