@@ -13,9 +13,9 @@ internal sealed class RegisterCustomerCommandHandler(
     IApplicationDbContext dbContext,
     ILogger<RegisterCustomerCommandHandler> logger,
     IDateTimeProvider dateTimeProvider,
-    IUnitOfWork unitOfWork) : ICommandHandler<RegisterCustomerCommand, RegisterCustomerResponse>
+    IUnitOfWork unitOfWork) : ICommandHandler<RegisterCustomerCommand, RegisterCustomerCommandResponse>
 {
-    public async Task<Result<RegisterCustomerResponse>> Handle(
+    public async Task<Result<RegisterCustomerCommandResponse>> Handle(
         RegisterCustomerCommand request, 
         CancellationToken cancellationToken)
     {
@@ -53,6 +53,6 @@ internal sealed class RegisterCustomerCommandHandler(
         
         logger.LogInformation("Customer registered: {CustomerId}", customer.Id);
 
-        return RegisterCustomerResponse.From(customer);
+        return RegisterCustomerCommandResponse.From(customer);
     }
 }

@@ -6,7 +6,7 @@ public sealed record RegisterCustomerCommand(
     string Name,
     string? TradingName,
     string Document,
-    AddressRequest Address) : ICommand<RegisterCustomerResponse>;
+    AddressRequest Address) : ICommand<RegisterCustomerCommandResponse>;
 
 public sealed record AddressRequest(
     string PostalCode, 

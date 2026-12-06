@@ -2,7 +2,7 @@ using Aegon.Modules.Accounts.Domain.Customers;
 
 namespace Aegon.Modules.Accounts.Application.Customers.RegisterCustomer;
 
-public sealed record RegisterCustomerResponse(
+public sealed record RegisterCustomerCommandResponse(
     Guid Id,
     string Name,
     string? TradingName,
@@ -11,9 +11,9 @@ public sealed record RegisterCustomerResponse(
     string Status,
     DateTime CreatedAtUtc)
 {
-    public static RegisterCustomerResponse From(Customer customer)
+    public static RegisterCustomerCommandResponse From(Customer customer)
     {
-        return new RegisterCustomerResponse(
+        return new RegisterCustomerCommandResponse(
             customer.Id, 
             customer.Name, 
             customer.TradingName, 

@@ -30,7 +30,7 @@ public sealed class RegisterCustomerCommandHandlerTests : BaseHandlerTest
         var command = new RegisterCustomerCommand("  Maria da Silva  ", null, ValidCpf, ValidAddress);
 
         // Act
-        Result<RegisterCustomerResponse> result = await handler.Handle(command, CancellationToken.None);
+        Result<RegisterCustomerCommandResponse> result = await handler.Handle(command, CancellationToken.None);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
@@ -61,7 +61,7 @@ public sealed class RegisterCustomerCommandHandlerTests : BaseHandlerTest
         var command = new RegisterCustomerCommand("Padaria da Maria LTDA", "Padaria da Maria", ValidCnpj, ValidAddress);
 
         // Act
-        Result<RegisterCustomerResponse> result = await handler.Handle(command, CancellationToken.None);
+        Result<RegisterCustomerCommandResponse> result = await handler.Handle(command, CancellationToken.None);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
@@ -81,7 +81,7 @@ public sealed class RegisterCustomerCommandHandlerTests : BaseHandlerTest
         (await handler.Handle(first, CancellationToken.None)).IsSuccess.ShouldBeTrue();
 
         // Act
-        Result<RegisterCustomerResponse> result = await handler.Handle(second, CancellationToken.None);
+        Result<RegisterCustomerCommandResponse> result = await handler.Handle(second, CancellationToken.None);
 
         // Assert
         result.IsFailure.ShouldBeTrue();
@@ -102,7 +102,7 @@ public sealed class RegisterCustomerCommandHandlerTests : BaseHandlerTest
         var command = new RegisterCustomerCommand("Maria da Silva", null, document, ValidAddress);
 
         // Act
-        Result<RegisterCustomerResponse> result = await handler.Handle(command, CancellationToken.None);
+        Result<RegisterCustomerCommandResponse> result = await handler.Handle(command, CancellationToken.None);
 
         // Assert
         result.IsFailure.ShouldBeTrue();
@@ -120,7 +120,7 @@ public sealed class RegisterCustomerCommandHandlerTests : BaseHandlerTest
             "Maria da Silva", null, ValidCpf, new AddressRequest("123", "SP", "São Paulo", "Rua A"));
 
         // Act
-        Result<RegisterCustomerResponse> result = await handler.Handle(command, CancellationToken.None);
+        Result<RegisterCustomerCommandResponse> result = await handler.Handle(command, CancellationToken.None);
 
         // Assert
         result.IsFailure.ShouldBeTrue();
@@ -137,7 +137,7 @@ public sealed class RegisterCustomerCommandHandlerTests : BaseHandlerTest
         var command = new RegisterCustomerCommand("Padaria da Maria LTDA", null, ValidCnpj, ValidAddress);
 
         // Act
-        Result<RegisterCustomerResponse> result = await handler.Handle(command, CancellationToken.None);
+        Result<RegisterCustomerCommandResponse> result = await handler.Handle(command, CancellationToken.None);
 
         // Assert
         result.IsFailure.ShouldBeTrue();
@@ -154,7 +154,7 @@ public sealed class RegisterCustomerCommandHandlerTests : BaseHandlerTest
         var command = new RegisterCustomerCommand("   ", null, ValidCpf, ValidAddress);
 
         // Act
-        Result<RegisterCustomerResponse> result = await handler.Handle(command, CancellationToken.None);
+        Result<RegisterCustomerCommandResponse> result = await handler.Handle(command, CancellationToken.None);
 
         // Assert
         result.IsFailure.ShouldBeTrue();
