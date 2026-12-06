@@ -1,6 +1,6 @@
 using Aegon.Common.Domain;
 
-namespace Aegon.Modules.Accounts.Domain.Accounts;
+namespace Aegon.Modules.Accounts.Domain.Accounts.AccountNumbers;
 
 public sealed record AccountNumber
 {
