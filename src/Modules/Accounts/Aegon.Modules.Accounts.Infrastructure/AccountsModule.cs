@@ -33,7 +33,9 @@ public static class AccountsModule
                         configuration.GetConnectionString("Database"),
                         npgsqlOptions => npgsqlOptions
                             .MigrationsHistoryTable(HistoryRepository.DefaultTableName, Schemas.Accounts))
-                    .AddInterceptors(sp.GetRequiredService<InsertOutboxMessagesInterceptor>())
+                    .AddInterceptors(
+                        sp.GetRequiredService<InsertOutboxMessagesInterceptor>(),
+                        new VersionInterceptor())
                     .UseSnakeCaseNamingConvention());
 
             services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AccountsDbContext>());

@@ -20,7 +20,9 @@ public sealed class Customer : Entity
     public DateTime? UpdatedAtUtc { get; private set; }
     public DateTime? InactivatedAtUtc { get; private set; }
 
-    public uint Version { get;  private set; }
+    public bool Deleted { get; private set; }
+
+    public long Version { get; private set; }
 
     public static Result<Customer> Create(
         string name,
