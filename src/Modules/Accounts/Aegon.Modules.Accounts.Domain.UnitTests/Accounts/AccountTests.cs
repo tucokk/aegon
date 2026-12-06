@@ -27,7 +27,7 @@ public sealed class AccountTests
         Account account = result.Value;
         account.Id.ShouldNotBe(Guid.Empty);
         account.CustomerId.ShouldBe(customer.Id);
-        account.Agency.ShouldBe("0001");
+        account.Agency.ShouldBe(Agency.Default);
         account.AccountNumber.ShouldBe(AccountFixtures.Number(42));
         account.Type.ShouldBe(AccountType.Payment);
         account.Status.ShouldBe(AccountStatus.Active);

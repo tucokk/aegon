@@ -31,6 +31,10 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
             .HaveConversion<DocumentConverter>()
             .HaveMaxLength(14);
 
+        configurationBuilder.Properties<Agency>()
+            .HaveConversion<AgencyConverter>()
+            .HaveMaxLength(Agency.Length);
+
         configurationBuilder.Properties<AccountNumber>()
             .HaveConversion<AccountNumberConverter>()
             .HaveMaxLength(AccountNumberConverter.Length);
