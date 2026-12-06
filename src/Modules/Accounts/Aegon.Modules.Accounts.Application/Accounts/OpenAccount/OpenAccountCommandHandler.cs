@@ -1,7 +1,7 @@
 using Aegon.Common.Application.Clock;
 using Aegon.Common.Application.Messaging;
 using Aegon.Common.Domain;
-using Aegon.Modules.Accounts.Application.Abstractions.AccountNumber;
+using Aegon.Modules.Accounts.Application.Abstractions.AccountNumbers;
 using Aegon.Modules.Accounts.Application.Abstractions.Data;
 using Aegon.Modules.Accounts.Domain.Accounts;
 using Aegon.Modules.Accounts.Domain.Customers;

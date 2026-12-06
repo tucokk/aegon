@@ -11,6 +11,12 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateSequence(
+                name: "account_number_seq",
+                schema: "accounts",
+                minValue: 1L,
+                maxValue: 99999999L);
+
             migrationBuilder.CreateTable(
                 name: "customers",
                 schema: "accounts",
@@ -189,6 +195,10 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
 
             migrationBuilder.DropTable(
                 name: "customers",
+                schema: "accounts");
+
+            migrationBuilder.DropSequence(
+                name: "account_number_seq",
                 schema: "accounts");
         }
     }

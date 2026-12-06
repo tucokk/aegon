@@ -1,4 +1,4 @@
-namespace Aegon.Modules.Accounts.Application.Abstractions.AccountNumber;
+namespace Aegon.Modules.Accounts.Application.Abstractions.AccountNumbers;
 
 public interface IAccountNumberSequenceResolver
 {

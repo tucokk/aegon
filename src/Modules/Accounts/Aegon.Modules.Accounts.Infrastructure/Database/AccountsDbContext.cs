@@ -21,6 +21,9 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
     public DbSet<AccountMovement> AccountMovements { get; set; }
     public DbSet<Reservation> Reservations { get; set; }
 
+    internal const string AccountNumberSequenceName = "account_number_seq";
+    internal const string AccountNumberSequence = Schemas.Accounts + "." + AccountNumberSequenceName;
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Properties<ReconciliationIdentifier>()
@@ -43,6 +46,12 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schemas.Accounts);
+
+        modelBuilder.HasSequence<long>(AccountNumberSequenceName, Schemas.Accounts)
+            .StartsAt(1)
+            .IncrementsBy(1)
+            .HasMin(1)
+            .HasMax(99_999_999);
 
         modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
         modelBuilder.ApplyConfiguration(new OutboxMessageConsumerConfiguration());
