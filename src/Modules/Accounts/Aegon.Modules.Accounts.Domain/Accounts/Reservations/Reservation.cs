@@ -61,15 +61,32 @@ public sealed class Reservation : Entity
         {
             return Result.Success();
         }
-        
+
         if (Status.IsConfirmed)
         {
             return ReservationErrors.AlreadyConfirmed;
         }
 
-        Status = ReservationStatus.Released;
-        UpdatedAtUtc = utcNow;
-        ResolvedAtUtc = utcNow;
+        Resolve(ReservationStatus.Released, utcNow);
+        Raise(new ReservationReleasedDomainEvent(Id));
+
+        return Result.Success();
+    }
+
+    internal Result Expire(DateTime utcNow)
+    {
+        if (Status.IsReleased)
+        {
+            return Result.Success();
+        }
+
+        if (Status.IsConfirmed)
+        {
+            return ReservationErrors.AlreadyConfirmed;
+        }
+
+        Resolve(ReservationStatus.Released, utcNow);
+        Raise(new ReservationExpiredDomainEvent(Id));
 
         return Result.Success();
     }
@@ -80,16 +97,22 @@ public sealed class Reservation : Entity
         {
             return Result.Success();
         }
-        
+
         if (Status.IsReleased)
         {
             return ReservationErrors.AlreadyReleased;
         }
 
-        Status = ReservationStatus.Confirmed;
-        UpdatedAtUtc = utcNow;
-        ResolvedAtUtc = utcNow;
+        Resolve(ReservationStatus.Confirmed, utcNow);
+        Raise(new ReservationConfirmedDomainEvent(Id));
 
         return Result.Success();
+    }
+
+    private void Resolve(ReservationStatus status, DateTime utcNow)
+    {
+        Status = status;
+        UpdatedAtUtc = utcNow;
+        ResolvedAtUtc = utcNow;
     }
 }

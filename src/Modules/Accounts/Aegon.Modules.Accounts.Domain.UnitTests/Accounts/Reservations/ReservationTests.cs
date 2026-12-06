@@ -878,6 +878,109 @@ public sealed class ReservationTests
 
     #endregion
 
+    #region Domain events
+
+    [Fact]
+    public void ConfirmReservation_Should_RaiseReservationConfirmedDomainEvent()
+    {
+        // Arrange
+        Account account = AccountFixtures.OpenWithBalance(100m);
+        Reservation reservation = AccountFixtures.Reserve(account, 40m);
+        reservation.ClearDomainEvents();
+
+        // Act
+        account.ConfirmReservation(AccountFixtures.Ref("res-1"), AccountFixtures.Later);
+
+        // Assert
+        reservation.DomainEvents.OfType<ReservationConfirmedDomainEvent>().Single().ReservationId.ShouldBe(reservation.Id);
+        reservation.DomainEvents.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void ConfirmReservation_Should_NotRaiseEventAgain_WhenAlreadyConfirmed()
+    {
+        // Arrange
+        Account account = AccountFixtures.OpenWithBalance(100m);
+        Reservation reservation = AccountFixtures.Reserve(account, 40m);
+        account.ConfirmReservation(AccountFixtures.Ref("res-1"), AccountFixtures.Now);
+        reservation.ClearDomainEvents();
+
+        // Act
+        account.ConfirmReservation(AccountFixtures.Ref("res-1"), AccountFixtures.Later);
+
+        // Assert
+        reservation.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ReleaseReservation_Should_RaiseReservationReleasedDomainEvent()
+    {
+        // Arrange
+        Account account = AccountFixtures.OpenWithBalance(100m);
+        Reservation reservation = AccountFixtures.Reserve(account, 40m);
+        reservation.ClearDomainEvents();
+
+        // Act
+        account.ReleaseReservation(AccountFixtures.Ref("res-1"), AccountFixtures.Later);
+
+        // Assert
+        reservation.DomainEvents.OfType<ReservationReleasedDomainEvent>().Single().ReservationId.ShouldBe(reservation.Id);
+        reservation.DomainEvents.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void ReleaseReservation_Should_NotRaiseEventAgain_WhenAlreadyReleased()
+    {
+        // Arrange
+        Account account = AccountFixtures.OpenWithBalance(100m);
+        Reservation reservation = AccountFixtures.Reserve(account, 40m);
+        account.ReleaseReservation(AccountFixtures.Ref("res-1"), AccountFixtures.Now);
+        reservation.ClearDomainEvents();
+
+        // Act
+        account.ReleaseReservation(AccountFixtures.Ref("res-1"), AccountFixtures.Later);
+
+        // Assert
+        reservation.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ReleaseReservation_Should_NotRaiseEvent_WhenReservationWasConfirmed()
+    {
+        // Arrange
+        Account account = AccountFixtures.OpenWithBalance(100m);
+        Reservation reservation = AccountFixtures.Reserve(account, 40m);
+        account.ConfirmReservation(AccountFixtures.Ref("res-1"), AccountFixtures.Now);
+        reservation.ClearDomainEvents();
+
+        // Act
+        account.ReleaseReservation(AccountFixtures.Ref("res-1"), AccountFixtures.Later);
+
+        // Assert
+        reservation.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ReleaseExpiredReservations_Should_RaiseReservationExpiredDomainEvent_OnlyForExpiredOnes()
+    {
+        // Arrange
+        Account account = AccountFixtures.OpenWithBalance(100m);
+        Reservation expired = AccountFixtures.Reserve(account, 10m, "expired", AccountFixtures.Now.AddMinutes(1));
+        Reservation active = AccountFixtures.Reserve(account, 10m, "active", AccountFixtures.Now.AddHours(5));
+        expired.ClearDomainEvents();
+        active.ClearDomainEvents();
+
+        // Act
+        account.ReleaseExpiredReservations(AccountFixtures.Now.AddHours(1));
+
+        // Assert
+        expired.DomainEvents.OfType<ReservationExpiredDomainEvent>().Single().ReservationId.ShouldBe(expired.Id);
+        expired.DomainEvents.Count.ShouldBe(1);
+        active.DomainEvents.ShouldBeEmpty();
+    }
+
+    #endregion
+
     #region Helpers
 
     private static void RequestStatus(Account account, AccountStatus status)
