@@ -32,4 +32,16 @@ public static class AccountErrors
     public static Error ReconciliationIdentifierConflict(ReconciliationIdentifier identifier) => Error.Conflict(
         "Accounts.ReconciliationIdentifierConflict",
         $"There's already a register with provided reconciliation identifier {identifier}");
+
+    public static Error AlreadyExists(Guid customerId) => Error.Conflict(
+        "Accounts.AlreadyExists",
+        $"There's already an account with the customer ID {customerId}");
+
+    public static Error NotFound(Guid accountId) => Error.NotFound(
+        "Accounts.NotFound",
+        $"The account with the ID {accountId} was not found.");
+
+    public static Error NotFound(Agency agency, AccountNumber accountNumber) => Error.NotFound(
+        "Accounts.NotFound",
+        $"The account {agency.Value}/{accountNumber.Sequence}-{accountNumber.Digit} was not found.");
 }

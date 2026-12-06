@@ -14,7 +14,7 @@ internal static class CustomerFixtures
     internal static readonly DateTime DefaultUtcNow = 
         new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
     internal static readonly Address DefaultAddress = 
-        new("01310100", "SP", "São Paulo", "Avenida Paulista, 1000");
+        Address.Create("01310100", "SP", "São Paulo", "Avenida Paulista, 1000").Value;
 
     internal static Document Cpf() => 
         Document.Create(ValidCpf).Value;

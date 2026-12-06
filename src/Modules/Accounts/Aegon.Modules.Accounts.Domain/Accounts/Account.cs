@@ -9,8 +9,6 @@ namespace Aegon.Modules.Accounts.Domain.Accounts;
 
 public sealed class Account : Entity
 {
-    private const string DefaultAgency = "0001";
-
     private readonly List<AccountMovement> _accountMovements = [];
     private readonly List<Reservation> _reservations = []; 
     
@@ -21,7 +19,7 @@ public sealed class Account : Entity
     public Guid Id { get; private init; }
     public Guid CustomerId { get; private init; }
     public Money Balance { get; private set; }
-    public string Agency { get; private init; }
+    public Agency Agency { get; private init; }
     public AccountNumber AccountNumber { get; private init; }
     public AccountType Type { get; private init; }
     public AccountStatus Status { get; private set; }
@@ -54,7 +52,7 @@ public sealed class Account : Entity
         {
             Id = Guid.CreateVersion7(),
             CustomerId = customer.Id,
-            Agency = DefaultAgency,
+            Agency = Agency.Default,
             AccountNumber = accountNumber,
             Type = AccountType.Payment,
             Status = AccountStatus.Active,

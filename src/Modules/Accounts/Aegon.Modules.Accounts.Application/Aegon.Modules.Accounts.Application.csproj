@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
   </ItemGroup>
 
   <ItemGroup>
@@ -12,6 +13,10 @@
     <ProjectReference Include="..\..\..\Common\Aegon.Common.Application\Aegon.Common.Application.csproj" />
     <ProjectReference Include="..\Aegon.Modules.Accounts.Domain\Aegon.Modules.Accounts.Domain.csproj" />
     <ProjectReference Include="..\Aegon.Modules.Accounts.IntegrationEvents\Aegon.Modules.Accounts.IntegrationEvents.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Customers\Events\" />
   </ItemGroup>
 
 </Project>

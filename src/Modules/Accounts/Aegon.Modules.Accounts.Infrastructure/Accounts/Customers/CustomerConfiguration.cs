@@ -25,19 +25,19 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.ComplexProperty(c => c.Address, address =>
         {
             address.Property(a => a.PostalCode)
-                .HasMaxLength(8)
+                .HasMaxLength(Address.PostalCodeLength)
                 .IsRequired();
             
             address.Property(a => a.State)
-                .HasMaxLength(2)
+                .HasMaxLength(Address.StateLength)
                 .IsRequired();
             
             address.Property(a => a.City)
-                .HasMaxLength(100)
+                .HasMaxLength(Address.MaxCityLength)
                 .IsRequired();
             
             address.Property(a => a.Street)
-                .HasMaxLength(200)
+                .HasMaxLength(Address.MaxStreetLength)
                 .IsRequired();
         });
 

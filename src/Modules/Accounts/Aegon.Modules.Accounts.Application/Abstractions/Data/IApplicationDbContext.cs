@@ -8,6 +8,8 @@ namespace Aegon.Modules.Accounts.Application.Abstractions.Data;
 
 public interface IApplicationDbContext
 {
+    public const string Schema = "accounts";
+    
     public DbSet<Customer> Customers { get; set; }
     public DbSet<Account> Accounts { get; set; }
     public DbSet<AccountMovement> AccountMovements { get; set; }

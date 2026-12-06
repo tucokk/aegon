@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
 {
     [DbContext(typeof(AccountsDbContext))]
-    [Migration("20261206192625_Add_Accounts_Module")]
+    [Migration("20261206224236_Add_Accounts_Module")]
     partial class Add_Accounts_Module
     {
         /// <inheritdoc />
@@ -26,6 +26,10 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.HasSequence("account_number_seq", "accounts")
+                .HasMin(1L)
+                .HasMax(99999999L);
 
             modelBuilder.Entity("Aegon.Common.Infrastructure.Inbox.InboxMessage", b =>
                 {
