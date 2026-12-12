@@ -15,8 +15,4 @@
     <ProjectReference Include="..\Aegon.Modules.Accounts.IntegrationEvents\Aegon.Modules.Accounts.IntegrationEvents.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Customers\Events\" />
-  </ItemGroup>
-
 </Project>
