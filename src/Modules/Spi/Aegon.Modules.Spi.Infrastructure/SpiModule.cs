@@ -1,3 +1,4 @@
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
@@ -16,6 +17,21 @@ namespace Aegon.Modules.Spi.Infrastructure;
 
 public static class SpiModule
 {
+    public static void ConfigureConsumers(IRegistrationConfigurator registrationConfigurator)
+    {
+        IEnumerable<Type> integrationEvents = Presentation.AssemblyReference.Assembly
+            .GetTypes()
+            .Where(t => t.IsAssignableTo(typeof(IIntegrationEventHandler)))
+            .Select(t => t.GetInterfaces().Single(i => i.IsGenericType).GetGenericArguments().Single())
+            .Distinct();
+
+        foreach (Type integrationEvent in integrationEvents)
+        {
+            registrationConfigurator.AddConsumer(
+                typeof(IntegrationEventConsumer<>).MakeGenericType(integrationEvent));
+        }
+    }
+
     extension(IServiceCollection services)
     {
         public IServiceCollection AddSpiModule(IConfiguration configuration)
@@ -74,7 +90,7 @@ public static class SpiModule
 
         private void AddIntegrationEventHandlers()
         {
-            Type[] integrationEventHandlers = Application.AssemblyReference.Assembly
+            Type[] integrationEventHandlers = Presentation.AssemblyReference.Assembly
                 .GetTypes()
                 .Where(t => t.IsAssignableTo(typeof(IIntegrationEventHandler)))
                 .ToArray();
