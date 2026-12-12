@@ -6,6 +6,9 @@ using Quartz;
 
 namespace Aegon.Common.Infrastructure.Jobs;
 
+// S3398: the analyzer does not understand that the private helpers are used from the extension block.
+// S3011: reading the protected Interval/CronExpressions of the jobs by reflection is intentional.
+#pragma warning disable S3398, S3011
 public static class JobExtensions
 {
     extension(IServiceCollection services)
@@ -72,3 +75,4 @@ public static class JobExtensions
         return false;
     }
 }
+#pragma warning restore S3398, S3011

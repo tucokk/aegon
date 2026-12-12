@@ -14,9 +14,9 @@ public sealed class Movement : Entity
     public Guid Id { get; private init; }
     public Guid AccountId { get; private init; }
     public MovementType Type { get; private init; }
-    public string Identifier { get; private init; }
-    public Money Amount { get; private init; }
-    public Money BalanceAfter { get; private init; }
+    public string Identifier { get; private init; } = null!;
+    public Money Amount { get; private init; } = null!;
+    public Money BalanceAfter { get; private init; } = null!;
     public DateTime OccurredAtUtc { get; private init; }
 
     internal static Movement Credit(

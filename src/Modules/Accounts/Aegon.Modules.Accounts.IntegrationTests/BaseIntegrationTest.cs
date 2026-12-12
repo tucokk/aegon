@@ -8,13 +8,13 @@ namespace Aegon.Modules.Accounts.IntegrationTests;
 [Collection(nameof(IntegrationTestCollection))]
 public abstract class BaseIntegrationTest : IAsyncLifetime
 {
-    private readonly IntegrationTestWebAppFactory _factory;
-
     protected BaseIntegrationTest(IntegrationTestWebAppFactory factory)
     {
-        _factory = factory;
+        Factory = factory;
         HttpClient = factory.CreateClient();
     }
+
+    protected IntegrationTestWebAppFactory Factory { get; }
 
     protected HttpClient HttpClient { get; }
 
@@ -38,7 +38,7 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
 
     protected async Task<T> WithDbContextAsync<T>(Func<AccountsDbContext, Task<T>> action)
     {
-        using IServiceScope scope = _factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         AccountsDbContext dbContext = scope.ServiceProvider.GetRequiredService<AccountsDbContext>();
 
         return await action(dbContext);

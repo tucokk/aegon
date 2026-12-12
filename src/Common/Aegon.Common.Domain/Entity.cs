@@ -7,8 +7,10 @@ public abstract class Entity
     protected Entity()
     {
     }
-
+    
+#pragma warning disable S2365
     public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.ToList();
+#pragma warning restore S2365
 
     public void ClearDomainEvents()
     {

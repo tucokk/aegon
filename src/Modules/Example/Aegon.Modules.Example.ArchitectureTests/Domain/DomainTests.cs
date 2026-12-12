@@ -53,7 +53,7 @@ public class DomainTests : BaseTest
             ConstructorInfo[] constructors = entityType.GetConstructors(BindingFlags.NonPublic |
                                                                         BindingFlags.Instance);
 
-            if (!constructors.Any(c => c.IsPrivate && c.GetParameters().Length == 0))
+            if (!Array.Exists(constructors, c => c.IsPrivate && c.GetParameters().Length == 0))
             {
                 failingTypes.Add(entityType);
             }
