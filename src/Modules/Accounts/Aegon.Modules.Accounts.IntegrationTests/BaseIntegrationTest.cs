@@ -26,7 +26,7 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
         await WithDbContextAsync(async dbContext =>
         {
             await dbContext.Database.ExecuteSqlRawAsync(
-                "TRUNCATE TABLE accounts.accounts, accounts.customers;");
+                "TRUNCATE TABLE accounts.movements, accounts.accounts, accounts.customers;");
             await dbContext.Database.ExecuteSqlRawAsync(
                 "ALTER SEQUENCE accounts.account_number_seq RESTART WITH 1;");
         });
