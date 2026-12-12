@@ -20,12 +20,32 @@ public sealed record Money
             return MoneyErrors.TooManyDecimalPlaces(DecimalPlaces);
         }
 
+        if (amount < 0)
+        {
+            return MoneyErrors.Negative;
+        }
+
         return new Money(amount);
     }
 
-    public static Money operator -(Money left, Money right) =>
-        new(left.Amount - right.Amount);
+    public bool IsZero => Amount == 0m;
     
     public override string ToString() => 
         Amount.ToString("F2", CultureInfo.InvariantCulture);
+
+    public static Money operator -(Money left, Money right)
+    {
+        decimal result = left.Amount - right.Amount;
+
+        if (result < 0)
+        {
+            throw new InvalidOperationException(
+                $"Subtracting {right} from {left} would result in a negative amount.");
+        }
+
+        return new Money(result);
+    }
+    
+    public static Money operator +(Money left, Money right) =>
+        new(left.Amount + right.Amount);
 }

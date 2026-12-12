@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Aegon.Modules.Accounts.IntegrationTests.Fixtures;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aegon.Modules.Accounts.IntegrationTests.Accounts;
@@ -22,7 +23,7 @@ public sealed class OpenAccountTests(IntegrationTestWebAppFactory factory) : Bas
     public async Task OpenAccount_Should_ReturnCreated_WithTheAccountData()
     {
         // Act
-        HttpResponseMessage response = await OpenAccountAsync(MariaDocument, "Maria Souza");
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
@@ -41,7 +42,7 @@ public sealed class OpenAccountTests(IntegrationTestWebAppFactory factory) : Bas
     public async Task OpenAccount_Should_PersistTheCustomerAndTheAccount()
     {
         // Act
-        HttpResponseMessage response = await OpenAccountAsync(MariaDocument, "Maria Souza");
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
         OpenAccountDto? account = await response.Content.ReadFromJsonAsync<OpenAccountDto>();
 
         // Assert
@@ -57,10 +58,10 @@ public sealed class OpenAccountTests(IntegrationTestWebAppFactory factory) : Bas
     public async Task OpenAccount_Should_OpenTheNextAccountNumber_WhenAnotherAccountIsOpened()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
-        HttpResponseMessage response = await OpenAccountAsync("52998224725", "João Silva");
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync("52998224725", "João Silva");
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
@@ -73,10 +74,10 @@ public sealed class OpenAccountTests(IntegrationTestWebAppFactory factory) : Bas
     public async Task OpenAccount_Should_ReturnConflict_WhenDocumentAlreadyHasAnAccount()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
-        HttpResponseMessage response = await OpenAccountAsync(MariaDocument, "Another Person");
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync(MariaDocument, "Another Person");
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
@@ -94,7 +95,7 @@ public sealed class OpenAccountTests(IntegrationTestWebAppFactory factory) : Bas
     public async Task OpenAccount_Should_ReturnBadRequest_WhenDocumentIsInvalid(string document)
     {
         // Act
-        HttpResponseMessage response = await OpenAccountAsync(document, "Maria Souza");
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync(document, "Maria Souza");
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
@@ -113,7 +114,7 @@ public sealed class OpenAccountTests(IntegrationTestWebAppFactory factory) : Bas
         string expectedErrorCode)
     {
         // Act
-        HttpResponseMessage response = await OpenAccountAsync(MariaDocument, name, tradeName);
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync(MariaDocument, name, tradeName);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
@@ -131,28 +132,8 @@ public sealed class OpenAccountTests(IntegrationTestWebAppFactory factory) : Bas
         { "Maria Souza", "Mercadinho", "Customers.TradeNameNotAllowed" }
     };
 
-    private Task<HttpResponseMessage> OpenAccountAsync(string document, string name, string? tradeName = null) =>
-        HttpClient.PostAsJsonAsync("accounts", new { document, name, tradeName });
-
     private Task<(int Customers, int Accounts)> CountAsync() =>
         WithDbContextAsync(async dbContext => (
             await dbContext.Customers.CountAsync(),
             await dbContext.Accounts.CountAsync()));
-
-    private static async Task<string?> GetTitleAsync(HttpResponseMessage response)
-    {
-        JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
-
-        return problem.GetProperty("title").GetString();
-    }
-
-    private static async Task<string[]> GetErrorCodesAsync(HttpResponseMessage response)
-    {
-        JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
-
-        return problem.GetProperty("errors")
-            .EnumerateArray()
-            .Select(error => error.GetProperty("code").GetString()!)
-            .ToArray();
-    }
 }

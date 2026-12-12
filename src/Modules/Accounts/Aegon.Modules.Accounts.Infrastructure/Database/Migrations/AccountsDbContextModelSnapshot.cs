@@ -218,6 +218,12 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("type");
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id")
                         .HasName("pk_accounts");
 
@@ -269,6 +275,53 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                     b.ToTable("customers", "accounts");
                 });
 
+            modelBuilder.Entity("Aegon.Modules.Accounts.Domain.Movements.Movement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<decimal>("BalanceAfter")
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("balance_after");
+
+                    b.Property<string>("Identifier")
+                        .IsRequired()
+                        .HasMaxLength(35)
+                        .HasColumnType("character varying(35)")
+                        .HasColumnName("identifier");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at_utc");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_movements");
+
+                    b.HasIndex("AccountId", "Type", "Identifier")
+                        .IsUnique()
+                        .HasDatabaseName("ix_movements_account_id_type_identifier");
+
+                    b.ToTable("movements", "accounts", t =>
+                        {
+                            t.HasCheckConstraint("ck_movements_amount_positive", "amount > 0");
+                        });
+                });
+
             modelBuilder.Entity("Aegon.Modules.Accounts.Domain.Accounts.Account", b =>
                 {
                     b.HasOne("Aegon.Modules.Accounts.Domain.Customers.Customer", null)
@@ -277,6 +330,16 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_accounts_customers_customer_id");
+                });
+
+            modelBuilder.Entity("Aegon.Modules.Accounts.Domain.Movements.Movement", b =>
+                {
+                    b.HasOne("Aegon.Modules.Accounts.Domain.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_movements_accounts_account_id");
                 });
 #pragma warning restore 612, 618
         }

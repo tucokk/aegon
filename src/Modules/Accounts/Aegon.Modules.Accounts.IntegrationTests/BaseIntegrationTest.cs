@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Aegon.Modules.Accounts.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,7 +27,8 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
         await WithDbContextAsync(async dbContext =>
         {
             await dbContext.Database.ExecuteSqlRawAsync(
-                "TRUNCATE TABLE accounts.accounts, accounts.customers;");
+                "TRUNCATE TABLE accounts.movements, accounts.accounts, accounts.customers;");
+            
             await dbContext.Database.ExecuteSqlRawAsync(
                 "ALTER SEQUENCE accounts.account_number_seq RESTART WITH 1;");
         });
@@ -42,10 +44,29 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
         return await action(dbContext);
     }
 
-    protected async Task WithDbContextAsync(Func<AccountsDbContext, Task> action) =>
+    protected async Task WithDbContextAsync(Func<AccountsDbContext, Task> action)
+    {
         await WithDbContextAsync(async dbContext =>
         {
             await action(dbContext);
             return true;
         });
+    }
+
+    protected static async Task<string?> GetTitleAsync(HttpResponseMessage response)
+    {
+        JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        return problem.GetProperty("title").GetString();
+    }
+
+    protected static async Task<string[]> GetErrorCodesAsync(HttpResponseMessage response)
+    {
+        JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        return problem.GetProperty("errors")
+            .EnumerateArray()
+            .Select(error => error.GetProperty("code").GetString()!)
+            .ToArray();
+    }
 }
