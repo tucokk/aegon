@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
 {
     [DbContext(typeof(AccountsDbContext))]
-    [Migration("20261212065950_Create_Database")]
+    [Migration("20261212082254_Create_Database")]
     partial class Create_Database
     {
         /// <inheritdoc />
@@ -189,6 +189,10 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                         .HasColumnType("character varying(4)")
                         .HasColumnName("agency");
 
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("balance");
+
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uuid")
                         .HasColumnName("customer_id");
@@ -200,6 +204,10 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                     b.Property<DateTime>("OpenedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("opened_at_utc");
+
+                    b.Property<decimal>("ReservedAmount")
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("reserved_amount");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -224,7 +232,12 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_accounts_agency_number");
 
-                    b.ToTable("accounts", "accounts");
+                    b.ToTable("accounts", "accounts", t =>
+                        {
+                            t.HasCheckConstraint("ck_accounts_balance_not_negative", "balance >= 0");
+
+                            t.HasCheckConstraint("ck_accounts_reserved_amount_within_balance", "reserved_amount >= 0 AND reserved_amount <= balance");
+                        });
                 });
 
             modelBuilder.Entity("Aegon.Modules.Accounts.Domain.Customers.Customer", b =>

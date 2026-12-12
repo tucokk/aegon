@@ -113,11 +113,15 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                     number = table.Column<long>(type: "bigint", nullable: false),
                     type = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
-                    opened_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    opened_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    balance = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    reserved_amount = table.Column<decimal>(type: "numeric(18,2)", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("pk_accounts", x => x.id);
+                    table.CheckConstraint("ck_accounts_balance_not_negative", "balance >= 0");
+                    table.CheckConstraint("ck_accounts_reserved_amount_within_balance", "reserved_amount >= 0 AND reserved_amount <= balance");
                     table.ForeignKey(
                         name: "fk_accounts_customers_customer_id",
                         column: x => x.customer_id,
