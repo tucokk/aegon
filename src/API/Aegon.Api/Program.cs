@@ -32,6 +32,9 @@ string redisConnectionString = builder.Configuration.GetConnectionString("Cache"
 
 builder.Services.AddInfrastructure(
     [
+        ExampleModule.ConfigureConsumers,
+        SpiModule.ConfigureConsumers,
+        AccountsModule.ConfigureConsumers
     ],
     databaseConnectionString,
     redisConnectionString);
