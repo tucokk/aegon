@@ -1,5 +1,6 @@
 using Aegon.Common.Domain;
 using Aegon.Modules.Accounts.Domain.Common;
+using Aegon.Modules.Accounts.Domain.Movements;
 
 namespace Aegon.Modules.Accounts.Domain.Accounts;
 
@@ -38,5 +39,38 @@ public sealed class Account : Entity
         };
         
         return account;
+    }
+
+    public Result<Movement> Credit(string identifier, Money amount, DateTime utcNow)
+    {
+        Error? validationError = ValidateCredit(identifier, amount);
+        if (validationError is not null)
+        {
+            return validationError;
+        }
+
+        Balance += amount;
+
+        return Movement.Credit(Id, identifier, amount, Balance, utcNow);
+    }
+
+    private static Error? ValidateCredit(string identifier, Money amount)
+    {
+        if (string.IsNullOrWhiteSpace(identifier))
+        {
+            return MovementErrors.IdentifierRequired;
+        }
+
+        if (identifier.Length > Movement.MaxIdentifierLength)
+        {
+            return MovementErrors.IdentifierTooLong(Movement.MaxIdentifierLength);
+        }
+
+        if (amount.IsZero)
+        {
+            return MoneyErrors.MustBePositive;
+        }
+
+        return null;
     }
 }
