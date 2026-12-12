@@ -4,6 +4,8 @@ using Aegon.Modules.Accounts.Domain.Customers;
 namespace Aegon.Modules.Accounts.Application.Accounts.OpenAccount;
 
 public sealed record OpenAccountResponse(
+    Guid AccountId,
+    Guid CustomerId,
     string CustomerName,
     string Document,
     string Agency,
@@ -14,6 +16,8 @@ public sealed record OpenAccountResponse(
     public static OpenAccountResponse From(Account account, Customer customer)
     {
         return new OpenAccountResponse(
+            account.Id,
+            customer.Id,
             customer.Name,
             customer.Document.Value,
             account.Agency.Value,
