@@ -44,8 +44,6 @@ public static class AccountsModule
             services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AccountsDbContext>());
             services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<AccountsDbContext>());
 
-            services.AddScoped<IAccountNumberSequenceResolver, PostgresAccountNumberSequenceResolver>();
-
             services.Configure<OutboxOptions>(configuration.GetSection("Accounts:Outbox"));
             services.ConfigureOptions<ConfigureProcessOutboxJob>();
         }
