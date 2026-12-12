@@ -4,6 +4,11 @@
       "IntervalInSeconds": 15,
       "BatchSize": 20,
       "MaxAttempts": 5
+    },
+    "Inbox": {
+      "IntervalInSeconds": 15,
+      "BatchSize": 20,
+      "MaxAttempts": 5
     }
   }
 }
