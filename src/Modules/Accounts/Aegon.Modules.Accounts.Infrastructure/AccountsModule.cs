@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Aegon.Common.Application.EventBus;
 using Aegon.Common.Application.Messaging;
 using Aegon.Common.Infrastructure.Outbox;
 using Aegon.Common.Presentation.Endpoints;
@@ -10,6 +11,7 @@ using Aegon.Modules.Accounts.Application.Abstractions.AccountNumber;
 using Aegon.Modules.Accounts.Application.Abstractions.Data;
 using Aegon.Modules.Accounts.Infrastructure.Accounts;
 using Aegon.Modules.Accounts.Infrastructure.Database;
+using Aegon.Modules.Accounts.Infrastructure.Inbox;
 using Aegon.Modules.Accounts.Infrastructure.Outbox;
 
 namespace Aegon.Modules.Accounts.Infrastructure;
@@ -21,6 +23,7 @@ public static class AccountsModule
         public IServiceCollection AddAccountsModule(IConfiguration configuration)
         {
             services.AddDomainEventHandlers();
+            services.AddIntegrationEventHandlers();
             services.AddAccountsInfrastructure(configuration);
             services.AddEndpoints(Presentation.AssemblyReference.Assembly);
 
@@ -45,6 +48,9 @@ public static class AccountsModule
             services.Configure<OutboxOptions>(configuration.GetSection("Accounts:Outbox"));
             services.ConfigureOptions<ConfigureProcessOutboxJob>();
 
+            services.Configure<InboxOptions>(configuration.GetSection("Accounts:Inbox"));
+            services.ConfigureOptions<ConfigureProcessInboxJob>();
+
             services.AddScoped<IAccountNumberSequenceResolver, PostgresAccountNumberSequenceResolver>();
         }
 
@@ -68,6 +74,30 @@ public static class AccountsModule
                 Type closedIdempotentHandler = typeof(IdempotentDomainEventHandler<>).MakeGenericType(domainEvent);
 
                 services.Decorate(domainEventHandler, closedIdempotentHandler);
+            }
+        }
+
+        private void AddIntegrationEventHandlers()
+        {
+            Type[] integrationEventHandlers = Application.AssemblyReference.Assembly
+                .GetTypes()
+                .Where(t => t.IsAssignableTo(typeof(IIntegrationEventHandler)))
+                .ToArray();
+
+            foreach (Type integrationEventHandler in integrationEventHandlers)
+            {
+                services.TryAddScoped(integrationEventHandler);
+
+                Type integrationEvent = integrationEventHandler
+                    .GetInterfaces()
+                    .Single(i => i.IsGenericType)
+                    .GetGenericArguments()
+                    .Single();
+
+                Type closedIdempotentHandler =
+                    typeof(IdempotentIntegrationEventHandler<>).MakeGenericType(integrationEvent);
+
+                services.Decorate(integrationEventHandler, closedIdempotentHandler);
             }
         }
     }

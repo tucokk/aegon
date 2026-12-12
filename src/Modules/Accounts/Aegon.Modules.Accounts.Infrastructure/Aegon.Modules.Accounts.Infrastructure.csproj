@@ -13,4 +13,8 @@
       <ProjectReference Include="..\Aegon.Modules.Accounts.Presentation\Aegon.Modules.Accounts.Presentation.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <InternalsVisibleTo Include="Aegon.Modules.Accounts.IntegrationTests" />
+    </ItemGroup>
+
 </Project>
