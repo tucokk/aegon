@@ -4,7 +4,7 @@ namespace Aegon.Modules.Accounts.Domain.Common;
 
 public sealed record Document
 {
-    private const int CpfLength = 11;
+    public const int CpfLength = 11;
 
     public string Value { get; }
 

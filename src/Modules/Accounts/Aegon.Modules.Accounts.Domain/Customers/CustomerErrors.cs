@@ -12,6 +12,10 @@ public static class CustomerErrors
         "Customers.NameTooLong",
         $"The name cannot exceeds {length} characters.");
     
+    public static Error TradeNameNotAllowed => Error.Validation(
+        "Customers.TradeNameNotAllowed",
+        "A trade name is not allowed for an individual.");
+
     public static Error DocumentAlreadyRegistered(string document) => Error.Conflict(
         "Customers.DocumentAlreadyRegistered",
         $"The document {document} is already registered.");

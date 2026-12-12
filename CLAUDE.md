@@ -77,7 +77,6 @@ Cada módulo escolhe o estilo interno. O `Example` usa Clean Architecture com DD
 - `IUnitOfWork` fica separado e expõe só `SaveChangesAsync`.
 - Queries usam `AsNoTracking()` e projetam para o response. Commands usam o `DbSet` e chamam `IUnitOfWork.SaveChangesAsync`.
 - Migrations ficam em `Infrastructure/Database/Migrations` do módulo. Use a skill `add-database-migration`.
-- Tabelas novas têm `deleted` (exclusão lógica) e `version` (lock otimista).
 
 ### Nomes
 

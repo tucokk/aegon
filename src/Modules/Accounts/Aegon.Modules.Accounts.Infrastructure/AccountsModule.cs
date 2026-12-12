@@ -6,7 +6,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Aegon.Common.Application.Messaging;
 using Aegon.Common.Infrastructure.Outbox;
 using Aegon.Common.Presentation.Endpoints;
+using Aegon.Modules.Accounts.Application.Abstractions.AccountNumber;
 using Aegon.Modules.Accounts.Application.Abstractions.Data;
+using Aegon.Modules.Accounts.Infrastructure.Accounts;
 using Aegon.Modules.Accounts.Infrastructure.Database;
 using Aegon.Modules.Accounts.Infrastructure.Outbox;
 
@@ -42,6 +44,8 @@ public static class AccountsModule
 
             services.Configure<OutboxOptions>(configuration.GetSection("Accounts:Outbox"));
             services.ConfigureOptions<ConfigureProcessOutboxJob>();
+
+            services.AddScoped<IAccountNumberSequenceResolver, PostgresAccountNumberSequenceResolver>();
         }
 
         private void AddDomainEventHandlers()
