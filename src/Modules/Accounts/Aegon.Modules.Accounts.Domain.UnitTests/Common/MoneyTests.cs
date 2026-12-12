@@ -14,8 +14,14 @@ public sealed class MoneyTests
         10.5m,
         10.55m,
         0.01m,
-        -3.20m,
         9_999_999_999_999_999.99m
+    };
+
+    public static TheoryData<decimal> NegativeAmounts => new()
+    {
+        -0.01m,
+        -3.20m,
+        -1_000m
     };
 
     public static TheoryData<decimal> AmountsWithMoreThanTwoDecimalPlaces => new()
@@ -68,6 +74,19 @@ public sealed class MoneyTests
         // Assert
         result.IsFailure.ShouldBeTrue();
         result.Error.Code.ShouldBe("Money.TooManyDecimalPlaces");
+        result.Error.Type.ShouldBe(ErrorType.Validation);
+    }
+
+    [Theory]
+    [MemberData(nameof(NegativeAmounts))]
+    public void Create_Should_ReturnNegativeError_WhenAmountIsNegative(decimal amount)
+    {
+        // Act
+        Result<Money> result = Money.Create(amount);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Money.Negative");
         result.Error.Type.ShouldBe(ErrorType.Validation);
     }
 
@@ -132,6 +151,80 @@ public sealed class MoneyTests
 
     #endregion
 
+    #region IsZero
+
+    public static TheoryData<decimal, bool> AmountsAndTheirZeroness => new()
+    {
+        { 0m, true },
+        { 0.00m, true },
+        { 0.01m, false },
+        { 500m, false }
+    };
+
+    [Theory]
+    [MemberData(nameof(AmountsAndTheirZeroness))]
+    public void IsZero_Should_BeTrue_OnlyWhenAmountIsZero(decimal amount, bool expected)
+    {
+        // Arrange
+        Money money = Money.Create(amount).Value;
+
+        // Act & Assert
+        money.IsZero.ShouldBe(expected);
+    }
+
+    [Fact]
+    public void IsZero_Should_BeTrue_ForMoneyZero()
+    {
+        // Act & Assert
+        Money.Zero.IsZero.ShouldBeTrue();
+    }
+
+    #endregion
+
+    #region Add
+
+    [Fact]
+    public void Add_Should_ReturnTheSum()
+    {
+        // Arrange
+        Money left = Money.Create(100.00m).Value;
+        Money right = Money.Create(30.50m).Value;
+
+        // Act
+        Money result = left + right;
+
+        // Assert
+        result.Amount.ShouldBe(130.50m);
+    }
+
+    [Fact]
+    public void Add_Should_ReturnTheOtherOperand_WhenOneIsZero()
+    {
+        // Arrange
+        Money amount = Money.Create(25.75m).Value;
+
+        // Act & Assert
+        (Money.Zero + amount).ShouldBe(amount);
+        (amount + Money.Zero).ShouldBe(amount);
+    }
+
+    [Fact]
+    public void Add_Should_NotChangeTheOperands()
+    {
+        // Arrange
+        Money left = Money.Create(100m).Value;
+        Money right = Money.Create(40m).Value;
+
+        // Act
+        _ = left + right;
+
+        // Assert
+        left.Amount.ShouldBe(100m);
+        right.Amount.ShouldBe(40m);
+    }
+
+    #endregion
+
     #region Subtract
 
     [Fact]
@@ -162,17 +255,14 @@ public sealed class MoneyTests
     }
 
     [Fact]
-    public void Subtract_Should_ReturnNegativeAmount_WhenRightIsGreater()
+    public void Subtract_Should_Throw_WhenRightIsGreater()
     {
         // Arrange
         Money left = Money.Create(10m).Value;
         Money right = Money.Create(15.25m).Value;
 
-        // Act
-        Money result = left - right;
-
-        // Assert
-        result.Amount.ShouldBe(-5.25m);
+        // Act & Assert
+        Should.Throw<InvalidOperationException>(() => left - right);
     }
 
     [Fact]
@@ -199,8 +289,7 @@ public sealed class MoneyTests
         { 0m, "0.00" },
         { 10m, "10.00" },
         { 10.5m, "10.50" },
-        { 1234.56m, "1234.56" },
-        { -3.2m, "-3.20" }
+        { 1234.56m, "1234.56" }
     };
 
     [Theory]
