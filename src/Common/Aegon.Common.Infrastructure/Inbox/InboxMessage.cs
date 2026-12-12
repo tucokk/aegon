@@ -5,12 +5,12 @@ public sealed class InboxMessage
     public Guid Id { get; init; }
     public string Type { get; init; } = string.Empty;
     public string Content { get; init; } = string.Empty;
-    public DateTime OccurredOnUtc { get; init; }
+    public DateTime OccurredAtUtc { get; init; }
     public InboxMessageStatus Status { get; private set; } = InboxMessageStatus.Pending;
     public int Attempts { get; private set; }
-    public DateTime? ProcessedOnUtc { get; private set; }
-    public DateTime? UpdatedOnUtc { get; private set; }
-    public DateTime? NextAttemptOnUtc { get; private set; }
+    public DateTime? ProcessedAtUtc { get; private set; }
+    public DateTime? UpdatedAtUtc { get; private set; }
+    public DateTime? NextAttemptAtUtc { get; private set; }
     public string? Error { get; private set; }
 
     public static InboxMessage Rehydrate(Guid id, int attempts) =>
@@ -21,9 +21,9 @@ public sealed class InboxMessage
     public void MarkAsProcessed(DateTime utcNow)
     {
         Status = InboxMessageStatus.Processed;
-        ProcessedOnUtc = utcNow;
-        UpdatedOnUtc = utcNow;
-        NextAttemptOnUtc = null;
+        ProcessedAtUtc = utcNow;
+        UpdatedAtUtc = utcNow;
+        NextAttemptAtUtc = null;
         Error = null;
     }
 
@@ -31,17 +31,17 @@ public sealed class InboxMessage
     {
         Attempts++;
         Error = error;
-        UpdatedOnUtc = utcNow;
+        UpdatedAtUtc = utcNow;
 
         if (IsMaxAttemptsExceeded(maxAttempts))
         {
             Status = InboxMessageStatus.Cancelled;
-            NextAttemptOnUtc = null;
+            NextAttemptAtUtc = null;
         }
         else
         {
             Status = InboxMessageStatus.Failed;
-            NextAttemptOnUtc = utcNow.Add(ComputeBackoff(Attempts, intervalInSeconds));
+            NextAttemptAtUtc = utcNow.Add(ComputeBackoff(Attempts, intervalInSeconds));
         }
     }
 

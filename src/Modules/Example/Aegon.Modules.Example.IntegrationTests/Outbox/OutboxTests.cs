@@ -32,7 +32,7 @@ public sealed class OutboxTests(IntegrationTestWebAppFactory factory) : BaseInte
         {
             var messages = await dbContext.Set<OutboxMessage>()
                 .AsNoTracking()
-                .Where(message => message.Type == nameof(ItemCreatedDomainEvent) && message.OccurredOnUtc >= startedAtUtc)
+                .Where(message => message.Type == nameof(ItemCreatedDomainEvent) && message.OccurredAtUtc >= startedAtUtc)
                 .Select(message => new { message.Content, message.Status })
                 .ToListAsync();
 

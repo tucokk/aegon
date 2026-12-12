@@ -3,17 +3,17 @@ namespace Aegon.Common.Domain;
 public abstract class DomainEvent : IDomainEvent
 {
     public Guid Id { get; init; }
-    public DateTime OccurredOnUtc { get; init; }
+    public DateTime OccurredAtUtc { get; init; }
     
     protected DomainEvent()
     {
         Id = Guid.NewGuid();
-        OccurredOnUtc = DateTime.UtcNow;
+        OccurredAtUtc = DateTime.UtcNow;
     }
 
-    protected DomainEvent(Guid id, DateTime occurredOnUtc)
+    protected DomainEvent(Guid id, DateTime occurredAtUtc)
     {
         Id = id;
-        OccurredOnUtc = occurredOnUtc;
+        OccurredAtUtc = occurredAtUtc;
     }
 }

@@ -14,7 +14,7 @@ internal sealed class ItemCreatedDomainEventHandler(IEventBus eventBus) : Domain
         await eventBus.PublishAsync(
             new ItemCreatedIntegrationEvent(
                 domainEvent.Id,
-                domainEvent.OccurredOnUtc,
+                domainEvent.OccurredAtUtc,
                 domainEvent.ItemId,
                 domainEvent.Name),
             cancellationToken);
