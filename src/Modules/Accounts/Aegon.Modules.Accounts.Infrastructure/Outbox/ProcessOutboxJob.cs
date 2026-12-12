@@ -87,8 +87,8 @@ internal sealed class ProcessOutboxJob(
              WHERE status = 'Pending' OR
                    (status = 'Failed' AND
                     attempts < @MaxAttempts AND
-                    (next_attempt_on_utc IS NULL OR next_attempt_on_utc <= @UtcNow))
-             ORDER BY occurred_on_utc
+                    (next_attempt_at_utc IS NULL OR next_attempt_at_utc <= @UtcNow))
+             ORDER BY occurred_at_utc
              LIMIT {outboxOptions.Value.BatchSize}
              FOR UPDATE
              """;
@@ -128,9 +128,9 @@ internal sealed class ProcessOutboxJob(
             UPDATE accounts.outbox_messages SET
                 status = @Status,
                 attempts = @Attempts,
-                processed_on_utc = @ProcessedOnUtc,
-                updated_on_utc = @UpdatedOnUtc,
-                next_attempt_on_utc = @NextAttemptOnUtc,
+                processed_at_utc = @ProcessedAtUtc,
+                updated_at_utc = @UpdatedAtUtc,
+                next_attempt_at_utc = @NextAttemptAtUtc,
                 error = @Error
             WHERE id = @Id
             """;
@@ -142,9 +142,9 @@ internal sealed class ProcessOutboxJob(
                 message.Id,
                 Status = message.Status.ToString(),
                 message.Attempts,
-                message.ProcessedOnUtc,
-                message.UpdatedOnUtc,
-                message.NextAttemptOnUtc,
+                message.ProcessedAtUtc,
+                message.UpdatedAtUtc,
+                message.NextAttemptAtUtc,
                 message.Error
             },
             transaction: transaction);

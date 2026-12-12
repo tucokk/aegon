@@ -38,7 +38,7 @@ public sealed class InsertOutboxMessagesInterceptor : SaveChangesInterceptor
                 Id = domainEvent.Id,
                 Type = domainEvent.GetType().Name,
                 Content = JsonConvert.SerializeObject(domainEvent, SerializerSettings.Instance),
-                OccurredOnUtc = domainEvent.OccurredOnUtc,
+                OccurredAtUtc = domainEvent.OccurredAtUtc,
             })
             .ToList();
         

@@ -4,9 +4,9 @@ namespace Aegon.Modules.Example.IntegrationEvents;
 
 public sealed class ItemCreatedIntegrationEvent(
     Guid id,
-    DateTime occurredOnUtc,
+    DateTime occurredAtUtc,
     Guid itemId,
-    string name) : IntegrationEvent(id, occurredOnUtc)
+    string name) : IntegrationEvent(id, occurredAtUtc)
 {
     public Guid ItemId { get; init; } = itemId;
     public string Name { get; init; } = name;

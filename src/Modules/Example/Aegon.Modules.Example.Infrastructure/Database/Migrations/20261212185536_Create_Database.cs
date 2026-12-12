@@ -35,12 +35,12 @@ namespace Aegon.Modules.Example.Infrastructure.Database.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     type = table.Column<string>(type: "text", nullable: false),
                     content = table.Column<string>(type: "jsonb", maxLength: 2000, nullable: false),
-                    occurred_on_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    occurred_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     attempts = table.Column<int>(type: "integer", nullable: false),
-                    processed_on_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    updated_on_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    next_attempt_on_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    processed_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    updated_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    next_attempt_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     error = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
@@ -84,12 +84,12 @@ namespace Aegon.Modules.Example.Infrastructure.Database.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     type = table.Column<string>(type: "text", nullable: false),
                     content = table.Column<string>(type: "jsonb", maxLength: 2000, nullable: false),
-                    occurred_on_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    occurred_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     attempts = table.Column<int>(type: "integer", nullable: false),
-                    processed_on_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    updated_on_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    next_attempt_on_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    processed_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    updated_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    next_attempt_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     error = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
@@ -98,16 +98,16 @@ namespace Aegon.Modules.Example.Infrastructure.Database.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "ix_inbox_messages_status_occurred_on_utc",
+                name: "ix_inbox_messages_status_occurred_at_utc",
                 schema: "example",
                 table: "inbox_messages",
-                columns: new[] { "status", "occurred_on_utc" });
+                columns: new[] { "status", "occurred_at_utc" });
 
             migrationBuilder.CreateIndex(
-                name: "ix_outbox_messages_status_occurred_on_utc",
+                name: "ix_outbox_messages_status_occurred_at_utc",
                 schema: "example",
                 table: "outbox_messages",
-                columns: new[] { "status", "occurred_on_utc" });
+                columns: new[] { "status", "occurred_at_utc" });
         }
 
         /// <inheritdoc />

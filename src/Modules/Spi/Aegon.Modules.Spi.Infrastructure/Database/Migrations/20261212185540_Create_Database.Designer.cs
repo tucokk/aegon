@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Aegon.Modules.Spi.Infrastructure.Database.Migrations
 {
     [DbContext(typeof(SpiDbContext))]
-    [Migration("20261205085327_Create_Database")]
+    [Migration("20261212185540_Create_Database")]
     partial class Create_Database
     {
         /// <inheritdoc />
@@ -47,17 +47,17 @@ namespace Aegon.Modules.Spi.Infrastructure.Database.Migrations
                         .HasColumnType("text")
                         .HasColumnName("error");
 
-                    b.Property<DateTime?>("NextAttemptOnUtc")
+                    b.Property<DateTime?>("NextAttemptAtUtc")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("next_attempt_on_utc");
+                        .HasColumnName("next_attempt_at_utc");
 
-                    b.Property<DateTime>("OccurredOnUtc")
+                    b.Property<DateTime>("OccurredAtUtc")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("occurred_on_utc");
+                        .HasColumnName("occurred_at_utc");
 
-                    b.Property<DateTime?>("ProcessedOnUtc")
+                    b.Property<DateTime?>("ProcessedAtUtc")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("processed_on_utc");
+                        .HasColumnName("processed_at_utc");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -70,15 +70,15 @@ namespace Aegon.Modules.Spi.Infrastructure.Database.Migrations
                         .HasColumnType("text")
                         .HasColumnName("type");
 
-                    b.Property<DateTime?>("UpdatedOnUtc")
+                    b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_on_utc");
+                        .HasColumnName("updated_at_utc");
 
                     b.HasKey("Id")
                         .HasName("pk_inbox_messages");
 
-                    b.HasIndex("Status", "OccurredOnUtc")
-                        .HasDatabaseName("ix_inbox_messages_status_occurred_on_utc");
+                    b.HasIndex("Status", "OccurredAtUtc")
+                        .HasDatabaseName("ix_inbox_messages_status_occurred_at_utc");
 
                     b.ToTable("inbox_messages", "spi");
                 });
@@ -121,17 +121,17 @@ namespace Aegon.Modules.Spi.Infrastructure.Database.Migrations
                         .HasColumnType("text")
                         .HasColumnName("error");
 
-                    b.Property<DateTime?>("NextAttemptOnUtc")
+                    b.Property<DateTime?>("NextAttemptAtUtc")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("next_attempt_on_utc");
+                        .HasColumnName("next_attempt_at_utc");
 
-                    b.Property<DateTime>("OccurredOnUtc")
+                    b.Property<DateTime>("OccurredAtUtc")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("occurred_on_utc");
+                        .HasColumnName("occurred_at_utc");
 
-                    b.Property<DateTime?>("ProcessedOnUtc")
+                    b.Property<DateTime?>("ProcessedAtUtc")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("processed_on_utc");
+                        .HasColumnName("processed_at_utc");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -144,15 +144,15 @@ namespace Aegon.Modules.Spi.Infrastructure.Database.Migrations
                         .HasColumnType("text")
                         .HasColumnName("type");
 
-                    b.Property<DateTime?>("UpdatedOnUtc")
+                    b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_on_utc");
+                        .HasColumnName("updated_at_utc");
 
                     b.HasKey("Id")
                         .HasName("pk_outbox_messages");
 
-                    b.HasIndex("Status", "OccurredOnUtc")
-                        .HasDatabaseName("ix_outbox_messages_status_occurred_on_utc");
+                    b.HasIndex("Status", "OccurredAtUtc")
+                        .HasDatabaseName("ix_outbox_messages_status_occurred_at_utc");
 
                     b.ToTable("outbox_messages", "spi");
                 });

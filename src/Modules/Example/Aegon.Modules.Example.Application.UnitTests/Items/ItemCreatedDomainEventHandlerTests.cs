@@ -24,7 +24,7 @@ public sealed class ItemCreatedDomainEventHandlerTests
         await eventBus.Received(1).PublishAsync(
             Arg.Is<ItemCreatedIntegrationEvent>(integrationEvent =>
                 integrationEvent.Id == domainEvent.Id &&
-                integrationEvent.OccurredOnUtc == domainEvent.OccurredOnUtc &&
+                integrationEvent.OccurredAtUtc == domainEvent.OccurredAtUtc &&
                 integrationEvent.ItemId == itemId &&
                 integrationEvent.Name == "Sample item"),
             Arg.Any<CancellationToken>());
