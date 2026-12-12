@@ -1,6 +1,5 @@
 using Aegon.Common.Domain;
 using Aegon.Modules.Accounts.Domain.Common;
-using Aegon.Modules.Accounts.Domain.Customers.Events;
 
 namespace Aegon.Modules.Accounts.Domain.Customers;
 
@@ -33,8 +32,6 @@ public sealed class Customer : Entity
             CreatedAtUtc = utcNow
         };
         
-        customer.Raise(new CustomerCreatedDomainEvent(customer.Id));
-
         return customer;
     }
 
