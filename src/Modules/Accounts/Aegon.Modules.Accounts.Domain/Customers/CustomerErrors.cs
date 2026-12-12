@@ -6,11 +6,11 @@ public static class CustomerErrors
 {
     public static Error NameRequired => Error.Validation(
         "Customers.NameRequired",
-        "The name must be informed.");
+        "The name must be provided.");
     
     public static Error NameTooLong(int length) => Error.Validation(
         "Customers.NameTooLong",
-        $"The name cannot exceeds {length} characters.");
+        $"The name cannot exceed {length} characters.");
     
     public static Error TradeNameNotAllowed => Error.Validation(
         "Customers.TradeNameNotAllowed",
