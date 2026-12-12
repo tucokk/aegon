@@ -14,8 +14,6 @@ namespace Aegon.Modules.Accounts.IntegrationTests.Inbox;
 
 public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
-
     [Fact]
     public async Task ProcessInboxJob_Should_MarkPendingMessageAsProcessed()
     {
@@ -31,7 +29,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
             integrationEvent.OccurredAtUtc);
 
         // Act
-        MessageSnapshot? message = await WaitForStatusAsync(integrationEvent.Id, InboxMessageStatus.Processed);
+        MessageSnapshot? message = await WaitForStatusAsync(integrationEvent.Id);
 
         // Assert
         message.ShouldNotBeNull();
@@ -51,7 +49,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
         await InsertInboxMessageAsync(messageId, nameof(TestIntegrationEvent), "{\"invalid\":true}", DateTime.UtcNow);
 
         // Act
-        MessageSnapshot? message = await WaitForStatusAsync(messageId, InboxMessageStatus.Failed);
+        MessageSnapshot? message = await WaitForStatusAsync(messageId);
 
         // Assert
         message.ShouldNotBeNull();
@@ -66,7 +64,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
     public async Task IdempotentIntegrationEventHandler_Should_HandleSameEventOnlyOnce()
     {
         // Arrange
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         var decorated = new CountingHandler();
         var handler = new IdempotentIntegrationEventHandler<TestIntegrationEvent>(
             decorated,
@@ -93,7 +91,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
     public async Task IdempotentIntegrationEventHandler_Should_HandleDifferentEventsSeparately()
     {
         // Arrange
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         var decorated = new CountingHandler();
         var handler = new IdempotentIntegrationEventHandler<TestIntegrationEvent>(
             decorated,
@@ -109,7 +107,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
 
     private async Task InsertInboxMessageAsync(Guid id, string type, string content, DateTime occurredAtUtc)
     {
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         AccountsDbContext dbContext = scope.ServiceProvider.GetRequiredService<AccountsDbContext>();
 
         dbContext.Set<InboxMessage>().Add(new InboxMessage
@@ -124,9 +122,9 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
     }
 
     // The scheduler is not started in this project, so the job is executed directly.
-    private async Task<MessageSnapshot?> WaitForStatusAsync(Guid id, InboxMessageStatus expected)
+    private async Task<MessageSnapshot?> WaitForStatusAsync(Guid id)
     {
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
 
         var job = ActivatorUtilities.CreateInstance<ProcessInboxJob>(scope.ServiceProvider);
         await job.Execute(Substitute.For<IJobExecutionContext>());

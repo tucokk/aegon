@@ -61,7 +61,7 @@ public sealed class OutboxMessageProcessingTests(IntegrationTestWebAppFactory fa
     public async Task IdempotentDomainEventHandler_Should_HandleSameEventOnlyOnce()
     {
         // Arrange
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         var decorated = new CountingHandler();
         var handler = new IdempotentDomainEventHandler<TestDomainEvent>(
             decorated,
@@ -88,7 +88,7 @@ public sealed class OutboxMessageProcessingTests(IntegrationTestWebAppFactory fa
     public async Task IdempotentDomainEventHandler_Should_HandleDifferentEventsSeparately()
     {
         // Arrange
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         var decorated = new CountingHandler();
         var handler = new IdempotentDomainEventHandler<TestDomainEvent>(
             decorated,
@@ -104,7 +104,7 @@ public sealed class OutboxMessageProcessingTests(IntegrationTestWebAppFactory fa
 
     private async Task InsertOutboxMessageAsync(Guid id, string type, string content, DateTime occurredAtUtc)
     {
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         ExampleDbContext dbContext = scope.ServiceProvider.GetRequiredService<ExampleDbContext>();
 
         dbContext.Set<OutboxMessage>().Add(new OutboxMessage
@@ -121,7 +121,7 @@ public sealed class OutboxMessageProcessingTests(IntegrationTestWebAppFactory fa
     // The job runs on an interval (15s in Development), so poll until it picks the message up.
     private async Task<MessageSnapshot?> WaitForStatusAsync(Guid id, OutboxMessageStatus expected)
     {
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         ExampleDbContext dbContext = scope.ServiceProvider.GetRequiredService<ExampleDbContext>();
 
         MessageSnapshot? message = null;

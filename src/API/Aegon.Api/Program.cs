@@ -72,4 +72,7 @@ app.UseExceptionHandler();
 
 app.Run();
 
+// Public and partial so WebApplicationFactory<Program> can reach it from the integration tests.
+#pragma warning disable S1118
 public partial class Program;
+#pragma warning restore S1118

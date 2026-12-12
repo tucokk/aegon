@@ -12,8 +12,8 @@ public sealed class Customer : Entity
     }
     
     public Guid Id { get; private init; }
-    public Document Document { get; private init; }
-    public string Name { get; private init; }
+    public Document Document { get; private init; } = null!;
+    public string Name { get; private init; } = null!;
     public DateTime CreatedAtUtc { get; private init; }
 
     public static Result<Customer> Create(Document document, string name, DateTime utcNow)

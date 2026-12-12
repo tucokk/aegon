@@ -12,13 +12,13 @@ public sealed class Account : Entity
     
     public Guid Id { get; private init; }
     public Guid CustomerId { get; private init; }
-    public Agency Agency { get; private init; } 
-    public AccountNumber Number { get; private init; }
+    public Agency Agency { get; private init; } = null!;
+    public AccountNumber Number { get; private init; } = null!;
     public AccountType Type { get; private init; }
     public AccountStatus Status { get; private set; }
     public DateTime OpenedAtUtc { get; private init; }
-    public Money Balance { get; private set; }
-    public Money ReservedAmount { get; private set; }
+    public Money Balance { get; private set; } = null!;
+    public Money ReservedAmount { get; private set; } = null!;
     
     // RN-08: the balance minus the amounts reserved by operations that have not finished yet.
     public Money AvailableBalance => Balance - ReservedAmount;

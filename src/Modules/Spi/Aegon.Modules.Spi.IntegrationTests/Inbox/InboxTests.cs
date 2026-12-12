@@ -60,7 +60,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
     public async Task IdempotentIntegrationEventHandler_Should_HandleSameEventOnlyOnce()
     {
         // Arrange
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         var decorated = new CountingHandler();
         var handler = new IdempotentIntegrationEventHandler<TestIntegrationEvent>(
             decorated,
@@ -87,7 +87,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
     public async Task IdempotentIntegrationEventHandler_Should_HandleDifferentEventsSeparately()
     {
         // Arrange
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         var decorated = new CountingHandler();
         var handler = new IdempotentIntegrationEventHandler<TestIntegrationEvent>(
             decorated,
@@ -103,7 +103,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
 
     private async Task InsertInboxMessageAsync(Guid id, string type, string content, DateTime occurredAtUtc)
     {
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         SpiDbContext dbContext = scope.ServiceProvider.GetRequiredService<SpiDbContext>();
 
         dbContext.Set<InboxMessage>().Add(new InboxMessage
@@ -120,7 +120,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
     // The job runs on an interval (15s in Development), so poll until it picks the message up.
     private async Task<MessageSnapshot?> WaitForStatusAsync(Guid id, InboxMessageStatus expected)
     {
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         SpiDbContext dbContext = scope.ServiceProvider.GetRequiredService<SpiDbContext>();
 
         MessageSnapshot? message = null;

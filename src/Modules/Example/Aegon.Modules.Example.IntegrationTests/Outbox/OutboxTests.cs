@@ -22,7 +22,7 @@ public sealed class OutboxTests(IntegrationTestWebAppFactory factory) : BaseInte
             new { name, description = (string?)null });
         createResponse.EnsureSuccessStatusCode();
 
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         ExampleDbContext dbContext = scope.ServiceProvider.GetRequiredService<ExampleDbContext>();
 
         // Act: the outbox job runs on an interval (15s in Development), so poll until it processes the message

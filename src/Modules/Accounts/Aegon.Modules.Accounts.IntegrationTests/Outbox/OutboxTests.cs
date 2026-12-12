@@ -15,8 +15,6 @@ namespace Aegon.Modules.Accounts.IntegrationTests.Outbox;
 
 public sealed class OutboxTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(60);
-
     [Fact]
     public async Task ProcessOutboxJob_Should_MarkPendingMessageAsProcessed()
     {
@@ -32,7 +30,7 @@ public sealed class OutboxTests(IntegrationTestWebAppFactory factory) : BaseInte
             domainEvent.OccurredAtUtc);
 
         // Act
-        MessageSnapshot? message = await WaitForStatusAsync(domainEvent.Id, OutboxMessageStatus.Processed);
+        MessageSnapshot? message = await WaitForStatusAsync(domainEvent.Id);
 
         // Assert
         message.ShouldNotBeNull();
@@ -52,7 +50,7 @@ public sealed class OutboxTests(IntegrationTestWebAppFactory factory) : BaseInte
         await InsertOutboxMessageAsync(messageId, nameof(TestDomainEvent), "{\"invalid\":true}", DateTime.UtcNow);
 
         // Act
-        MessageSnapshot? message = await WaitForStatusAsync(messageId, OutboxMessageStatus.Failed);
+        MessageSnapshot? message = await WaitForStatusAsync(messageId);
 
         // Assert
         message.ShouldNotBeNull();
@@ -67,7 +65,7 @@ public sealed class OutboxTests(IntegrationTestWebAppFactory factory) : BaseInte
     public async Task IdempotentDomainEventHandler_Should_HandleSameEventOnlyOnce()
     {
         // Arrange
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         var decorated = new CountingHandler();
         var handler = new IdempotentDomainEventHandler<TestDomainEvent>(
             decorated,
@@ -94,7 +92,7 @@ public sealed class OutboxTests(IntegrationTestWebAppFactory factory) : BaseInte
     public async Task IdempotentDomainEventHandler_Should_HandleDifferentEventsSeparately()
     {
         // Arrange
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         var decorated = new CountingHandler();
         var handler = new IdempotentDomainEventHandler<TestDomainEvent>(
             decorated,
@@ -110,7 +108,7 @@ public sealed class OutboxTests(IntegrationTestWebAppFactory factory) : BaseInte
 
     private async Task InsertOutboxMessageAsync(Guid id, string type, string content, DateTime occurredAtUtc)
     {
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         AccountsDbContext dbContext = scope.ServiceProvider.GetRequiredService<AccountsDbContext>();
 
         dbContext.Set<OutboxMessage>().Add(new OutboxMessage
@@ -125,9 +123,9 @@ public sealed class OutboxTests(IntegrationTestWebAppFactory factory) : BaseInte
     }
 
     // The scheduler is not started in this project, so the job is executed directly.
-    private async Task<MessageSnapshot?> WaitForStatusAsync(Guid id, OutboxMessageStatus expected)
+    private async Task<MessageSnapshot?> WaitForStatusAsync(Guid id)
     {
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
 
         var job = ActivatorUtilities.CreateInstance<ProcessOutboxJob>(scope.ServiceProvider);
         await job.Execute(Substitute.For<IJobExecutionContext>());

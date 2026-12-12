@@ -65,7 +65,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
     public async Task IdempotentIntegrationEventHandler_Should_HandleSameEventOnlyOnce()
     {
         // Arrange
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         var decorated = new CountingIntegrationEventHandler();
         var handler = new IdempotentIntegrationEventHandler<ItemCreatedIntegrationEvent>(
             decorated,
@@ -96,7 +96,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
     public async Task IdempotentIntegrationEventHandler_Should_HandleDifferentEventsSeparately()
     {
         // Arrange
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         var decorated = new CountingIntegrationEventHandler();
         var handler = new IdempotentIntegrationEventHandler<ItemCreatedIntegrationEvent>(
             decorated,
@@ -112,7 +112,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
 
     private async Task InsertInboxMessageAsync(Guid id, string type, string content, DateTime occurredAtUtc)
     {
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         ExampleDbContext dbContext = scope.ServiceProvider.GetRequiredService<ExampleDbContext>();
 
         dbContext.Set<InboxMessage>().Add(new InboxMessage
@@ -128,7 +128,7 @@ public sealed class InboxTests(IntegrationTestWebAppFactory factory) : BaseInteg
 
     private async Task<InboxMessageSnapshot?> WaitForStatusAsync(Guid id, InboxMessageStatus expected)
     {
-        using IServiceScope scope = factory.Services.CreateScope();
+        using IServiceScope scope = Factory.Services.CreateScope();
         ExampleDbContext dbContext = scope.ServiceProvider.GetRequiredService<ExampleDbContext>();
 
         InboxMessageSnapshot? message = null;
