@@ -68,5 +68,8 @@ internal sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
 
         builder.HasIndex(a => a.CustomerId)
             .IsUnique();
+
+        builder.Property<uint>("Version")
+            .IsRowVersion();
     }
 }

@@ -115,7 +115,8 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                     status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     opened_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     balance = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
-                    reserved_amount = table.Column<decimal>(type: "numeric(18,2)", nullable: false)
+                    reserved_amount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -127,6 +128,32 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                         column: x => x.customer_id,
                         principalSchema: "accounts",
                         principalTable: "customers",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "movements",
+                schema: "accounts",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    account_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    type = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    identifier = table.Column<string>(type: "character varying(35)", maxLength: 35, nullable: false),
+                    amount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    balance_after = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    occurred_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_movements", x => x.id);
+                    table.CheckConstraint("ck_movements_amount_positive", "amount > 0");
+                    table.ForeignKey(
+                        name: "fk_movements_accounts_account_id",
+                        column: x => x.account_id,
+                        principalSchema: "accounts",
+                        principalTable: "accounts",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -159,6 +186,13 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                 columns: new[] { "status", "occurred_at_utc" });
 
             migrationBuilder.CreateIndex(
+                name: "ix_movements_account_id_type_identifier",
+                schema: "accounts",
+                table: "movements",
+                columns: new[] { "account_id", "type", "identifier" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "ix_outbox_messages_status_occurred_at_utc",
                 schema: "accounts",
                 table: "outbox_messages",
@@ -169,10 +203,6 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "accounts",
-                schema: "accounts");
-
-            migrationBuilder.DropTable(
                 name: "inbox_message_consumers",
                 schema: "accounts");
 
@@ -181,11 +211,19 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                 schema: "accounts");
 
             migrationBuilder.DropTable(
+                name: "movements",
+                schema: "accounts");
+
+            migrationBuilder.DropTable(
                 name: "outbox_message_consumers",
                 schema: "accounts");
 
             migrationBuilder.DropTable(
                 name: "outbox_messages",
+                schema: "accounts");
+
+            migrationBuilder.DropTable(
+                name: "accounts",
                 schema: "accounts");
 
             migrationBuilder.DropTable(
