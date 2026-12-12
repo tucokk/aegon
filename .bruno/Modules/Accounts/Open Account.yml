@@ -1,0 +1,27 @@
+info:
+  name: Open Account
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/accounts"
+  body:
+    type: json
+    data: |-
+      {
+        "document": "11144477735",
+        "name": "Maria Souza",
+        "tradeName": null
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Registers an individual (CPF) and opens a payment account for them in the same operation.
+  Returns `201 Created` with the holder, document, agency `0001`, account number with check digit, type and status.
+  The trade name must be empty for an individual.
