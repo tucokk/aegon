@@ -115,7 +115,17 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        (await response.Content.ReadFromJsonAsync<CreditDto>()).ShouldBe(original);
+
+        CreditDto? repeated = await response.Content.ReadFromJsonAsync<CreditDto>();
+        repeated.ShouldNotBeNull();
+        repeated.MovementId.ShouldBe(original!.MovementId);
+        repeated.Identifier.ShouldBe(original.Identifier);
+        repeated.Amount.ShouldBe(original.Amount);
+        repeated.BalanceAfter.ShouldBe(original.BalanceAfter);
+
+        // The first response carries the clock's 100 ns ticks, while the repeat is read back from PostgreSQL,
+        // which keeps microseconds, so the dates are compared with a tolerance.
+        repeated.OccurredAtUtc.ShouldBe(original.OccurredAtUtc, TimeSpan.FromMilliseconds(1));
     }
 
     [Fact]
