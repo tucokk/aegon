@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Aegon.Modules.Accounts.Domain.Accounts;
 using Aegon.Modules.Accounts.Domain.Common;
+using Aegon.Modules.Accounts.IntegrationTests.Fixtures;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aegon.Modules.Accounts.IntegrationTests.Accounts;
@@ -37,7 +38,7 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
     public async Task GetAccount_Should_ReturnOk_WithZeroBalances_WhenAccountWasJustOpened()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         HttpResponseMessage response = await HttpClient.GetAsync("accounts/0001/00000001-9");
@@ -62,8 +63,8 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
     public async Task GetAccount_Should_ReturnTheAccountThatWasRequested_WhenThereAreSeveralAccounts()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
-        await OpenAccountAsync(JoaoDocument, "João Silva");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(JoaoDocument, "João Silva");
 
         // Act
         HttpResponseMessage response = await HttpClient.GetAsync("accounts/0001/00000002-7");
@@ -82,7 +83,7 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
     public async Task GetAccount_Should_ReturnTheSameIdThatOpenAccountReturned()
     {
         // Arrange
-        HttpResponseMessage opened = await OpenAccountAsync(MariaDocument, "Maria Souza");
+        HttpResponseMessage opened = await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
         JsonElement openedBody = await opened.Content.ReadFromJsonAsync<JsonElement>();
         Guid openedAccountId = openedBody.GetProperty("accountId").GetGuid();
 
@@ -98,7 +99,7 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
     public async Task GetAccount_Should_ReadTheBalancesFromTheDatabase()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         Account account = await WithDbContextAsync(dbContext => dbContext.Accounts.AsNoTracking().SingleAsync());
@@ -113,7 +114,7 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
     public async Task GetAccount_Should_ReturnNotFound_WhenAccountWasNotOpened()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         HttpResponseMessage response = await HttpClient.GetAsync("accounts/0001/00000099-0");
@@ -138,7 +139,7 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
     public async Task GetAccount_Should_ReturnNotFound_WhenAgencyIsWellFormedButIsNotTheDefault()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         HttpResponseMessage response = await HttpClient.GetAsync("accounts/0002/00000001-9");
@@ -156,7 +157,7 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
         string[] expectedErrorCodes)
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         HttpResponseMessage response = await HttpClient.GetAsync($"accounts/{agency}/{accountNumber}");
@@ -164,25 +165,5 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         (await GetErrorCodesAsync(response)).ShouldBe(expectedErrorCodes, ignoreOrder: true);
-    }
-
-    private Task<HttpResponseMessage> OpenAccountAsync(string document, string name) =>
-        HttpClient.PostAsJsonAsync("accounts", new { document, name, tradeName = (string?)null });
-
-    private static async Task<string?> GetTitleAsync(HttpResponseMessage response)
-    {
-        JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
-
-        return problem.GetProperty("title").GetString();
-    }
-
-    private static async Task<string[]> GetErrorCodesAsync(HttpResponseMessage response)
-    {
-        JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
-
-        return problem.GetProperty("errors")
-            .EnumerateArray()
-            .Select(error => error.GetProperty("code").GetString()!)
-            .ToArray();
     }
 }

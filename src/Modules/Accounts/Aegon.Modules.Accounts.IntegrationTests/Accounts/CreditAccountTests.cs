@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Aegon.Modules.Accounts.Domain.Movements;
+using Aegon.Modules.Accounts.IntegrationTests.Fixtures;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aegon.Modules.Accounts.IntegrationTests.Accounts;
@@ -31,7 +32,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
     public async Task CreditAccount_Should_ReturnCreated_WithTheCreditData()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         HttpResponseMessage response = await CreditAsync(FirstAccount, "CARGA-0001", 500.00m);
@@ -52,7 +53,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
     public async Task CreditAccount_Should_ShowTheBalanceAndTheAvailableBalanceInTheAccount()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         await CreditAsync(FirstAccount, "CARGA-0001", 500.00m);
@@ -69,7 +70,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
     public async Task CreditAccount_Should_PersistTheMovement()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         HttpResponseMessage response = await CreditAsync(FirstAccount, "CARGA-0001", 500.00m);
@@ -90,7 +91,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
     public async Task CreditAccount_Should_AccumulateTheBalance_WhenCreditedWithDifferentIdentifiers()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
         await CreditAsync(FirstAccount, "CARGA-0001", 500.00m);
 
         // Act
@@ -106,7 +107,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
     public async Task CreditAccount_Should_ReturnTheOriginalCredit_WhenTheSameCreditIsRepeated()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
         HttpResponseMessage first = await CreditAsync(FirstAccount, "CARGA-0001", 500.00m);
         CreditDto? original = await first.Content.ReadFromJsonAsync<CreditDto>();
 
@@ -132,7 +133,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
     public async Task CreditAccount_Should_KeepTheBalance_WhenTheSameCreditIsRepeated()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
         await CreditAsync(FirstAccount, "CARGA-0001", 500.00m);
 
         // Act
@@ -147,7 +148,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
     public async Task CreditAccount_Should_ReturnConflict_WhenTheIdentifierWasUsedWithADifferentAmount()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
         await CreditAsync(FirstAccount, "CARGA-0001", 500.00m);
 
         // Act
@@ -164,8 +165,8 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
     public async Task CreditAccount_Should_AcceptTheSameIdentifier_WhenItBelongsToAnotherAccount()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
-        await OpenAccountAsync(JoaoDocument, "João Silva");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(JoaoDocument, "João Silva");
         await CreditAsync(FirstAccount, "CARGA-0001", 500.00m);
 
         // Act
@@ -184,7 +185,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
         string expectedErrorCode)
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         HttpResponseMessage response = await CreditAsync(FirstAccount, "CARGA-0001", amount);
@@ -204,7 +205,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
         string expectedErrorCode)
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         HttpResponseMessage response = await CreditAsync(FirstAccount, identifier, 500.00m);
@@ -219,7 +220,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
     public async Task CreditAccount_Should_ReturnBadRequest_WhenTheIdentifierIsTooLong()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         HttpResponseMessage response = await CreditAsync(
@@ -237,7 +238,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
     public async Task CreditAccount_Should_ReturnNotFound_WhenTheAccountDoesNotExist()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         HttpResponseMessage response = await CreditAsync(
@@ -255,7 +256,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
     public async Task CreditAccount_Should_ReturnBadRequest_WhenTheAccountNumberIsMalformed()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
 
         // Act
         HttpResponseMessage response = await CreditAsync(
@@ -273,7 +274,7 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
     public async Task CreditAccount_Should_NeverLoseACredit_WhenCreditsRunAtTheSameTime()
     {
         // Arrange
-        await OpenAccountAsync(MariaDocument, "Maria Souza");
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
         const int attempts = 8;
         const decimal amount = 10.00m;
 
@@ -295,9 +296,6 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
         balancesAfter.Distinct().Count().ShouldBe(succeeded.Length);
     }
 
-    private Task<HttpResponseMessage> OpenAccountAsync(string document, string name) =>
-        HttpClient.PostAsJsonAsync("accounts", new { document, name, tradeName = (string?)null });
-
     private Task<HttpResponseMessage> CreditAsync(string url, string identifier, decimal amount) =>
         HttpClient.PostAsJsonAsync(url, new { identifier, amount });
 
@@ -311,21 +309,4 @@ public sealed class CreditAccountTests(IntegrationTestWebAppFactory factory) : B
 
     private Task<int> CountMovementsAsync() =>
         WithDbContextAsync(dbContext => dbContext.Movements.CountAsync());
-
-    private static async Task<string?> GetTitleAsync(HttpResponseMessage response)
-    {
-        JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
-
-        return problem.GetProperty("title").GetString();
-    }
-
-    private static async Task<string[]> GetErrorCodesAsync(HttpResponseMessage response)
-    {
-        JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
-
-        return problem.GetProperty("errors")
-            .EnumerateArray()
-            .Select(error => error.GetProperty("code").GetString()!)
-            .ToArray();
-    }
 }
