@@ -1,3 +1,4 @@
+using System.Globalization;
 using Aegon.Common.Domain;
 
 namespace Aegon.Modules.Accounts.Domain.Accounts;
@@ -11,6 +12,9 @@ public sealed record AccountNumber
     private const int DecimalBase = 10;
     private const int Modulus = 11;
     private const int FirstWeight = 2;
+
+    private const int HyphenIndex = NumberLength;
+    private const int TextLength = NumberLength + 2; // 8 digits + hyphen + check digit
 
     public long Number { get; }
     public int Digit { get; }
@@ -32,6 +36,34 @@ public sealed record AccountNumber
 
         return new AccountNumber(number, digit);
     }
+
+    public static Result<AccountNumber> Parse(string? value)
+    {
+        if (!HasValidShape(value))
+        {
+            return AccountNumberErrors.InvalidFormat;
+        }
+
+        long number = long.Parse(value![..NumberLength], CultureInfo.InvariantCulture);
+        if (!Create(number).TryGetValue(out AccountNumber accountNumber, out _))
+        {
+            return AccountNumberErrors.InvalidFormat;
+        }
+
+        int digit = value[^1] - '0';
+        if (accountNumber.Digit != digit)
+        {
+            return AccountNumberErrors.InvalidCheckDigit;
+        }
+        
+        return accountNumber;
+    }
+
+    private static bool HasValidShape(string? value) =>
+        value is { Length: TextLength }
+        && value[HyphenIndex] == '-'
+        && value[..HyphenIndex].All(char.IsAsciiDigit)
+        && char.IsAsciiDigit(value[^1]);
 
     // Modulo 11 with weights 2..9 applied from the rightmost digit; a result of 10 or 11 becomes 0.
     private static int CalculateCheckDigit(long number)
