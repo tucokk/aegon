@@ -49,6 +49,9 @@ public sealed class DocumentTests
     [InlineData("11222333000181")]
     [InlineData("11444777000161")]
     [InlineData("12ABC34501DE35")] // alphanumeric
+    [InlineData("11222330000903")] // first check digit is 0 (remainder below 2)
+    [InlineData("11222330000490")] // second check digit is 0 (remainder below 2)
+    [InlineData("11222330000300")] // both check digits are 0
     public void Create_Should_ReturnSuccess_WhenCnpjIsValid(string cnpj)
     {
         // Act
