@@ -11,4 +11,16 @@ public static class AccountErrors
     public static Error ConcurrentUpdate => Error.Conflict(
         "Accounts.ConcurrentUpdate",
         "The account was changes by another operation. Try again.");
+
+    public static Error Blocked => Error.Unprocessable(
+        "Accounts.Blocked",
+        "The account is blocked and cannot be credited.");
+
+    public static Error AlreadyBlocked => Error.Conflict(
+        "Accounts.AlreadyBlocked",
+        "The account is already blocked.");
+
+    public static Error NotBlocked => Error.Conflict(
+        "Accounts.NotBlocked",
+        "The account is not blocked.");
 }

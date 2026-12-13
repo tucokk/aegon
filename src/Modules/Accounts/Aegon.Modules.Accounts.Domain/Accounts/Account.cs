@@ -17,6 +17,7 @@ public sealed class Account : Entity
     public AccountType Type { get; private init; }
     public AccountStatus Status { get; private set; }
     public DateTime OpenedAtUtc { get; private init; }
+    public DateTime? UpdatedAtUtc { get; private set; }
     public Money Balance { get; private set; } = null!;
     public Money ReservedAmount { get; private set; } = null!;
     
@@ -40,9 +41,40 @@ public sealed class Account : Entity
         
         return account;
     }
+    
+    public Result Block(DateTime utcNow)
+    {
+        if (Status.IsBlocked)
+        {
+            return AccountErrors.AlreadyBlocked;
+        }
+
+        Status = AccountStatus.Blocked;
+        UpdatedAtUtc = utcNow;
+
+        return Result.Success();
+    }
+
+    public Result Unblock(DateTime utcNow)
+    {
+        if (!Status.IsBlocked)
+        {
+            return AccountErrors.NotBlocked;
+        }
+
+        Status = AccountStatus.Active;
+        UpdatedAtUtc = utcNow;
+
+        return Result.Success();
+    }
 
     public Result<Movement> Credit(string identifier, Money amount, DateTime utcNow)
     {
+        if (Status.IsBlocked)
+        {
+            return AccountErrors.Blocked;
+        }
+        
         Error? validationError = ValidateCredit(identifier, amount);
         if (validationError is not null)
         {
