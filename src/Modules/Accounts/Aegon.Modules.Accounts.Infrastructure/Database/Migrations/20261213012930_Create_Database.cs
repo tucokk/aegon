@@ -186,6 +186,13 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                 columns: new[] { "status", "occurred_at_utc" });
 
             migrationBuilder.CreateIndex(
+                name: "ix_movements_account_id_occurred_at_utc",
+                schema: "accounts",
+                table: "movements",
+                columns: new[] { "account_id", "occurred_at_utc" },
+                descending: new[] { false, true });
+
+            migrationBuilder.CreateIndex(
                 name: "ix_movements_account_id_type_identifier",
                 schema: "accounts",
                 table: "movements",

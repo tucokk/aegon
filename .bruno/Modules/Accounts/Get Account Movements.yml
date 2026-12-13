@@ -1,0 +1,27 @@
+info:
+  name: Get Account Movements
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/accounts/:agency/:accountNumber/movements"
+  params:
+    - name: agency
+      value: "0001"
+      type: path
+    - name: accountNumber
+      value: 00000001-9
+      type: path
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Lists the movements (statement) of an account from the last 30 days, newest first. Each movement has the type, amount, identifier, date and time in UTC, and the balance after it.
+  Older movements are not returned. There is no period filter or pagination.
+  Run Open Account and then Credit Account first: the first account opened is `0001` / `00000001-9`.
+  Expects 200 OK, with an empty list when the account has no movements. Expects 404 Not Found when the account does not exist (e.g. `00000099-0`), and 400 Bad Request when the agency (4 digits) or the account number (8 digits, hyphen and check digit) is malformed.
