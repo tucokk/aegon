@@ -14,7 +14,7 @@ public static class CustomerErrors
     
     public static Error TradeNameTooLong(int length) => Error.Validation(
         "Customers.TradeNameTooLong",
-        "The trade name cannot exceed {length} characters.");
+       $"The trade name cannot exceed {length} characters.");
     
     public static Error TradeNameNotAllowed => Error.Validation(
         "Customers.TradeNameNotAllowed",
