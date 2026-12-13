@@ -45,6 +45,56 @@ public sealed class DocumentTests
         result.Error.Type.ShouldBe(ErrorType.Validation);
     }
 
+    [Theory]
+    [InlineData("11222333000181")]
+    [InlineData("11444777000161")]
+    [InlineData("12ABC34501DE35")] // alphanumeric
+    public void Create_Should_ReturnSuccess_WhenCnpjIsValid(string cnpj)
+    {
+        // Act
+        Result<Document> result = Document.Create(cnpj);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.Value.ShouldBe(cnpj);
+    }
+
+    [Theory]
+    [InlineData("11222333000182")] // second check digit is wrong
+    [InlineData("11222333000191")] // first check digit is wrong
+    [InlineData("1122233300018")] // 13 characters
+    [InlineData("112223330001810")] // 15 characters
+    [InlineData("12abc34501de35")] // lowercase letters
+    [InlineData("12ABC34501DE3A")] // letter in the check digits
+    [InlineData("11111111111111")] // repeated digits
+    [InlineData("00000000000000")] // repeated digits
+    [InlineData("11.222.333/0001-81")] // mask
+    [InlineData("12ABC34501 E35")] // space
+    [InlineData("١١٢٢٢٣٣٣٠٠٠١٨١")] // non-ASCII digits
+    public void Create_Should_ReturnInvalidFormatError_WhenCnpjIsInvalid(string cnpj)
+    {
+        // Act
+        Result<Document> result = Document.Create(cnpj);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Documents.InvalidFormat");
+        result.Error.Type.ShouldBe(ErrorType.Validation);
+    }
+
+    [Theory]
+    [InlineData("11144477735", DocumentType.Cpf)]
+    [InlineData("11222333000181", DocumentType.Cnpj)]
+    [InlineData("12ABC34501DE35", DocumentType.Cnpj)]
+    public void Create_Should_SetTheDocumentTypeFromTheValue(string value, DocumentType expected)
+    {
+        // Act
+        Document document = Document.Create(value).Value;
+
+        // Assert
+        document.Type.ShouldBe(expected);
+    }
+
     [Fact]
     public void Create_Should_ReturnEqualDocuments_WhenValuesAreTheSame()
     {
@@ -65,7 +115,11 @@ public sealed class DocumentTests
     [InlineData("11144477736", false)]
     [InlineData("11111111111", false)]
     [InlineData("1114447773", false)]
-    public void IsValid_Should_ReflectCpfValidity(string value, bool expected)
+    [InlineData("11222333000181", true)]
+    [InlineData("12ABC34501DE35", true)]
+    [InlineData("11222333000182", false)]
+    [InlineData("12abc34501de35", false)]
+    public void IsValid_Should_ReflectDocumentValidity(string value, bool expected)
     {
         // Act & Assert
         Document.IsValid(value).ShouldBe(expected);

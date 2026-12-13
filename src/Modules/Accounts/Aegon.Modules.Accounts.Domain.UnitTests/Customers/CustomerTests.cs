@@ -18,7 +18,7 @@ public sealed class CustomerTests
         var utcNow = new DateTime(2030, 6, 15, 8, 30, 0, DateTimeKind.Utc);
 
         // Act
-        Result<Customer> result = Customer.Create(document, "Maria Souza", utcNow);
+        Result<Customer> result = Customer.Create(document, "Maria Souza", null, utcNow);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
@@ -93,6 +93,151 @@ public sealed class CustomerTests
         result.IsFailure.ShouldBeTrue();
         result.Error.Code.ShouldBe("Customers.NameTooLong");
         result.Error.Type.ShouldBe(ErrorType.Validation);
+    }
+
+    #endregion
+
+    #region TradeName
+
+    [Fact]
+    public void Create_Should_KeepTheTradeName_WhenTheDocumentIsACnpj()
+    {
+        // Act
+        Customer customer = CustomerFixtures.CreateCustomer(
+            name: CustomerFixtures.DefaultCompanyName,
+            document: CustomerFixtures.DefaultCnpj,
+            tradeName: "Pão Quente");
+
+        // Assert
+        customer.Name.ShouldBe(CustomerFixtures.DefaultCompanyName);
+        customer.TradeName.ShouldBe("Pão Quente");
+        customer.Document.Type.ShouldBe(DocumentType.Cnpj);
+    }
+
+    [Theory]
+    [InlineData(CustomerFixtures.DefaultCnpj)]
+    [InlineData(CustomerFixtures.DefaultCpf)]
+    public void Create_Should_HaveNoTradeName_WhenItIsNotInformed(string document)
+    {
+        // Act
+        Customer customer = CustomerFixtures.CreateCustomer(document: document, tradeName: null);
+
+        // Assert
+        customer.TradeName.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("\t\n")]
+    public void Create_Should_HaveNoTradeName_WhenItIsBlank(string tradeName)
+    {
+        // Act
+        Customer customer = CustomerFixtures.CreateCustomer(
+            document: CustomerFixtures.DefaultCnpj,
+            tradeName: tradeName);
+
+        // Assert
+        customer.TradeName.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Create_Should_ReturnSuccessWithoutTradeName_WhenTheDocumentIsACpfAndTheTradeNameIsBlank()
+    {
+        // Act
+        Result<Customer> result = CustomerFixtures.CreateCustomerResult(
+            document: CustomerFixtures.DefaultCpf,
+            tradeName: "   ");
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.TradeName.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Create_Should_TrimTheTradeName()
+    {
+        // Act
+        Customer customer = CustomerFixtures.CreateCustomer(
+            document: CustomerFixtures.DefaultCnpj,
+            tradeName: "  Pão Quente  ");
+
+        // Assert
+        customer.TradeName.ShouldBe("Pão Quente");
+    }
+
+    [Fact]
+    public void Create_Should_ReturnTradeNameNotAllowedError_WhenTheDocumentIsACpf()
+    {
+        // Act
+        Result<Customer> result = CustomerFixtures.CreateCustomerResult(
+            document: CustomerFixtures.DefaultCpf,
+            tradeName: "Pão Quente");
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Customers.TradeNameNotAllowed");
+        result.Error.Type.ShouldBe(ErrorType.Validation);
+    }
+
+    [Fact]
+    public void Create_Should_ReturnSuccess_WhenTheTradeNameHasMaxLength()
+    {
+        // Arrange
+        string tradeName = new('t', Customer.MaxTradeNameLength);
+
+        // Act
+        Result<Customer> result = CustomerFixtures.CreateCustomerResult(
+            document: CustomerFixtures.DefaultCnpj,
+            tradeName: tradeName);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.TradeName.ShouldBe(tradeName);
+    }
+
+    [Fact]
+    public void Create_Should_CountTheLengthOfTheTradeNameWithoutTheSurroundingSpaces()
+    {
+        // Arrange
+        string tradeName = new('t', Customer.MaxTradeNameLength);
+
+        // Act
+        Result<Customer> result = CustomerFixtures.CreateCustomerResult(
+            document: CustomerFixtures.DefaultCnpj,
+            tradeName: $"  {tradeName}  ");
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.TradeName.ShouldBe(tradeName);
+    }
+
+    [Fact]
+    public void Create_Should_ReturnTradeNameTooLongError_WhenTheTradeNameExceedsMaxLength()
+    {
+        // Act
+        Result<Customer> result = CustomerFixtures.CreateCustomerResult(
+            document: CustomerFixtures.DefaultCnpj,
+            tradeName: new string('t', Customer.MaxTradeNameLength + 1));
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Customers.TradeNameTooLong");
+        result.Error.Type.ShouldBe(ErrorType.Validation);
+        result.Error.Description.ShouldContain(Customer.MaxTradeNameLength.ToString());
+    }
+
+    [Fact]
+    public void Create_Should_ReturnNameRequiredError_BeforeValidatingTheTradeName()
+    {
+        // Act
+        Result<Customer> result = CustomerFixtures.CreateCustomerResult(
+            name: " ",
+            document: CustomerFixtures.DefaultCpf,
+            tradeName: "Pão Quente");
+
+        // Assert
+        result.Error.Code.ShouldBe("Customers.NameRequired");
     }
 
     #endregion
