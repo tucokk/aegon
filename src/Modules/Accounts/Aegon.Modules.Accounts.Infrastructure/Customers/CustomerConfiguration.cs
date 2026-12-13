@@ -20,9 +20,12 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
             .HasMaxLength(Customer.MaxNameLength)
             .IsRequired();
 
+        builder.Property(c => c.TradeName)
+            .HasMaxLength(Customer.MaxTradeNameLength);
+
         builder.Property(c => c.Document)
             .HasConversion(d => d.Value, v => Document.Create(v).Value)
-            .HasMaxLength(Document.CpfLength);
+            .HasMaxLength(Document.CnpjLength);
 
         builder.Property(c => c.CreatedAtUtc)
             .IsRequired();

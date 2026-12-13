@@ -45,12 +45,49 @@ public sealed class GetAccountQueryHandlerTests : BaseHandlerTest
         // Assert
         result.IsSuccess.ShouldBeTrue();
         result.Value.AccountId.ShouldBe(account.Id);
-        result.Value.HolderName.ShouldBe(customer.Name);
+        result.Value.CustomerName.ShouldBe(customer.Name);
         result.Value.Document.ShouldBe(MariaDocument);
         result.Value.Agency.ShouldBe("0001");
         result.Value.AccountNumber.ShouldBe("00000001-9");
         result.Value.Type.ShouldBe(nameof(AccountType.Payment));
         result.Value.Status.ShouldBe(nameof(AccountStatus.Active));
+    }
+
+    [Fact]
+    public async Task Handle_Should_ReturnTheLegalNameTheTradeNameAndTheCnpj_WhenTheCustomerIsALegalEntity()
+    {
+        // Arrange
+        await using AccountsDbContext context = CreateDbContext();
+        await SeedAccountAsync(context, "11222333000181", "Padaria Pão Quente Ltda", 1, "Pão Quente");
+        GetAccountQueryHandler handler = new(context);
+
+        // Act
+        Result<GetAccountResponse> result = await handler.Handle(
+            new GetAccountQuery("0001", "00000001-9"),
+            CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.CustomerName.ShouldBe("Padaria Pão Quente Ltda");
+        result.Value.TradeName.ShouldBe("Pão Quente");
+        result.Value.Document.ShouldBe("11222333000181");
+    }
+
+    [Fact]
+    public async Task Handle_Should_ReturnNoTradeName_WhenTheCustomerHasNone()
+    {
+        // Arrange
+        await using AccountsDbContext context = CreateDbContext();
+        await SeedAccountAsync(context, MariaDocument, MariaName, 1);
+        GetAccountQueryHandler handler = new(context);
+
+        // Act
+        Result<GetAccountResponse> result = await handler.Handle(
+            new GetAccountQuery("0001", "00000001-9"),
+            CancellationToken.None);
+
+        // Assert
+        result.Value.TradeName.ShouldBeNull();
     }
 
     [Fact]
@@ -86,7 +123,7 @@ public sealed class GetAccountQueryHandlerTests : BaseHandlerTest
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
-        result.Value.HolderName.ShouldBe(JoaoName);
+        result.Value.CustomerName.ShouldBe(JoaoName);
         result.Value.Document.ShouldBe(JoaoDocument);
         result.Value.AccountNumber.ShouldBe("00000002-7");
     }
@@ -204,9 +241,10 @@ public sealed class GetAccountQueryHandlerTests : BaseHandlerTest
         AccountsDbContext context,
         string document,
         string name,
-        long number)
+        long number,
+        string? tradeName = null)
     {
-        Customer customer = Customer.Create(Document.Create(document).Value, name, UtcNow).Value;
+        Customer customer = Customer.Create(Document.Create(document).Value, name, UtcNow, tradeName).Value;
         Account account = Account.Open(customer.Id, AccountNumber.Create(number).Value, UtcNow);
 
         context.Customers.Add(customer);

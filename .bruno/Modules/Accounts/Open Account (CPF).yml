@@ -1,0 +1,28 @@
+info:
+  name: Open Account (CPF)
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/accounts"
+  body:
+    type: json
+    data: |-
+      {
+        "document": "11144477735",
+        "name": "Maria Souza",
+        "tradeName": null
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Registers an individual (CPF) and opens a payment account for them in the same operation. For a legal entity (CNPJ), see Open Account (CNPJ).
+  Returns `201 Created` with the customer name, trade name, document, agency `0001`, account number with check digit, type and status.
+  The trade name must be empty for an individual.
+  Expects 409 Conflict when the document already has an account, even a closed one. Expects 400 Bad Request when the document is not a valid CPF or CNPJ, or when the name is empty or has more than 140 characters.

@@ -259,8 +259,8 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
 
                     b.Property<string>("Document")
                         .IsRequired()
-                        .HasMaxLength(11)
-                        .HasColumnType("character varying(11)")
+                        .HasMaxLength(14)
+                        .HasColumnType("character varying(14)")
                         .HasColumnName("document");
 
                     b.Property<string>("Name")
@@ -268,6 +268,11 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                         .HasMaxLength(140)
                         .HasColumnType("character varying(140)")
                         .HasColumnName("name");
+
+                    b.Property<string>("TradeName")
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)")
+                        .HasColumnName("trade_name");
 
                     b.HasKey("Id")
                         .HasName("pk_customers");

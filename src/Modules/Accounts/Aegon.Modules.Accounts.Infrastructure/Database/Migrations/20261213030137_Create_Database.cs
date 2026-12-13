@@ -25,8 +25,9 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    document = table.Column<string>(type: "character varying(11)", maxLength: 11, nullable: false),
+                    document = table.Column<string>(type: "character varying(14)", maxLength: 14, nullable: false),
                     name = table.Column<string>(type: "character varying(140)", maxLength: 140, nullable: false),
+                    trade_name = table.Column<string>(type: "character varying(140)", maxLength: 140, nullable: true),
                     created_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>

@@ -24,7 +24,7 @@ docs: |-
   Closes an account as an operator (backoffice route, no authentication in R1). Closing is final: the account cannot be blocked, unblocked, credited or closed again, and the holder's document stays registered.
   An active or blocked account can be closed only when its balance is zero. The movements of a closed account can still be queried.
   Returns the account id, the status and the date and time of the change in UTC.
-  Run Open Account first: the first account opened is `0001` / `00000001-9`. Then run Get Account to see the status.
+  Run Open Account (CPF) first: the first account opened is `0001` / `00000001-9`. Then run Get Account to see the status.
   Expects 200 OK.
   Expects 422 Unprocessable Entity when the account has a balance (e.g. credit `0.01` with Credit Account first).
   Expects 409 Conflict when the account is already closed, or when it was changed by another operation at the same time (try again).
