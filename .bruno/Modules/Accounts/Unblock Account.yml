@@ -1,0 +1,31 @@
+info:
+  name: Unblock Account
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/backoffice/accounts/:agency/:accountNumber/unblock"
+  params:
+    - name: agency
+      value: "0001"
+      type: path
+    - name: accountNumber
+      value: 00000001-9
+      type: path
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Unblocks an account as an operator (backoffice route, no authentication in R1), so it can move money again.
+  The balance and the available balance do not change.
+  Returns the account id, the status and the date and time of the change in UTC.
+  Run Block Account first. Then run Get Account to see the status, and Credit Account to credit the account again.
+  Expects 200 OK.
+  Expects 409 Conflict when the account is not blocked, or when it was changed by another operation at the same time (try again).
+  Expects 404 Not Found when the account does not exist (e.g. `00000099-0`).
+  Expects 400 Bad Request when the agency (4 digits) or the account number (8 digits, hyphen and check digit) is malformed.

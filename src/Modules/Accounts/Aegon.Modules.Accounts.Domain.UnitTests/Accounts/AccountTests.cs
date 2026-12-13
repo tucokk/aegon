@@ -100,6 +100,98 @@ public sealed class AccountTests
 
     #endregion
 
+    #region Block
+
+    [Fact]
+    public void Block_Should_ChangeTheStatusToBlocked_AndRegisterWhenItHappened()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        var utcNow = new DateTime(2030, 6, 15, 8, 30, 0, DateTimeKind.Utc);
+
+        // Act
+        Result result = account.Block(utcNow);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        account.Status.ShouldBe(AccountStatus.Blocked);
+        account.UpdatedAtUtc.ShouldBe(utcNow);
+    }
+
+    [Fact]
+    public void Block_Should_KeepTheBalanceAndTheAvailableBalance()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Credit("CARGA-0001", AccountFixtures.CreateMoney(500.00m), AccountFixtures.DefaultUtcNow);
+
+        // Act
+        account.Block(AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        account.Balance.ShouldBe(AccountFixtures.CreateMoney(500.00m));
+        account.AvailableBalance.ShouldBe(AccountFixtures.CreateMoney(500.00m));
+    }
+
+    [Fact]
+    public void Block_Should_ReturnAlreadyBlockedError_WhenTheAccountIsAlreadyBlocked()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        var firstBlockUtc = new DateTime(2030, 6, 15, 8, 30, 0, DateTimeKind.Utc);
+        account.Block(firstBlockUtc);
+
+        // Act
+        Result result = account.Block(firstBlockUtc.AddHours(1));
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Accounts.AlreadyBlocked");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
+        account.Status.ShouldBe(AccountStatus.Blocked);
+        account.UpdatedAtUtc.ShouldBe(firstBlockUtc);
+    }
+
+    #endregion
+
+    #region Unblock
+
+    [Fact]
+    public void Unblock_Should_ChangeTheStatusToActive_AndRegisterWhenItHappened()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Block(AccountFixtures.DefaultUtcNow);
+        var utcNow = new DateTime(2030, 6, 15, 8, 30, 0, DateTimeKind.Utc);
+
+        // Act
+        Result result = account.Unblock(utcNow);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        account.Status.ShouldBe(AccountStatus.Active);
+        account.UpdatedAtUtc.ShouldBe(utcNow);
+    }
+
+    [Fact]
+    public void Unblock_Should_ReturnNotBlockedError_WhenTheAccountIsActive()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+
+        // Act
+        Result result = account.Unblock(AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Accounts.NotBlocked");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
+        account.Status.ShouldBe(AccountStatus.Active);
+        account.UpdatedAtUtc.ShouldBeNull();
+    }
+
+    #endregion
+
     #region Credit
 
     private const string Identifier = "CARGA-0001";
@@ -244,6 +336,55 @@ public sealed class AccountTests
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Credit_Should_ReturnBlockedError_AndKeepTheBalance_WhenTheAccountIsBlocked()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Credit("CARGA-0001", AccountFixtures.CreateMoney(500.00m), AccountFixtures.DefaultUtcNow);
+        account.Block(AccountFixtures.DefaultUtcNow);
+
+        // Act
+        Result<Movement> result = account.Credit("CARGA-0003", AccountFixtures.CreateMoney(100.00m), AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Accounts.Blocked");
+        result.Error.Type.ShouldBe(ErrorType.Unprocessable);
+        account.Balance.ShouldBe(AccountFixtures.CreateMoney(500.00m));
+    }
+
+    [Fact]
+    public void Credit_Should_ReturnBlockedError_BeforeValidatingTheInput_WhenTheAccountIsBlocked()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Block(AccountFixtures.DefaultUtcNow);
+
+        // Act
+        Result<Movement> result = account.Credit("", Money.Zero, AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        result.Error.Code.ShouldBe("Accounts.Blocked");
+    }
+
+    [Fact]
+    public void Credit_Should_Succeed_WhenTheAccountIsUnblocked()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Credit("CARGA-0001", AccountFixtures.CreateMoney(500.00m), AccountFixtures.DefaultUtcNow);
+        account.Block(AccountFixtures.DefaultUtcNow);
+        account.Unblock(AccountFixtures.DefaultUtcNow);
+
+        // Act
+        Result<Movement> result = account.Credit("CARGA-0003", AccountFixtures.CreateMoney(100.00m), AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        account.Balance.ShouldBe(AccountFixtures.CreateMoney(600.00m));
     }
 
     #endregion

@@ -36,3 +36,4 @@ docs: |-
   Expects 409 Conflict when the identifier was already used with a different amount (e.g. `CARGA-0001` with `300.00`) or when the account was changed by another operation at the same time (try again).
   Expects 400 Bad Request when the amount is zero, negative or has more than two decimal places (e.g. `10.001`), when the identifier is empty or has more than 35 characters, or when the agency or the account number is malformed.
   Expects 404 Not Found when the account does not exist (e.g. `00000099-0`).
+  Expects 422 Unprocessable Entity when the account is blocked (run Block Account to try it). Repeating a credit that was already applied still returns 201.

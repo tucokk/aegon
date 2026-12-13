@@ -35,4 +35,7 @@ public record Error
 
     public static Error Validation(string code, string description) =>
         new(code, description, ErrorType.Validation);
+    
+    public static Error Unprocessable(string code, string description) =>
+        new(code, description, ErrorType.Unprocessable);
 }

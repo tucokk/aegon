@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
 {
     [DbContext(typeof(AccountsDbContext))]
-    [Migration("20261213012930_Create_Database")]
+    [Migration("20261213015831_Create_Database")]
     partial class Create_Database
     {
         /// <inheritdoc />
@@ -220,6 +220,10 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("type");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()

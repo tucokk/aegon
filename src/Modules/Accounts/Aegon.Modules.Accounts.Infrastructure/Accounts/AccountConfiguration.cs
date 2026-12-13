@@ -46,6 +46,8 @@ internal sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
         builder.Property(a => a.OpenedAtUtc)
             .IsRequired();
 
+        builder.Property(a => a.UpdatedAtUtc);
+
         builder.Property(a => a.Balance)
             .HasConversion(m => m.Amount, v => Money.Create(v).Value)
             .HasColumnType("numeric(18,2)")
