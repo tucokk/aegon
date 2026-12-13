@@ -21,8 +21,8 @@ internal static class CustomerFixtures
         string? tradeName = null) => Customer.Create(
             CreateDocument(document),
             name,
-            tradeName,
-            utcNow ?? DefaultUtcNow);
+            utcNow ?? DefaultUtcNow,
+            tradeName);
 
     internal static Customer CreateCustomer(
         string name = DefaultName,

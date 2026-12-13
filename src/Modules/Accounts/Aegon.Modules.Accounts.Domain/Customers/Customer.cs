@@ -18,7 +18,7 @@ public sealed class Customer : Entity
     public string? TradeName { get; private init; }
     public DateTime CreatedAtUtc { get; private init; }
 
-    public static Result<Customer> Create(Document document, string name, string? tradeName, DateTime utcNow)
+    public static Result<Customer> Create(Document document, string name, DateTime utcNow, string? tradeName = null)
     {
         string? normalizedTradeName = string.IsNullOrWhiteSpace(tradeName) ? null : tradeName.Trim();
         

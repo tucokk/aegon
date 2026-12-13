@@ -18,7 +18,7 @@ public sealed class CustomerTests
         var utcNow = new DateTime(2030, 6, 15, 8, 30, 0, DateTimeKind.Utc);
 
         // Act
-        Result<Customer> result = Customer.Create(document, "Maria Souza", null, utcNow);
+        Result<Customer> result = Customer.Create(document, "Maria Souza", utcNow);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
