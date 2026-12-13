@@ -22,7 +22,11 @@ internal sealed class OpenAccountCommandHandler(
         OpenAccountCommand request,
         CancellationToken cancellationToken)
     {
-        Result<Customer> customerResult = await CreateCustomer(request.Document, request.Name, cancellationToken);
+        Result<Customer> customerResult = await CreateCustomer(
+            request.Document,
+            request.Name,
+            request.TradeName,
+            cancellationToken);
         if (customerResult.IsFailure)
         {
             return customerResult.Error;
@@ -56,6 +60,7 @@ internal sealed class OpenAccountCommandHandler(
     private async Task<Result<Customer>> CreateCustomer(
         string providedDocument,
         string name,
+        string? tradeName,
         CancellationToken cancellationToken)
     {
         if (!Document.Create(providedDocument).TryGetValue(out Document document, out Error documentError))
@@ -68,6 +73,6 @@ internal sealed class OpenAccountCommandHandler(
             return CustomerErrors.DocumentAlreadyRegistered(document.Value);
         }
 
-        return Customer.Create(document, name, dateTimeProvider.UtcNow);
+        return Customer.Create(document, name, dateTimeProvider.UtcNow, tradeName);
     }
 }

@@ -14,7 +14,7 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
 
     private sealed record GetAccountDto(
         Guid AccountId,
-        string HolderName,
+        string CustomerName,
         string Document,
         string Agency,
         string AccountNumber,
@@ -49,7 +49,7 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
         GetAccountDto? account = await response.Content.ReadFromJsonAsync<GetAccountDto>();
         account.ShouldNotBeNull();
         account.AccountId.ShouldNotBe(Guid.Empty);
-        account.HolderName.ShouldBe("Maria Souza");
+        account.CustomerName.ShouldBe("Maria Souza");
         account.Document.ShouldBe(MariaDocument);
         account.Agency.ShouldBe("0001");
         account.AccountNumber.ShouldBe("00000001-9");
@@ -74,7 +74,7 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
 
         GetAccountDto? account = await response.Content.ReadFromJsonAsync<GetAccountDto>();
         account.ShouldNotBeNull();
-        account.HolderName.ShouldBe("João Silva");
+        account.CustomerName.ShouldBe("João Silva");
         account.Document.ShouldBe(JoaoDocument);
         account.AccountNumber.ShouldBe("00000002-7");
     }

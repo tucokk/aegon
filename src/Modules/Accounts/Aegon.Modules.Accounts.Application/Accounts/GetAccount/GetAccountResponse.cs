@@ -5,7 +5,8 @@ namespace Aegon.Modules.Accounts.Application.Accounts.GetAccount;
 
 public sealed record GetAccountResponse(
     Guid AccountId,
-    string HolderName,
+    string CustomerName,
+    string? TradeName,
     string Document,
     string Agency,
     string AccountNumber,
@@ -19,6 +20,7 @@ public sealed record GetAccountResponse(
         return new GetAccountResponse(
             account.Id,
             customer.Name,
+            customer.TradeName,
             customer.Document.Value,
             account.Agency.Value,
             account.Number.ToString(),

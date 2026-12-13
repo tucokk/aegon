@@ -16,6 +16,8 @@ public sealed class OpenAccountCommandHandlerTests : BaseHandlerTest
 {
     private const string ValidDocument = "11144477735";
     private const string ValidName = "Maria Souza";
+    private const string ValidCnpj = "11222333000181";
+    private const string ValidCompanyName = "Padaria Pão Quente Ltda";
 
     private static readonly DateTime UtcNow = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
@@ -181,6 +183,168 @@ public sealed class OpenAccountCommandHandlerTests : BaseHandlerTest
         result.Error.ShouldBe(AccountNumberErrors.OutOfRange(AccountNumber.MinNumber, AccountNumber.MaxNumber));
         (await context.Customers.CountAsync()).ShouldBe(0);
         (await context.Accounts.CountAsync()).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Handle_Should_OpenAnAccountForALegalEntity_WithTheTradeName()
+    {
+        // Arrange
+        await using AccountsDbContext context = CreateDbContext();
+        OpenAccountCommandHandler handler = CreateHandler(context);
+        var command = new OpenAccountCommand(ValidCnpj, ValidCompanyName, "Pão Quente");
+
+        // Act
+        Result<OpenAccountResponse> result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.CustomerName.ShouldBe(ValidCompanyName);
+        result.Value.TradeName.ShouldBe("Pão Quente");
+        result.Value.Document.ShouldBe(ValidCnpj);
+        result.Value.Agency.ShouldBe("0001");
+        result.Value.AccountNumber.ShouldBe("00000001-9");
+    }
+
+    [Fact]
+    public async Task Handle_Should_OpenAnAccountForALegalEntity_WithoutTheTradeName()
+    {
+        // Arrange
+        await using AccountsDbContext context = CreateDbContext();
+        OpenAccountCommandHandler handler = CreateHandler(context);
+        var command = new OpenAccountCommand("11444777000161", "Oficina Rápida Ltda", null);
+
+        // Act
+        Result<OpenAccountResponse> result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.CustomerName.ShouldBe("Oficina Rápida Ltda");
+        result.Value.TradeName.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Handle_Should_OpenAnAccount_WhenTheCnpjIsAlphanumeric()
+    {
+        // Arrange
+        await using AccountsDbContext context = CreateDbContext();
+        OpenAccountCommandHandler handler = CreateHandler(context);
+        var command = new OpenAccountCommand("12ABC34501DE35", "Alfa Comércio Ltda", null);
+
+        // Act
+        Result<OpenAccountResponse> result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.Document.ShouldBe("12ABC34501DE35");
+    }
+
+    [Fact]
+    public async Task Handle_Should_PersistTheTradeNameAndTheDocumentType_ForALegalEntity()
+    {
+        // Arrange
+        await using AccountsDbContext context = CreateDbContext();
+        OpenAccountCommandHandler handler = CreateHandler(context);
+        var command = new OpenAccountCommand(ValidCnpj, ValidCompanyName, "  Pão Quente  ");
+
+        // Act
+        await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        Customer customer = await context.Customers.AsNoTracking().SingleAsync();
+        customer.Document.Value.ShouldBe(ValidCnpj);
+        customer.Document.Type.ShouldBe(DocumentType.Cnpj);
+        customer.Name.ShouldBe(ValidCompanyName);
+        customer.TradeName.ShouldBe("Pão Quente");
+    }
+
+    [Fact]
+    public async Task Handle_Should_PersistNoTradeName_WhenItIsBlank()
+    {
+        // Arrange
+        await using AccountsDbContext context = CreateDbContext();
+        OpenAccountCommandHandler handler = CreateHandler(context);
+        var command = new OpenAccountCommand(ValidCnpj, ValidCompanyName, "   ");
+
+        // Act
+        Result<OpenAccountResponse> result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.TradeName.ShouldBeNull();
+        (await context.Customers.AsNoTracking().SingleAsync()).TradeName.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Handle_Should_ReturnConflict_AndNotOpenAnAccount_WhenTheCnpjIsAlreadyRegistered()
+    {
+        // Arrange
+        await using AccountsDbContext context = CreateDbContext();
+        await SeedCustomerAsync(context, ValidCnpj);
+        OpenAccountCommandHandler handler = CreateHandler(context);
+        var command = new OpenAccountCommand(ValidCnpj, "Outra Empresa Ltda", null);
+
+        // Act
+        Result<OpenAccountResponse> result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Customers.DocumentAlreadyRegistered");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
+        (await context.Accounts.CountAsync()).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Handle_Should_OpenTheAccount_WhenACpfAndACnpjAreRegisteredTogether()
+    {
+        // Arrange
+        await using AccountsDbContext context = CreateDbContext();
+        await SeedCustomerAsync(context, ValidDocument);
+        OpenAccountCommandHandler handler = CreateHandler(context);
+
+        // Act
+        Result<OpenAccountResponse> result = await handler.Handle(
+            new OpenAccountCommand(ValidCnpj, ValidCompanyName, null),
+            CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        (await context.Customers.CountAsync()).ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Handle_Should_ReturnInvalidFormat_WhenTheCnpjIsInvalid()
+    {
+        // Arrange
+        await using AccountsDbContext context = CreateDbContext();
+        OpenAccountCommandHandler handler = CreateHandler(context);
+
+        // Act
+        Result<OpenAccountResponse> result = await handler.Handle(
+            new OpenAccountCommand("11222333000182", ValidCompanyName, null),
+            CancellationToken.None);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Documents.InvalidFormat");
+        (await context.Customers.CountAsync()).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Handle_Should_ReturnTradeNameNotAllowed_WhenTheDocumentIsACpf()
+    {
+        // Arrange: the validator of the pipeline rejects this first; the handler still protects the domain.
+        await using AccountsDbContext context = CreateDbContext();
+        OpenAccountCommandHandler handler = CreateHandler(context);
+
+        // Act
+        Result<OpenAccountResponse> result = await handler.Handle(
+            new OpenAccountCommand(ValidDocument, ValidName, "Mercadinho"),
+            CancellationToken.None);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Customers.TradeNameNotAllowed");
+        (await context.Customers.CountAsync()).ShouldBe(0);
     }
 
     private OpenAccountCommandHandler CreateHandler(AccountsDbContext context)
