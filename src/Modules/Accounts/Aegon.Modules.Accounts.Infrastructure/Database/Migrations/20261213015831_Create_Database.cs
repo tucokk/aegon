@@ -114,6 +114,7 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
                     type = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     opened_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    updated_at_utc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     balance = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     reserved_amount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
