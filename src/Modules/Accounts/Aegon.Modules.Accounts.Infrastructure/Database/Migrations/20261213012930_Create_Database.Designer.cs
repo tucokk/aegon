@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
 {
     [DbContext(typeof(AccountsDbContext))]
-    [Migration("20261212224333_Create_Database")]
+    [Migration("20261213012930_Create_Database")]
     partial class Create_Database
     {
         /// <inheritdoc />
@@ -314,6 +314,10 @@ namespace Aegon.Modules.Accounts.Infrastructure.Database.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_movements");
+
+                    b.HasIndex("AccountId", "OccurredAtUtc")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_movements_account_id_occurred_at_utc");
 
                     b.HasIndex("AccountId", "Type", "Identifier")
                         .IsUnique()

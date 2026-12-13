@@ -49,5 +49,12 @@ internal sealed class MovementConfiguration : IEntityTypeConfiguration<Movement>
         // The identifier is unique per account and type
         builder.HasIndex(m => new { m.AccountId, m.Type, m.Identifier })
             .IsUnique();
+
+        // Supports the statement: the movements of an account, newest first, within a time window
+        builder.HasIndex(m => new { m.AccountId, m.OccurredAtUtc })
+            .IsDescending(false, true);
+
+        builder.HasIndex(m => new { m.AccountId, m.OccurredAtUtc })
+            .IsDescending(false, true);
     }
 }
