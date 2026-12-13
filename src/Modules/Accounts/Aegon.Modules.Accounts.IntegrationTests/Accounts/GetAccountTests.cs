@@ -15,6 +15,7 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
     private sealed record GetAccountDto(
         Guid AccountId,
         string CustomerName,
+        string? TradeName,
         string Document,
         string Agency,
         string AccountNumber,
@@ -77,6 +78,39 @@ public sealed class GetAccountTests(IntegrationTestWebAppFactory factory) : Base
         account.CustomerName.ShouldBe("João Silva");
         account.Document.ShouldBe(JoaoDocument);
         account.AccountNumber.ShouldBe("00000002-7");
+    }
+
+    [Fact]
+    public async Task GetAccount_Should_ReturnTheLegalNameTheTradeNameAndTheCnpj_WhenTheCustomerIsALegalEntity()
+    {
+        // Arrange
+        await HttpClient.OpenAccountAsync("11222333000181", "Padaria Pão Quente Ltda", "Pão Quente");
+
+        // Act
+        HttpResponseMessage response = await HttpClient.GetAsync("accounts/0001/00000001-9");
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        GetAccountDto? account = await response.Content.ReadFromJsonAsync<GetAccountDto>();
+        account.ShouldNotBeNull();
+        account.CustomerName.ShouldBe("Padaria Pão Quente Ltda");
+        account.TradeName.ShouldBe("Pão Quente");
+        account.Document.ShouldBe("11222333000181");
+    }
+
+    [Fact]
+    public async Task GetAccount_Should_ReturnNoTradeName_WhenTheCustomerIsAnIndividual()
+    {
+        // Arrange
+        await HttpClient.OpenAccountAsync(MariaDocument, "Maria Souza");
+
+        // Act
+        HttpResponseMessage response = await HttpClient.GetAsync("accounts/0001/00000001-9");
+
+        // Assert
+        GetAccountDto? account = await response.Content.ReadFromJsonAsync<GetAccountDto>();
+        account!.TradeName.ShouldBeNull();
     }
 
     [Fact]

@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using Aegon.Modules.Accounts.Domain.Common;
+using Aegon.Modules.Accounts.Domain.Customers;
 using Aegon.Modules.Accounts.IntegrationTests.Fixtures;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,11 +10,14 @@ namespace Aegon.Modules.Accounts.IntegrationTests.Accounts;
 public sealed class OpenAccountTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
     private const string MariaDocument = "11144477735";
+    private const string PadariaCnpj = "11222333000181";
+    private const string PadariaName = "Padaria Pão Quente Ltda";
 
     private sealed record OpenAccountDto(
         Guid AccountId,
         Guid CustomerId,
         string CustomerName,
+        string? TradeName,
         string Document,
         string Agency,
         string AccountNumber,
@@ -119,6 +124,126 @@ public sealed class OpenAccountTests(IntegrationTestWebAppFactory factory) : Bas
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         (await GetErrorCodesAsync(response)).ShouldContain(expectedErrorCode);
+
+        (int customers, int accounts) = await CountAsync();
+        customers.ShouldBe(0);
+        accounts.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task OpenAccount_Should_ReturnCreated_WithTheLegalNameAndTheTradeName_WhenTheCustomerIsALegalEntity()
+    {
+        // Act
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync(PadariaCnpj, PadariaName, "Pão Quente");
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        OpenAccountDto? account = await response.Content.ReadFromJsonAsync<OpenAccountDto>();
+        account.ShouldNotBeNull();
+        account.CustomerName.ShouldBe(PadariaName);
+        account.TradeName.ShouldBe("Pão Quente");
+        account.Document.ShouldBe(PadariaCnpj);
+        account.Agency.ShouldBe("0001");
+        account.AccountNumber.ShouldBe("00000001-9");
+        account.Status.ShouldBe("Active");
+    }
+
+    [Fact]
+    public async Task OpenAccount_Should_ReturnCreated_WithoutTheTradeName_WhenItIsNotInformed()
+    {
+        // Act
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync(
+            "11444777000161",
+            "Oficina Rápida Ltda");
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        OpenAccountDto? account = await response.Content.ReadFromJsonAsync<OpenAccountDto>();
+        account.ShouldNotBeNull();
+        account.CustomerName.ShouldBe("Oficina Rápida Ltda");
+        account.TradeName.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task OpenAccount_Should_ReturnCreated_WhenTheCnpjIsAlphanumeric()
+    {
+        // Act
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync("12ABC34501DE35", "Alfa Comércio Ltda");
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        OpenAccountDto? account = await response.Content.ReadFromJsonAsync<OpenAccountDto>();
+        account!.Document.ShouldBe("12ABC34501DE35");
+    }
+
+    [Fact]
+    public async Task OpenAccount_Should_PersistTheTradeNameAndTheCnpj()
+    {
+        // Act
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync(PadariaCnpj, PadariaName, "  Pão Quente  ");
+        OpenAccountDto? account = await response.Content.ReadFromJsonAsync<OpenAccountDto>();
+
+        // Assert
+        Customer customer = await WithDbContextAsync(dbContext =>
+            dbContext.Customers.AsNoTracking().SingleAsync(c => c.Id == account!.CustomerId));
+
+        customer.Document.Value.ShouldBe(PadariaCnpj);
+        customer.Document.Type.ShouldBe(DocumentType.Cnpj);
+        customer.Name.ShouldBe(PadariaName);
+        customer.TradeName.ShouldBe("Pão Quente");
+    }
+
+    [Fact]
+    public async Task OpenAccount_Should_ReturnConflict_AndNotOpenAnAccount_WhenTheCnpjAlreadyHasAnAccount()
+    {
+        // Arrange
+        await HttpClient.OpenAccountAsync(PadariaCnpj, PadariaName, "Pão Quente");
+
+        // Act
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync(PadariaCnpj, "Outra Empresa Ltda");
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await GetTitleAsync(response)).ShouldBe("Customers.DocumentAlreadyRegistered");
+
+        (int customers, int accounts) = await CountAsync();
+        customers.ShouldBe(1);
+        accounts.ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData("11222333000182")] // wrong check digit
+    [InlineData("1122233300018")] // 13 characters
+    [InlineData("12abc34501de35")] // lowercase letters
+    public async Task OpenAccount_Should_ReturnBadRequest_WhenTheCnpjIsInvalid(string cnpj)
+    {
+        // Act
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync(cnpj, PadariaName);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await GetErrorCodesAsync(response)).ShouldContain("Documents.InvalidFormat");
+
+        (int customers, int accounts) = await CountAsync();
+        customers.ShouldBe(0);
+        accounts.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task OpenAccount_Should_ReturnBadRequest_WhenTheTradeNameOfTheLegalEntityIsTooLong()
+    {
+        // Act
+        HttpResponseMessage response = await HttpClient.OpenAccountAsync(
+            PadariaCnpj,
+            PadariaName,
+            new string('t', 141));
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await GetErrorCodesAsync(response)).ShouldContain("Customers.TradeNameTooLong");
 
         (int customers, int accounts) = await CountAsync();
         customers.ShouldBe(0);
