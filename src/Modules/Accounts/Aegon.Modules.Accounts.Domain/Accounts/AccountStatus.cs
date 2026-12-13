@@ -3,7 +3,8 @@ namespace Aegon.Modules.Accounts.Domain.Accounts;
 public enum AccountStatus
 {
     Active,
-    Blocked
+    Blocked,
+    Closed
 }
 
 public static class AccountStatusExtensions
@@ -12,5 +13,6 @@ public static class AccountStatusExtensions
     {
         public bool IsActive => status == AccountStatus.Active;
         public bool IsBlocked => status == AccountStatus.Blocked;
+        public bool IsClosed => status == AccountStatus.Closed;
     }
 }

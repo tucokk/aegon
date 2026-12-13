@@ -43,12 +43,17 @@ public sealed class Account : Entity
     }
     
     public Result Block(DateTime utcNow)
-    {
+    {        
+        if (Status.IsClosed)
+        {
+            return AccountErrors.AlreadyClosed;
+        }
+        
         if (Status.IsBlocked)
         {
             return AccountErrors.AlreadyBlocked;
         }
-
+        
         Status = AccountStatus.Blocked;
         UpdatedAtUtc = utcNow;
 
@@ -57,6 +62,11 @@ public sealed class Account : Entity
 
     public Result Unblock(DateTime utcNow)
     {
+        if (Status.IsClosed)
+        {
+            return AccountErrors.AlreadyClosed;
+        }
+        
         if (!Status.IsBlocked)
         {
             return AccountErrors.NotBlocked;
@@ -68,11 +78,34 @@ public sealed class Account : Entity
         return Result.Success();
     }
 
+    public Result Close(DateTime utcNow)
+    {
+        if (Status.IsClosed)
+        {
+            return AccountErrors.AlreadyClosed;
+        }
+
+        if (!Balance.IsZero)
+        {
+            return AccountErrors.HasBalance;
+        }
+        
+        Status = AccountStatus.Closed;
+        UpdatedAtUtc = utcNow;
+        
+        return Result.Success();
+    }
+
     public Result<Movement> Credit(string identifier, Money amount, DateTime utcNow)
     {
         if (Status.IsBlocked)
         {
             return AccountErrors.Blocked;
+        }
+
+        if (Status.IsClosed)
+        {
+            return AccountErrors.Closed;
         }
         
         Error? validationError = ValidateCredit(identifier, amount);
