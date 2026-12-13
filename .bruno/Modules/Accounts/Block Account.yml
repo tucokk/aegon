@@ -26,6 +26,6 @@ docs: |-
   Returns the account id, the status and the date and time of the change in UTC. There is no body and no reason for the block in R1.
   Run Open Account first: the first account opened is `0001` / `00000001-9`. Then run Get Account to see the status.
   Expects 200 OK.
-  Expects 409 Conflict when the account is already blocked, or when it was changed by another operation at the same time (try again).
+  Expects 409 Conflict when the account is already blocked or is closed, or when it was changed by another operation at the same time (try again).
   Expects 404 Not Found when the account does not exist (e.g. `00000099-0`).
   Expects 400 Bad Request when the agency (4 digits) or the account number (8 digits, hyphen and check digit) is malformed.
