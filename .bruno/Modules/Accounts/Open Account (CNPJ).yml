@@ -1,0 +1,30 @@
+info:
+  name: Open Account (CNPJ)
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/accounts"
+  body:
+    type: json
+    data: |-
+      {
+        "document": "11222333000181",
+        "name": "Padaria Pão Quente Ltda",
+        "tradeName": "Pão Quente"
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Registers a legal entity (CNPJ) and opens a payment account for it in the same operation. It is the same route as Open Account (CPF), with a CNPJ in the body.
+  The `name` is the legal name (razão social). The `tradeName` (nome fantasia) is optional: omit it, send `null` or leave it blank when the company has none. Aegon does not check the company with the Receita, so whoever registers decides whether to inform it.
+  The CNPJ may be alphanumeric, in uppercase and without mask (e.g. `12ABC34501DE35`).
+  Returns `201 Created` with the legal name, trade name, CNPJ, agency `0001`, account number with check digit, type and status. Run Get Account to see the company.
+  Expects 409 Conflict when the CNPJ already has an account (change the document to try another company).
+  Expects 400 Bad Request when the CNPJ is invalid (e.g. `11222333000182`, `1122233300018` or lowercase letters) or when the trade name has more than 140 characters.

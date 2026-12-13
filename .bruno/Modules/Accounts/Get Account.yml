@@ -21,7 +21,7 @@ settings:
   maxRedirects: 5
 
 docs: |-
-  Returns the holder, document, agency, account number, type, status, balance and available balance of an account.
+  Returns the customer name (the legal name for a company), the trade name, document (CPF or CNPJ), agency, account number, type, status, balance and available balance of an account.
   The available balance is the balance minus the amounts reserved by operations that have not finished yet.
-  Run Open Account first: the first account opened is `0001` / `00000001-9`.
+  Run Open Account (CPF) first: the first account opened is `0001` / `00000001-9`.
   Expects 200 OK. Expects 404 Not Found when the account does not exist (e.g. `00000099-0`), and 400 Bad Request when the agency (4 digits) or the account number (8 digits, hyphen and check digit) is malformed.

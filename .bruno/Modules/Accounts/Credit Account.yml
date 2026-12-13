@@ -31,7 +31,7 @@ docs: |-
   Credits an account as an operator (backoffice route, no authentication in R1).
   The identifier is unique per account and makes the credit idempotent. It is not the Pix `idFimAFim`.
   Returns the movement id, identifier, amount, date and time in UTC and the balance after the credit.
-  Run Open Account first: the first account opened is `0001` / `00000001-9`. Then run Get Account to see the balance and the available balance.
+  Run Open Account (CPF) first: the first account opened is `0001` / `00000001-9`. Then run Get Account to see the balance and the available balance.
   Expects 201 Created. Repeating the same identifier with the same amount also returns 201 with the original credit and does not change the balance.
   Expects 409 Conflict when the identifier was already used with a different amount (e.g. `CARGA-0001` with `300.00`) or when the account was changed by another operation at the same time (try again).
   Expects 400 Bad Request when the amount is zero, negative or has more than two decimal places (e.g. `10.001`), when the identifier is empty or has more than 35 characters, or when the agency or the account number is malformed.

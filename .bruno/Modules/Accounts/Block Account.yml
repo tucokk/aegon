@@ -24,7 +24,7 @@ docs: |-
   Blocks an account as an operator (backoffice route, no authentication in R1), so it stops moving money.
   The balance and the available balance do not change. Credits to a blocked account are refused (see Credit Account).
   Returns the account id, the status and the date and time of the change in UTC. There is no body and no reason for the block in R1.
-  Run Open Account first: the first account opened is `0001` / `00000001-9`. Then run Get Account to see the status.
+  Run Open Account (CPF) first: the first account opened is `0001` / `00000001-9`. Then run Get Account to see the status.
   Expects 200 OK.
   Expects 409 Conflict when the account is already blocked or is closed, or when it was changed by another operation at the same time (try again).
   Expects 404 Not Found when the account does not exist (e.g. `00000099-0`).
