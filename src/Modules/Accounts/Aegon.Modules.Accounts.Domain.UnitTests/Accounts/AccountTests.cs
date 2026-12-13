@@ -192,6 +192,225 @@ public sealed class AccountTests
 
     #endregion
 
+    #region Close
+
+    [Fact]
+    public void Close_Should_ChangeTheStatusToClosed_AndRegisterWhenItHappened()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        var utcNow = new DateTime(2030, 6, 15, 8, 30, 0, DateTimeKind.Utc);
+
+        // Act
+        Result result = account.Close(utcNow);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        account.Status.ShouldBe(AccountStatus.Closed);
+        account.UpdatedAtUtc.ShouldBe(utcNow);
+        account.Balance.ShouldBe(Money.Zero);
+    }
+
+    [Fact]
+    public void Close_Should_Succeed_WhenTheAccountIsBlockedAndHasNoBalance()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Block(AccountFixtures.DefaultUtcNow);
+
+        // Act
+        Result result = account.Close(AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        account.Status.ShouldBe(AccountStatus.Closed);
+    }
+
+    [Fact]
+    public void Close_Should_ReturnHasBalanceError_WhenTheAccountHasTheSmallestBalance()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Credit(Identifier, AccountFixtures.CreateMoney(0.01m), AccountFixtures.DefaultUtcNow);
+
+        // Act
+        Result result = account.Close(AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Accounts.HasBalance");
+        result.Error.Type.ShouldBe(ErrorType.Unprocessable);
+        account.Status.ShouldBe(AccountStatus.Active);
+        account.UpdatedAtUtc.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Close_Should_ReturnHasBalanceError_WhenTheAccountIsBlockedWithBalance()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Credit(Identifier, AccountFixtures.CreateMoney(500.00m), AccountFixtures.DefaultUtcNow);
+        account.Block(AccountFixtures.DefaultUtcNow);
+
+        // Act
+        Result result = account.Close(AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        result.Error.Code.ShouldBe("Accounts.HasBalance");
+        account.Status.ShouldBe(AccountStatus.Blocked);
+    }
+
+    [Fact]
+    public void Close_Should_ReturnAlreadyClosedError_WhenTheAccountIsAlreadyClosed()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        var firstCloseUtc = new DateTime(2030, 6, 15, 8, 30, 0, DateTimeKind.Utc);
+        account.Close(firstCloseUtc);
+
+        // Act
+        Result result = account.Close(firstCloseUtc.AddHours(1));
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Accounts.AlreadyClosed");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
+        account.Status.ShouldBe(AccountStatus.Closed);
+        account.UpdatedAtUtc.ShouldBe(firstCloseUtc);
+    }
+
+    #endregion
+
+    #region ClosedAccount
+
+    [Fact]
+    public void Block_Should_ReturnAlreadyClosedError_WhenTheAccountIsClosed()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Close(AccountFixtures.DefaultUtcNow);
+
+        // Act
+        Result result = account.Block(AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Accounts.AlreadyClosed");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
+        account.Status.ShouldBe(AccountStatus.Closed);
+    }
+
+    [Fact]
+    public void Unblock_Should_ReturnAlreadyClosedError_WhenTheAccountIsClosed()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Close(AccountFixtures.DefaultUtcNow);
+
+        // Act
+        Result result = account.Unblock(AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Accounts.AlreadyClosed");
+        result.Error.Type.ShouldBe(ErrorType.Conflict);
+        account.Status.ShouldBe(AccountStatus.Closed);
+    }
+
+    [Fact]
+    public void Credit_Should_ReturnClosedError_AndKeepTheBalance_WhenTheAccountIsClosed()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Close(AccountFixtures.DefaultUtcNow);
+
+        // Act
+        Result<Movement> result = account.Credit("CARGA-0004", AccountFixtures.CreateMoney(100.00m), AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Code.ShouldBe("Accounts.Closed");
+        result.Error.Type.ShouldBe(ErrorType.Unprocessable);
+        account.Balance.ShouldBe(Money.Zero);
+    }
+
+    [Fact]
+    public void Credit_Should_ReturnClosedError_BeforeValidatingTheInput_WhenTheAccountIsClosed()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Close(AccountFixtures.DefaultUtcNow);
+
+        // Act
+        Result<Movement> result = account.Credit("", Money.Zero, AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        result.Error.Code.ShouldBe("Accounts.Closed");
+    }
+
+    [Fact]
+    public void Block_Should_KeepWhenTheAccountWasClosed_WhenTheAccountIsClosed()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        var closedAtUtc = new DateTime(2030, 6, 15, 8, 30, 0, DateTimeKind.Utc);
+        account.Close(closedAtUtc);
+
+        // Act
+        account.Block(closedAtUtc.AddHours(1));
+
+        // Assert
+        account.UpdatedAtUtc.ShouldBe(closedAtUtc);
+    }
+
+    [Fact]
+    public void Unblock_Should_KeepWhenTheAccountWasClosed_WhenTheAccountIsClosed()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        var closedAtUtc = new DateTime(2030, 6, 15, 8, 30, 0, DateTimeKind.Utc);
+        account.Close(closedAtUtc);
+
+        // Act
+        account.Unblock(closedAtUtc.AddHours(1));
+
+        // Assert
+        account.UpdatedAtUtc.ShouldBe(closedAtUtc);
+    }
+
+    [Fact]
+    public void Close_Should_RegisterWhenItHappened_WhenTheAccountWasBlocked()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Block(AccountFixtures.DefaultUtcNow);
+        var closedAtUtc = new DateTime(2030, 6, 15, 8, 30, 0, DateTimeKind.Utc);
+
+        // Act
+        account.Close(closedAtUtc);
+
+        // Assert
+        account.UpdatedAtUtc.ShouldBe(closedAtUtc);
+    }
+
+    [Fact]
+    public void Credit_Should_ReturnClosedError_NotBlocked_WhenTheAccountWasBlockedAndThenClosed()
+    {
+        // Arrange
+        Account account = AccountFixtures.CreateAccount();
+        account.Block(AccountFixtures.DefaultUtcNow);
+        account.Close(AccountFixtures.DefaultUtcNow);
+
+        // Act
+        Result<Movement> result = account.Credit("CARGA-0004", AccountFixtures.CreateMoney(100.00m), AccountFixtures.DefaultUtcNow);
+
+        // Assert
+        result.Error.Code.ShouldBe("Accounts.Closed");
+        account.Balance.ShouldBe(Money.Zero);
+    }
+
+    #endregion
+
     #region Credit
 
     private const string Identifier = "CARGA-0001";

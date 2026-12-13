@@ -23,4 +23,16 @@ public static class AccountErrors
     public static Error NotBlocked => Error.Conflict(
         "Accounts.NotBlocked",
         "The account is not blocked.");
+
+    public static Error Closed => Error.Unprocessable(
+        "Accounts.Closed",
+        "The account is closed and cannot be credited.");
+
+    public static Error AlreadyClosed => Error.Conflict(
+        "Accounts.AlreadyClosed",
+        "The account is closed.");
+
+    public static Error HasBalance => Error.Unprocessable(
+        "Accounts.HasBalance",
+        "The account has a balance and cannot be closed.");
 }
