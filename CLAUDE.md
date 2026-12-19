@@ -57,7 +57,7 @@ Monolito modular: `src/API/Aegon.Api` é o único processo e hospeda todos os m�
 
 ## Documentação do Pix
 
-- O acervo oficial está em `docs/bacen/` (índice em `docs/bacen/README.md`, com versão, data e vigência de cada documento: regulamento e normas, SFN, SPI, DICT, MED, guias, API). Pesquise nele antes da web e **não altere nada ali**. Texto extraído de PDF vai para o scratchpad.
+- O acervo oficial está em `docs/bacen/` (índice em `docs/bacen/README.md`, com versão, data e vigência de cada documento: regulamento e normas, SFN, SPI, DICT, MED, guias, API). Pesquise nele antes da web e **não altere nada ali**, exceto pela skill `update-bacen-docs`, que atualiza o acervo inteiro ou um documento. Texto extraído de PDF vai para o scratchpad.
 - O agente `pix-expert` (`.claude/agents/pix-expert/`) responde dúvidas de SPI/DICT com base nesse acervo.
 - Mensagens do SPI seguem o catálogo ISO 20022 do BCB (XSD e exemplos em `docs/bacen/sfn/mensageria/`).
 

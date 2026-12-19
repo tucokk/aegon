@@ -183,6 +183,8 @@ As apresentações não são normas. As próximas plenárias estão marcadas par
 
 ## Como verificar
 
+O acervo é atualizado só pela skill `update-bacen-docs` (`.claude/skills/update-bacen-docs/`), que segue os passos abaixo.
+
 1. As páginas do BCB são aplicações Angular. O conteúdo vem da API `https://www.bcb.gov.br/api/paginasite/sitebcb/estabilidadefinanceira/<página>`. As listas de documentos vêm de `https://www.bcb.gov.br/api/servico/sitebcb/{documentosdados|cronologicodados|modaldados|accordiondados}?tronco=estabilidadefinanceira&guidLista=<guid>`, e o guid de cada lista sai de `https://www.bcb.gov.br/api/servico/sitebcb/conteudosite?identificador=<id>`.
 2. As URLs dos arquivos têm espaços e acentos. Sem percent-encoding (`%20`, `%C3%A7`), o site responde 404.
 3. Baixe com `curl -fsSL`, para que uma página de erro não seja salva como PDF. Confira o tipo com `file`, a versão na capa com `pdftotext -l 3` e compare o `sha256sum` com o arquivo local.
