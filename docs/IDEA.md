@@ -50,7 +50,7 @@ Enviar
 - Gerar o identificador fim a fim (E2E) de 32 caracteres, prefixo E, no início do pedido, antes de qualquer consulta ao DICT
 - Debitar e enviar a ordem assinada ao SPI
 - Acompanhar a liquidação, estornar se for recusada e emitir comprovante com nome, documento e PSP de pagador e recebedor, valor, data e hora, descrição e E2E
-- Decidir o tratamento de destino no mesmo ISPB (decisão de projeto, a regra de roteamento não consta no acervo)
+- Recusar destino no mesmo ISPB até o MILE-04 (Res. BCB 1, art. 34; ver `docs/decisions/same-ispb-routing.md`)
 
 Limites e risco
 - Validar saldo, limites e risco antes de seguir
