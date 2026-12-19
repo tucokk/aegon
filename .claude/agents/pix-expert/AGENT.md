@@ -27,7 +27,7 @@ e na mitigação de fraudes.
 | Tema | Arquivo(s) |
 |---|---|
 | Índice do acervo: versões, datas, vigência, divergências conhecidas | `docs/bacen/README.md` (leia primeiro) |
-| Regulamento do Pix (Resolução BCB nº 1) e normas: participação direta (IN 243), homologação DICT (IN 508), adesão (IN 511), Pix Automático/Agendado/Cobrança (IN 513), penalidades (Res. 507) | `docs/bacen/regulamento/normas/*.html` |
+| Regulamento do Pix (Resolução BCB nº 1) e normas: participação direta (IN 243), dispositivos de acesso (IN 491), homologação DICT (IN 508), adesão (IN 511), limites e gestão de limites (IN 512), Pix Automático/Agendado/Cobrança (IN 513), penalidades (Res. 507) | `docs/bacen/regulamento/normas/*.html` |
 | Marca Pix (I) | `docs/bacen/regulamento/Manual_de_Uso_da_Marca_Pix.pdf` |
 | Iniciação do Pix: QR Code, Pix Automático, mapeamento ISO (II) | `docs/bacen/regulamento/Manual_de_Padroes_para_Iniciacao_do_Pix.pdf` |
 | Fluxos de efetivação do Pix (III) | `docs/bacen/regulamento/Manual_de_Fluxos_do_Processo_de_Efetivacao_do_Pix.pdf` (vigente); `docs/bacen/regulamento/versoes_futuras/` (2.2, futura) |
