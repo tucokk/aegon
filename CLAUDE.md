@@ -24,7 +24,7 @@ dotnet test <caminho do .csproj> --filter "FullyQualifiedName~NomeDoTeste"   # u
 
 - Em Development a API aplica as migrations de todos os módulos na inicialização (`app.ApplyMigrations()`).
 - Migration: use a skill `add-database-migration` (usa `dotnet-ef` global, `--startup-project` da API e `--context <Modulo>DbContext`).
-- A CI roda `dotnet test Aegon.slnx --configuration Release` em todo PR.
+- A CI roda `dotnet test Aegon.slnx --configuration Release` em todo PR, exceto quando o PR só mexe em `docs/`, `.claude/`, `.bruno/` ou arquivos `.md` (o job é pulado e o check obrigatório conta como aprovado).
 - `docker compose -f deploy/docker-compose.yml up -d --build` sobe tudo em containers, inclusive a API. Pare o compose da raiz antes (mesmas portas).
 
 ## Arquitetura
