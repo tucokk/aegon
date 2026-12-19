@@ -1,120 +1,75 @@
 # CLAUDE.md
 
-Guia para o Claude Code neste repositório. O [README](README.md) tem o objetivo, a arquitetura e a configuração local. Aqui ficam o jeito de trabalhar e as regras do código.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Visão geral
+## Projeto
 
-O Aegon é um projeto de estudo: um PSP participante direto do Pix, rodando contra um Banco Central simulado. É um monolito modular. A API é o único processo e hospeda todos os módulos, e cada módulo tem o próprio schema no PostgreSQL.
+O Aegon é um projeto de estudo: um PSP participante direto do Pix, seguindo a documentação oficial do BCB em `docs/bacen/`. O BCB (SPI e DICT) e o PSP do outro lado são simulados, porque o ambiente de homologação é fechado. A forma do mock ainda está em aberto (módulo próprio, Wiremock ou filas).
 
-| Módulo | Papel |
-|---|---|
-| `Accounts` | Cliente, conta, saldo e movimentações. Fala a língua do banco e não conhece o Pix. |
-| `Spi` | Pix e mensagens ISO 20022 do SPI. |
-| `Bacen` | Planejado. Simula o Banco Central (SPI e o PSP do outro lado). |
-| `Dict` | Planejado. Chaves Pix. |
-| `Example` | Módulo de referência para criar os próximos. |
+- `README.md`: objetivo, arquitetura, estado dos módulos e configuração local.
+- `docs/IDEA.md`: milestones, jornadas e requisitos. É a fonte do escopo.
+- `docs/rules/RULES.md`: regras do repositório.
 
 Idioma: código e nomes em inglês. Documentação, issues e conversa em português.
 
-## Como o trabalho é planejado
+## Comandos
 
-- O roadmap fica em `docs/produto/roadmap.md`: releases R1 a R4 e features F1 a F16. Ele é a fonte do backlog e registra as decisões de produto.
-- Cada feature é implementada de ponta a ponta (endpoint, caso de uso, domínio, persistência, testes e Bruno), nunca por camada.
-- O plano não parte do código. As features são planejadas do zero, e o código existente se adapta ao plano.
-- O backlog fica no Jira, projeto `KAN` (aegonbank.atlassian.net), e é só de produto:
-  - épico é uma feature, e história é um PR;
-  - spike é uma decisão (tipo `Tarefa`, título `Spike: ...`, label `spike`);
-  - não há subtarefas nem tarefas de implementação, e tarefa técnica só existe quando o usuário pede;
-  - o projeto é team-managed: release e módulo são labels (`r1`, `accounts`, `spi`, `bacen`, `dict`), e dependências são links `Blocks`.
-- O agente `pix-pm` (`.claude/agents/pix-pm/AGENT.md`) rascunha épicos e histórias a partir do roadmap e só publica no Jira com aprovação explícita.
-- Ao implementar uma história, os critérios de aceite dela são a especificação. Se o código atual contradiz a história, mude o código.
+```bash
+docker compose up -d                                        # PostgreSQL, Redis e Seq
+dotnet run --project src/API/Aegon.Api/Aegon.Api.csproj     # API em http://localhost:5141 (Scalar em /scalar)
+dotnet build Aegon.slnx
+dotnet test Aegon.slnx                                      # os IntegrationTests precisam de Docker (Testcontainers)
+dotnet test <caminho do .csproj> --filter "FullyQualifiedName~NomeDoTeste"   # um teste ou classe
+```
 
-## Documentação do Pix
+- Em Development a API aplica as migrations de todos os módulos na inicialização (`app.ApplyMigrations()`).
+- Migration: use a skill `add-database-migration` (usa `dotnet-ef` global, `--startup-project` da API e `--context <Modulo>DbContext`).
+- A CI roda `dotnet test Aegon.slnx --configuration Release` em todo PR.
+- `docker compose -f deploy/docker-compose.yml up -d --build` sobe tudo em containers, inclusive a API. Pare o compose da raiz antes (mesmas portas).
 
-- O acervo oficial do Banco Central está em `docs/pix/`, com índice em `docs/pix/README.md`. Pesquise nele antes da web.
-- Os agentes `pix-spi-regras` (SPI e mensagens) e `pix-dict-researcher` (DICT) fazem essa pesquisa e citam a fonte.
-- Não altere nada em `docs/pix/`. Texto extraído de PDF ou planilha vai para o scratchpad da sessão.
-- Mensagens do SPI seguem o catálogo 5.13.2 (`docs/pix/spi/mensageria/spi-5.13.2/`: XSD, planilhas e exemplos).
+## Arquitetura
 
-## Stack
+Monolito modular: `src/API/Aegon.Api` é o único processo e hospeda todos os módulos. Cada módulo tem schema próprio no PostgreSQL e não referencia código interno de outro.
 
-- .NET 11 (`net11.0`), nullable e ImplicitUsings ativos (`Directory.Build.props`).
-- ASP.NET Core com endpoints minimal, OpenAPI e Scalar.
-- MediatR para commands e queries, com FluentValidation no pipeline.
-- EF Core 10 com Npgsql (PostgreSQL 17), nomes em snake_case e um schema por módulo.
-- Dapper só para SQL cru: `ProcessOutboxJob` (usa `FOR UPDATE`) e `IdempotentDomainEventHandler`. O resto é EF Core com LINQ.
-- Quartz para jobs, MassTransit em memória para eventos de integração, Redis para cache, Serilog com Seq.
-- Testes: xUnit, Shouldly, NSubstitute, EF Core InMemory, Testcontainers.PostgreSql e NetArchTest.
+- `src/Common/*`: blocos compartilhados. Domain (`Result`, `Error`, `Entity`, domain events), Application (pipeline do MediatR, contratos de command/query, clock, cache, event bus), Infrastructure (jobs Quartz, outbox, inbox, event bus) e Presentation (endpoints e `ApiResults`).
+- `src/Modules/<Módulo>/`: camadas `Domain`, `Application`, `Infrastructure`, `Presentation`, `IntegrationEvents`, opcionalmente `PublicApi`, e os projetos de teste do módulo. O `Example` é o módulo de referência (Clean Architecture + DDD); cada módulo escolhe o próprio estilo. O `Backoffice` ainda não existe (só pastas `bin`/`obj`); hoje o backoffice são os endpoints `backoffice/...` dentro do `Accounts`.
+- `Accounts` é o core bancário (cliente, conta, reserva, movimentação) e não conhece o Pix. `Spi` guarda o Pix e as mensagens ISO 20022. `Dict` e `Bacen` são planejados.
+- Registrar um módulo exige mexer em `Program.cs` em quatro pontos: assembly de Application em `AddApplication`, `ConfigureConsumers` em `AddInfrastructure`, o nome em `AddModuleConfiguration` e `Add<Modulo>Module`. Para criar um módulo inteiro, use a skill `create-new-module`.
+- Opções de cada módulo vêm de `modules.<nome>.json` (e `.Development.json`) em `src/API/Aegon.Api`.
 
-MassTransit fica na 8.5.12. A versão 9 exige licença (`MT_LICENSE`) e a API não sobe sem ela. Não atualize sem pedido explícito.
+### Comunicação entre módulos
 
-## Estrutura
+- Padrão: eventos de integração (MassTransit em memória), publicados pelo projeto `IntegrationEvents` do módulo.
+- Exceção, quando é preciso resposta imediata: chamada síncrona pela interface do projeto `PublicApi` do destino (ex.: `Spi` reservando/debitando saldo via `Accounts.PublicApi`). Um módulo só pode referenciar `*.PublicApi` de outro; os testes de arquitetura (`ModuleTests`) garantem isso.
+- Dentro do módulo, domain events vão para a outbox (`InsertOutboxMessagesInterceptor`, mesma transação do `SaveChanges`) e são processados pelo `ProcessOutboxJob`, que usa Dapper com `FOR UPDATE` de propósito. Handlers de domain event são registrados no `*Module.cs` envoltos por `IdempotentDomainEventHandler`.
 
-- `src/API/Aegon.Api`: host. Registra os módulos e os health checks. Em Development aplica as migrations e expõe o Scalar. `Program` é `public partial` por causa do `WebApplicationFactory`.
-- `src/Common/*`: Domain (`Result`, `Error`, `Entity`), Application (pipeline, contratos de command e query, clock), Infrastructure (jobs, outbox, inbox, cache, event bus) e Presentation (endpoints e respostas).
-- `src/Modules/<Módulo>/`: camadas Domain, Application, Infrastructure, Presentation e IntegrationEvents, e os projetos de teste do módulo.
-- `test/Aegon.ArchitectureTests`: só regras que valem para a solução inteira.
+### Convenções
 
-Cada módulo escolhe o estilo interno. O `Example` usa Clean Architecture com DDD e serve de referência, não de regra.
-
-## Comunicação entre módulos
-
-- Preferencial: eventos de integração, publicados no projeto `IntegrationEvents` do módulo e entregues pelo barramento.
-- Exceção: chamada síncrona pela interface do projeto `PublicApi` do módulo de destino. O `PublicApi` contém só a interface e os tipos dela. O `Spi` usa `Accounts.PublicApi` para reservar e debitar saldo.
-- Um módulo nunca referencia outra camada de outro módulo. O `ModuleTests` garante isso e só aceita `*.PublicApi`.
-
-## Convenções de código
-
-### Result e Error
-
-- Erros são valores, criados por `Error.Failure`, `NotFound`, `Problem`, `Conflict` e `Validation`.
-- `Error` converte para `Result` e `TValue` para `Result<TValue>`. Retorne o erro direto (`return ItemErrors.NameRequired;`).
-- Erros de domínio ficam no `*Errors.cs` da entidade, com código `Entidade.Motivo`.
-
-### Acesso a dados
-
-- Não crie repositórios. A Application expõe `IApplicationDbContext` com os `DbSet` que os handlers usam, e o DbContext do módulo implementa a interface.
-- `IUnitOfWork` fica separado e expõe só `SaveChangesAsync`.
-- Queries usam `AsNoTracking()` e projetam para o response. Commands usam o `DbSet` e chamam `IUnitOfWork.SaveChangesAsync`.
-- Migrations ficam em `Infrastructure/Database/Migrations` do módulo. Use a skill `add-database-migration`.
-
-### Nomes
-
-- Datas e instantes levam o sufixo `Utc` (ex.: `OpenedAtUtc`).
-- Agência é `Agency`, nunca `Branch`.
-- O titular é a entidade `Customer`; a `Account` guarda só o `CustomerId`.
-- `Money` é duplicado por módulo (só BRL). Conceitos do Pix (`EndToEndId`, `Ispb`) ficam só no `Spi`.
-
-### Domain events, outbox e jobs
-
-- Domain events vão para a outbox pelo `InsertOutboxMessagesInterceptor`, na mesma transação do `SaveChanges`.
-- O `ProcessOutboxJob` lê a outbox com SQL cru e `FOR UPDATE`, por decisão deliberada.
-- Handlers de domain event são registrados no `*Module.cs` envoltos pelo `IdempotentDomainEventHandler`.
-- Jobs herdam de `IntervalJob<TJob>` ou `CronJob<TJob>` (base `BaseJob<TJob>`). `JobExtensions.AddJobs` ainda não é chamado.
-
-### Pacotes e configuração
-
-- Versões de pacote ficam só em `Directory.Packages.props`, com pinning transitivo ligado.
-- Opções de módulo vêm de `modules.<nome>.json`, carregadas por `AddModuleConfiguration`.
-- Nunca grave segredos no repositório. Não leia nem copie arquivos `.env*`.
+- Erros são valores: `Error.Failure/NotFound/Problem/Conflict/Validation`, retornados direto (`return ItemErrors.NameRequired;`). Erros de domínio ficam em `*Errors.cs` da entidade, com código `Entidade.Motivo`.
+- Sem repositórios: a Application expõe `IApplicationDbContext` (os `DbSet` usados pelos handlers), implementado pelo DbContext do módulo; `IUnitOfWork` expõe só `SaveChangesAsync`. Queries usam `AsNoTracking()` e projetam para o response.
+- Nomes: instantes com sufixo `Utc` (`OpenedAtUtc`); agência é `Agency`, nunca `Branch`; titular é a entidade `Customer` e a `Account` guarda só o `CustomerId`. `Money` é duplicado por módulo (só BRL); conceitos do Pix (`EndToEndId`, `Ispb`) ficam só no `Spi`.
+- Versões de pacote só em `Directory.Packages.props`. **MassTransit fica na 8.5.12**: a v9 exige licença (`MT_LICENSE`) e a API não sobe sem ela. Não atualize sem pedido explícito.
 
 ## Testes
 
-- Os testes de um módulo ficam em `src/Modules/<Módulo>/`, nunca em `test/`.
-- Domain.UnitTests cobre os caminhos das entidades pelos métodos públicos. Não teste `*Errors` nem domain events sem lógica.
-- Application.UnitTests usa `TestDbContext` (InMemory) e NSubstitute.
-- IntegrationTests sobe a API com `WebApplicationFactory<Program>` e PostgreSQL real (Testcontainers), então precisa de Docker. Os cenários Dado/Quando/Então das histórias são a base desses testes.
-- Testes de arquitetura usam NetArchTest e os helpers de `TestResultExtensions`.
+- Testes de um módulo ficam em `src/Modules/<Módulo>/`, nunca em `test/`. `test/Aegon.ArchitectureTests` só tem regras da solução inteira.
+- Domain.UnitTests cobre as entidades pelos métodos públicos (não teste `*Errors` nem domain events sem lógica). Application.UnitTests usa `TestDbContext` (EF InMemory) e NSubstitute. IntegrationTests sobe a API com `WebApplicationFactory<Program>` e PostgreSQL real. Asserções com Shouldly; arquitetura com NetArchTest.
 
-## Bruno
+## Documentação do Pix
 
-- A coleção fica em `.bruno/`. Sempre que um endpoint for criado, alterado ou removido, use a skill `bruno-collection` antes de encerrar a tarefa.
-- `.bruno/API/` é a API pública (`v1`). `.bruno/Modules/<Módulo>/` são as APIs de cada módulo.
-- Não edite `.bruno/opencollection.yml` além do bloco `request.vars.req`.
+- O acervo oficial está em `docs/bacen/` (índice em `docs/bacen/README.md`: SPI, DICT, regulamento, participantes, API). Pesquise nele antes da web e **não altere nada ali**. Texto extraído de PDF vai para o scratchpad.
+- O agente `pix-spi-expert` (`.claude/agents/pix-spi-expert/`) responde dúvidas de SPI/DICT com base nesse acervo.
+- Mensagens do SPI seguem o catálogo ISO 20022 do BCB (XSD e exemplos em `docs/bacen/spi/`).
+
+## Bruno e Jira
+
+- A coleção `.bruno/` deve acompanhar os endpoints: ao criar, alterar ou remover um, use a skill `bruno-collection` antes de encerrar. Não edite `.bruno/opencollection.yml` além do bloco `request.vars.req`.
+- O backlog fica no Jira (projeto `KAN`): épico = milestone (título `[MILE-01] ...`), história = requisito, subtask = componente da história, tarefa = spike ou trabalho sem história (ex.: simulador do BCB). A história descreve o comportamento, sem dizer em que módulo cada coisa mora, e as subtasks só são criadas quando a história entra em desenvolvimento, já com o desenho decidido (nunca com antecedência). Os itens de um épico levam o prefixo `NN · ` no título: a ordem sequencial de desenvolvimento, de 01 a N, sem repetição, que respeita os links "bloqueado por". Para planejar uma milestone use a skill `plan-milestone` (rascunho, sem tocar no Jira) e depois `publish-milestone-to-jira` (cria, liga e numera; também renumera). Não há ticket por PR: o PR se liga à subtask pela chave na branch. Para abrir PR use a skill `create-pr`.
 
 ## Regras de trabalho
 
-- Commits, pushes e PRs só com pedido explícito. Para abrir PR, use a skill `create-pr`.
-- Não altere `Directory.Build.props` ou `Directory.Packages.props` sem avisar.
-- Não apague `bin/` nem `obj/` para resolver problemas de build no Rider. Rode `dotnet restore Aegon.slnx` e peça para recarregar os projetos.
-- O diagrama do README é um Mermaid simples. Atualize-o quando um módulo novo passar a existir ou quando a comunicação entre módulos mudar.
+- Commits, pushes e PRs só com pedido explícito.
+- Não altere `Directory.Build.props` nem `Directory.Packages.props` sem avisar.
+- Não apague `bin/` nem `obj/` para resolver build no Rider: rode `dotnet restore Aegon.slnx` e peça para recarregar os projetos.
+- Nunca grave segredos no repositório nem leia/copie `.env*`.
+- Mantenha o diagrama Mermaid do `README.md` atualizado quando surgir módulo novo ou mudar a comunicação entre módulos.
