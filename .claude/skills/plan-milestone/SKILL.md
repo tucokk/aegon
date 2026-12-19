@@ -27,9 +27,10 @@ Regras que valem em todas as etapas:
 
 ## 1. Reunir o ponto de partida
 
-1. Leia a milestone pedida em `docs/IDEA.md` (objetivo, jornadas, requisitos, critério de conclusão) e a linha dela em `docs/ROADMAP.md`.
-2. Se existir milestone anterior, busque no Jira (`parent = <épico anterior>`) o que ficou em aberto: dúvidas em aberto, spikes decididos (comentários) e itens não concluídos. Eles são entrada, porque podem mudar o ponto de partida.
-3. Leia `CLAUDE.md` para lembrar a arquitetura. Ela serve para você entender o que já existe, não para escrever módulos nas histórias.
+1. Veja a data da "Última verificação completa" em `docs/bacen/README.md`. Se tiver mais de 30 dias, sugira ao usuário rodar a skill `update-bacen-docs` antes de planejar, porque as regras do BCB podem ter mudado. Não rode sem ele pedir.
+2. Leia a milestone pedida em `docs/IDEA.md` (objetivo, jornadas, requisitos, critério de conclusão) e a linha dela em `docs/ROADMAP.md`.
+3. Se existir milestone anterior, busque no Jira (`parent = <épico anterior>`) o que ficou em aberto: dúvidas em aberto, spikes decididos (comentários) e itens não concluídos. Eles são entrada, porque podem mudar o ponto de partida.
+4. Leia `CLAUDE.md` para lembrar a arquitetura. Ela serve para você entender o que já existe, não para escrever módulos nas histórias.
 
 ## 2. Descobrir e validar os requisitos
 
