@@ -2,93 +2,110 @@
 
 ## Sumário
 
-- [Objetivo do sistema](#objetivo-do-sistema)
-- [Arquitetura do sistema](#arquitetura-do-sistema)
-- [Configuração local](#configuração-local)
+- [Objetivo](#objetivo)
+- [Arquitetura](#arquitetura)
+  - [Diagrama de arquitetura](#diagrama-de-arquitetura)
+- [Configuração do ambiente local](#configuração-do-ambiente-local)
+  - [.NET](#net)
+  - [Docker](#docker)
+  - [Bruno](#bruno)
   - [Comandos úteis](#comandos-úteis)
+- [Observabilidade](#observabilidade)
+- [Documentação](#documentação)
+  - [Decisões](#decisões)
+  - [Roadmaps](#roadmaps)
 
-## Objetivo do sistema
+## Objetivo
 
-O Aegon é um projeto de estudo que implementa um PSP (prestador de serviços de pagamento) participante direto do arranjo Pix, seguindo a documentação oficial do Banco Central em `docs/bacen/`.
+O Aegon é um projeto de estudo que implementa um PSP (prestador de serviços de pagamento) participante direto do arranjo Pix, seguindo a [documentação oficial do Banco Central](https://www.bcb.gov.br/estabilidadefinanceira/pix). Uma cópia dos documentos usados, com versão e vigência, fica no [acervo do repositório](docs/bacen/README.md).
 
-O sistema guarda as contas e o saldo dos clientes, envia e recebe Pix pelo SPI com mensagens ISO 20022 e, mais adiante, gerencia chaves Pix no DICT. Tudo roda contra um Banco Central simulado.
+O sistema guarda as contas e o saldo dos clientes, envia e recebe Pix pelo SPI com mensagens ISO 20022 e, mais adiante, gerencia chaves Pix no DICT. Como o ambiente de homologação do BCB é fechado, tudo roda contra um Banco Central simulado.
 
-A evolução é por features de ponta a ponta, descritas em [`docs/ROADMAP.md`](docs/ROADMAP.md).
+## Arquitetura
 
-## Arquitetura do sistema
+O Aegon é um **monolito modular**: um único processo, a API, hospeda vários módulos de negócio. Cada módulo é dono dos seus dados e do seu código, como se fosse um serviço separado, mas é publicado junto com os outros.
 
-O Aegon é um monolito modular. A API é o único processo e hospeda todos os módulos. Cada módulo tem as próprias camadas e o próprio schema no PostgreSQL, e não pode referenciar o código interno de outro módulo. Os testes de arquitetura garantem essa regra.
+- Cada módulo tem as próprias camadas e o próprio schema no PostgreSQL. Nenhum módulo lê as tabelas de outro.
+- Um módulo não referencia o código interno de outro. Os testes de arquitetura garantem essa regra.
+- Por padrão, os módulos se comunicam por **eventos de integração**, de forma assíncrona, por um barramento em memória (MassTransit).
+- Quando um módulo precisa de uma resposta imediata, chama a **API pública** do outro, de forma síncrona.
+- Dentro do módulo, os eventos de domínio são gravados numa **outbox** na mesma transação dos dados e processados depois por um job. Assim, um evento nunca se perde nem é publicado sem que a mudança tenha sido salva.
 
-```mermaid
-flowchart LR
-    subgraph API["Aegon.Api"]
-        Spi["Spi<br/>(mensagens do Pix)"]
-        Accounts["Accounts<br/>(contas e saldo)"]
-        Example["Example<br/>(módulo de referência)"]
-    end
+### Diagrama de arquitetura
 
-    Spi -. "Accounts.PublicApi<br/>(síncrono, planejado)" .-> Accounts
-    Accounts -. "eventos de integração<br/>(planejado)" .-> Spi
+O diagrama usa uma loja virtual como exemplo, só para ilustrar o conceito. Os módulos do Aegon seguem o mesmo desenho.
 
-    API --> DB[("PostgreSQL<br/>um schema por módulo")]
-    API --> Redis[("Redis<br/>cache")]
-    API --> Seq["Seq<br/>logs"]
-```
+![Diagrama de um monolito modular, com uma loja virtual como exemplo](docs/images/architecture.svg)
 
-As linhas tracejadas mostram como os módulos vão se comunicar, e nenhuma delas existe ainda:
+- **Linha cheia:** chamada síncrona. Pedidos pergunta ao Estoque, pela API pública, se o produto está disponível, porque precisa da resposta antes de seguir.
+- **Linha tracejada:** evento assíncrono. Pedidos publica `PedidoCriado` e não espera ninguém; Pagamentos reage e publica `PagamentoAprovado`, que o Estoque usa para dar baixa.
+- Cada módulo grava só no próprio schema.
 
-- Por padrão, os módulos conversam por eventos de integração, com MassTransit em memória.
-- Quando um módulo precisa de uma resposta imediata, chama o projeto `PublicApi` do outro. O `Spi` vai reservar e debitar o saldo no `Accounts` por esse caminho.
-- Dentro de cada módulo, os eventos de domínio passam por uma outbox, processada por um job.
+## Configuração do ambiente local
 
-## Configuração local
+### .NET
 
 Pré-requisitos:
 
 - .NET SDK 11
-- Docker, para a infraestrutura e os testes de integração (Testcontainers)
-- `dotnet-ef` instalado globalmente, para criar migrations: `dotnet tool install --global dotnet-ef`
-- [Bruno](https://www.usebruno.com/), opcional, para chamar a API pela coleção em `.bruno/`
+- `dotnet-ef` global, para criar migrations: `dotnet tool install --global dotnet-ef`
 
-Suba a infraestrutura (PostgreSQL, Redis e Seq):
-
-```bash
-docker compose up -d
-```
-
-Rode a API:
+Com a infraestrutura de pé (ver [Docker](#docker)), rode a API:
 
 ```bash
 dotnet run --project src/API/Aegon.Api/Aegon.Api.csproj
 ```
 
-Em Development, a API aplica as migrations de todos os módulos na inicialização. Não há segredos nem `.env` a configurar: as credenciais de desenvolvimento estão em `appsettings.Development.json` e no `docker-compose.yml`.
+Em Development, a API aplica as migrations de todos os módulos na inicialização.
 
 | Serviço | Endereço |
 |---|---|
 | API | http://localhost:5141 |
 | Documentação da API (Scalar) | http://localhost:5141/scalar |
-| Health check | http://localhost:5141/health |
-| Seq (logs) | http://localhost:8081 |
+
+### Docker
+
+Suba a infraestrutura (PostgreSQL, Redis e Seq) pelo [compose da raiz](docker-compose.yml):
+
+```bash
+docker compose up -d
+```
+
+| Serviço | Endereço |
+|---|---|
 | PostgreSQL | `localhost:5432`, banco `aegon`, usuário `postgres` e senha `postgres` |
 | Redis | `localhost:6379` |
+| Seq | http://localhost:8081 |
 
-Para subir tudo em containers, inclusive a API, use o compose de `deploy/`. Pare o compose da raiz antes, porque os dois usam as mesmas portas.
+Para subir tudo em containers, inclusive a API, use o [compose de deploy](deploy/docker-compose.yml). Pare o compose da raiz antes, porque os dois usam as mesmas portas.
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
+### Bruno
+
+A [coleção do Bruno](.bruno/) tem as requisições da API, organizadas por módulo. Para usar:
+
+1. Instale o [Bruno](https://www.usebruno.com/).
+2. Abra a pasta da coleção no Bruno.
+3. Selecione o ambiente [Local](.bruno/environments/Local.yml), que aponta para a API em http://localhost:5141.
+
+A coleção acompanha os endpoints: quem cria, altera ou remove um endpoint atualiza a coleção no mesmo PR.
+
 ### Comandos úteis
 
-Build e testes:
+Build e testes (os testes de integração precisam do Docker, por causa do Testcontainers):
 
 ```bash
 dotnet build Aegon.slnx
+dotnet test Aegon.slnx
 ```
 
+Rodar um teste ou uma classe de testes:
+
 ```bash
-dotnet test Aegon.slnx
+dotnet test <caminho do .csproj> --filter "FullyQualifiedName~NomeDoTeste"
 ```
 
 Criar uma migration para um módulo (troque `<Modulo>` e `<NomeDaMigration>`):
@@ -106,3 +123,24 @@ Parar a infraestrutura e apagar o volume do banco:
 ```bash
 docker compose down -v
 ```
+
+## Observabilidade
+
+| O quê | Onde | Detalhes |
+|---|---|---|
+| Logs | [Seq](http://localhost:8081) | Logs estruturados (Serilog), enviados ao Seq e ao console, com um registro por requisição HTTP. |
+| Health check | http://localhost:5141/health | Verifica a conexão com o PostgreSQL e com o Redis. |
+
+## Documentação
+
+- [Ideia e escopo](docs/IDEA.md): milestones, jornadas e requisitos. É a fonte do escopo.
+- [Acervo do BCB](docs/bacen/README.md): documentação oficial do Pix (regulamento, SFN, SPI, DICT, MED), com versão e vigência de cada documento.
+- [Regras do repositório](docs/rules/RULES.md).
+
+### Decisões
+
+Cada spike termina numa decisão registrada no card do Jira e na [pasta de decisões](docs/decisions/).
+
+### Roadmaps
+
+As milestones e os épicos do Jira estão no [roadmap](docs/ROADMAP.md).
