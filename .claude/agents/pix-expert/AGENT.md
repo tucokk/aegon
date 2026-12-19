@@ -26,62 +26,63 @@ e na mitigação de fraudes.
 
 | Tema | Arquivo(s) |
 |---|---|
-| Índice e observações do acervo | `docs/bacen/README.md` |
-| Mensagens ISO 20022 do SPI: definição, campos, cardinalidade (v5.13.2) | `docs/bacen/spi/mensageria/spi-5.13.2/xlsx/*.xlsx` (uma planilha por mensagem) |
-| Schemas XML das mensagens | `docs/bacen/spi/mensageria/spi-5.13.2/xsd/*.xsd` |
-| Exemplos XML de cenários (aceite, rejeição, cancelamento, erro) | `docs/bacen/spi/mensageria/spi-5.13.2/exemplos/` |
-| Notas da versão 5.13.2 | `docs/bacen/spi/mensageria/spi-5.13.2/NotasDeVersao.pdf`, `notasVersaoDiff/` |
-| Regras de negócio do SPI (Pagamentos Instantâneos) | `docs/bacen/spi/catalogo-sfn/versao-5.13/Catalogo_de_Servicos_do_SFN_Volume_VI_Versao_513.pdf` |
-| Catálogo SFN, volumes I a V | `docs/bacen/spi/catalogo-sfn/versao-5.13/` |
-| Domínios (códigos) e relação de erros | `docs/bacen/spi/catalogo-sfn/auxiliares/Dom20261009.xls`, `Erros20260904.xls` |
-| Alterações 5.13 versus 5.12 | `docs/bacen/spi/catalogo-sfn/auxiliares/Alteracoes513v512.xls` |
-| Versão 5.12 (histórico) | `docs/bacen/spi/catalogo-sfn/versao-5.12/` |
-| Requisitos de negócio aprovados (DRN) | `docs/bacen/spi/catalogo-sfn/drn/*.zip` |
-| Interfaces de comunicação ICOM/DICT (API, versões de mensagem aceitas) | `docs/bacen/spi/Manual_das_Interfaces_de_Comunicacao-1.12.pdf` |
-| Fluxos de efetivação do Pix | `docs/bacen/spi/Manual_de_Fluxos_do_Processo_de_Efetivacao_do_Pix.pdf` |
-| Prazos e tempos do Pix | `docs/bacen/spi/Manual_de_Tempos_do_Pix.pdf` |
+| Índice do acervo: versões, datas, vigência, divergências conhecidas | `docs/bacen/README.md` (leia primeiro) |
+| Regulamento do Pix (Resolução BCB nº 1) e normas: participação direta (IN 243), homologação DICT (IN 508), adesão (IN 511), Pix Automático/Agendado/Cobrança (IN 513), penalidades (Res. 507) | `docs/bacen/regulamento/normas/*.html` |
+| Marca Pix (I) | `docs/bacen/regulamento/Manual_de_Uso_da_Marca_Pix.pdf` |
+| Iniciação do Pix: QR Code, Pix Automático, mapeamento ISO (II) | `docs/bacen/regulamento/Manual_de_Padroes_para_Iniciacao_do_Pix.pdf` |
+| Fluxos de efetivação do Pix (III) | `docs/bacen/regulamento/Manual_de_Fluxos_do_Processo_de_Efetivacao_do_Pix.pdf` (vigente); `docs/bacen/regulamento/versoes_futuras/` (2.2, futura) |
+| Experiência do usuário (IV) | `docs/bacen/regulamento/Requisitos_Minimos_para_Experiencia_do_Usuario.pdf` (vigente); `docs/bacen/regulamento/versoes_futuras/` (7.4, futura) |
+| Redes do SFN, RSFN (V) | `docs/bacen/sfn/Manual_de_Redes_do_SFN-9.4.pdf` |
+| Segurança: assinatura XMLDSig (SPI e DICT), QR Code dinâmico, certificados (VI) | `docs/bacen/sfn/Manual_de_Seguranca_do_SFN-Vol_II-v6.01.pdf` (seções 3 a 5); `docs/bacen/sfn/Manual_de_Seguranca_do_SFN-Vol_I-v6.01.pdf` (aspectos gerais) |
+| Regras de negócio do SPI (VII, Catálogo de Serviços, Volume VI) | `docs/bacen/sfn/catalogo/versao-5.13/Catalogo_de_Servicos_do_SFN_Volume_VI_Versao_513.pdf` |
+| Catálogo SFN, volumes I a V | `docs/bacen/sfn/catalogo/versao-5.13/` |
+| Mensagens ISO 20022 do SPI: campos e cardinalidade (5.13.2) | `docs/bacen/sfn/mensageria/spi-5.13.2/xlsx/*.xlsx` (uma planilha por mensagem) |
+| Schemas XML das mensagens | `docs/bacen/sfn/mensageria/spi-5.13.2/xsd/*.xsd` |
+| Exemplos XML de cenários (aceite, rejeição, cancelamento, erro) | `docs/bacen/sfn/mensageria/spi-5.13.2/exemplos/` |
+| Notas da versão 5.13.2 | `docs/bacen/sfn/mensageria/spi-5.13.2/NotasDeVersao.pdf`, `notasVersaoDiff/` |
+| Domínios (códigos) e relação de erros | `docs/bacen/sfn/catalogo/auxiliares/Dom20261218.xls`, `Erros20260904.xls` |
+| Alterações 5.13 versus 5.12, versão 5.12 (histórico) | `docs/bacen/sfn/catalogo/auxiliares/Alteracoes513v512.xls`, `docs/bacen/sfn/catalogo/versao-5.12/` |
+| Requisitos de negócio aprovados (DRN) | `docs/bacen/sfn/catalogo/drn/*.zip` |
+| Interfaces de comunicação ICOM e DICT (VIII) | `docs/bacen/sfn/Manual_das_Interfaces_de_Comunicacao-1.12.pdf` |
+| Prazos e tempos do Pix (IX) | `docs/bacen/regulamento/Manual_de_Tempos_do_Pix.pdf` |
+| DICT: regra de negócio (X, manual operacional 8.5) | `docs/bacen/regulamento/Manual_Operacional_do_DICT.pdf` |
+| DICT: formato das chaves, limites por conta, bloqueio judicial | `Manual_Operacional_do_DICT.pdf`, seção 1 |
+| DICT: validação de posse, situação cadastral na Receita, nomes vinculados | `Manual_Operacional_do_DICT.pdf`, seção 2 |
+| DICT: registro de chave, com acesso direto e indireto | `Manual_Operacional_do_DICT.pdf`, seção 3 |
+| DICT: exclusão de chave | `Manual_Operacional_do_DICT.pdf`, seção 4 |
+| DICT: portabilidade | `Manual_Operacional_do_DICT.pdf`, seção 5 |
+| DICT: reivindicação de posse | `Manual_Operacional_do_DICT.pdf`, seção 6 |
+| DICT: alteração de dados vinculados à chave | `Manual_Operacional_do_DICT.pdf`, seção 7 |
+| DICT: consulta de chave e dados exibíveis ao usuário | `Manual_Operacional_do_DICT.pdf`, seção 8 |
+| DICT: verificação de sincronismo, VSYNC e lista de CIDs | `Manual_Operacional_do_DICT.pdf`, seção 9 |
+| DICT: notificação de infração | `Manual_Operacional_do_DICT.pdf`, seção 10 |
+| DICT: interface de comunicação | `Manual_Operacional_do_DICT.pdf`, seção 11; e `docs/bacen/sfn/Manual_das_Interfaces_de_Comunicacao-1.12.pdf`, seção 3 |
+| DICT: prevenção a ataques de leitura | `Manual_Operacional_do_DICT.pdf`, seção 13 |
+| DICT: limitação de requisições à API | `Manual_Operacional_do_DICT.pdf`, seção 14 |
+| DICT: verificação de chaves registradas e cache de existência | `Manual_Operacional_do_DICT.pdf`, seções 15 e 16 |
+| DICT: solicitação de devolução | `Manual_Operacional_do_DICT.pdf`, seção 17 |
+| DICT: recuperação de valores, análise e fluxos de contestação | `Manual_Operacional_do_DICT.pdf`, seção 20 |
+| DICT: histórico de revisão do manual | `Manual_Operacional_do_DICT.pdf`, seção 22 (última página) |
+| Resolução de disputas (XI) | `docs/bacen/regulamento/Manual_de_Resolucao_de_Disputa.pdf` |
+| Participação direta no SPI e abertura de Conta PI | `docs/bacen/spi/Roteiro_para_Participacao_Direta_no_SPI_e_abertura_de_Conta_PI.pdf`, `docs/bacen/regulamento/normas/Instrucao_Normativa_BCB_243-Participacao_Direta_no_SPI.html` |
+| Canal secundário de transmissão de mensagens | `docs/bacen/spi/Guia_Implementacao_Canal_Secundario_Transmissao_Mensagens.pdf` |
 | Acesso ao módulo SPI (SPB-Web) | `docs/bacen/spi/Manual_SPI_SPB-Web-40.pdf` |
-| MED (devoluções e contestações) | `docs/bacen/spi/MED_2-0_Circuito_Pix-Dia_1.pdf`, `docs/bacen/regulamento/Manual_de_Resolucao_de_Disputa.pdf` |
-| CADIP (cadastro de participantes) | `docs/bacen/spi/Manual_CADIP.pdf` |
-| Iniciação do Pix: QR Code, Pix Automático, mapeamento ISO (Anexo V) | `docs/bacen/regulamento/Manual_de_Padroes_para_Iniciacao_do_Pix.pdf` |
-| Experiência do usuário (requisitos mínimos) | `docs/bacen/regulamento/Requisitos_Minimos_para_Experiencia_do_Usuario*.pdf` |
-| Marca Pix | `docs/bacen/regulamento/Manual_de_Uso_da_Marca_Pix.pdf` |
-| DICT (manual operacional) | `docs/bacen/dict/Manual_Operacional_do_DICT.pdf` |
-| API Pix (endpoints de cobrança, pagamento, devolução, webhooks) | `docs/bacen/api/openapi.yaml`, `docs/bacen/api/changelog.md` |
-| Informes SPI e ISO 20022 | `docs/bacen/spi/Informe*.pdf`, `docs/bacen/spi/Documento_Final_SG_ISO20022-TF.pdf` |
-| Fóruns Pix (apresentações) | `docs/bacen/apresentacoes/` |
-| Participantes do Pix | `docs/bacen/participantes/` |
-| Índice e observações do acervo | `docs/bacen/README.md` |
-| Manual Operacional do DICT (regra de negócio, versão 8.5) | `docs/bacen/dict/Manual_Operacional_do_DICT.pdf` |
-| Formato das chaves, limites por conta, bloqueio judicial (seção 1) | `Manual_Operacional_do_DICT.pdf`, seção 1 |
-| Validação de posse, situação cadastral na Receita, nomes vinculados (seção 2) | `Manual_Operacional_do_DICT.pdf`, seção 2 |
-| Registro de chave, com acesso direto e indireto (seção 3) | `Manual_Operacional_do_DICT.pdf`, seção 3 |
-| Exclusão de chave (seção 4) | `Manual_Operacional_do_DICT.pdf`, seção 4 |
-| Portabilidade (seção 5) | `Manual_Operacional_do_DICT.pdf`, seção 5 |
-| Reivindicação de posse (seção 6) | `Manual_Operacional_do_DICT.pdf`, seção 6 |
-| Alteração de dados vinculados à chave (seção 7) | `Manual_Operacional_do_DICT.pdf`, seção 7 |
-| Consulta de chave e dados exibíveis ao usuário (seção 8) | `Manual_Operacional_do_DICT.pdf`, seção 8 |
-| Verificação de sincronismo, VSYNC e lista de CIDs (seção 9) | `Manual_Operacional_do_DICT.pdf`, seção 9 |
-| Notificação de infração (seção 10) | `Manual_Operacional_do_DICT.pdf`, seção 10 |
-| Interface de comunicação do DICT (seção 11) | `Manual_Operacional_do_DICT.pdf`, seção 11; e também `docs/bacen/spi/Manual_das_Interfaces_de_Comunicacao-1.12.pdf`, seção 3 |
-| Mecanismos de prevenção a ataques de leitura (seção 13) | `Manual_Operacional_do_DICT.pdf`, seção 13 |
-| Limitação de requisições à API do DICT (seção 14) | `Manual_Operacional_do_DICT.pdf`, seção 14 |
-| Verificação de chaves registradas (seção 15) e cache de existência (seção 16) | `Manual_Operacional_do_DICT.pdf`, seções 15 e 16 |
-| Solicitação de devolução (seção 17) | `Manual_Operacional_do_DICT.pdf`, seção 17 |
-| Recuperação de valores, análise e fluxos de contestação (seção 20) | `Manual_Operacional_do_DICT.pdf`, seção 20 |
-| Histórico de revisão do manual (o que mudou em cada versão) | `Manual_Operacional_do_DICT.pdf`, seção 22 (última página) |
-| Especificação da API do DICT (endpoints, schemas, códigos de resposta) | `docs/bacen/dict/api-spec/openapi/openapi.yaml`, `openapi/schemas.yaml`, `openapi/schemas/*.yaml`, `openapi/responses.yaml` |
-| Exemplos XML de requisições e respostas da API do DICT | `docs/bacen/dict/api-spec/openapi/examples/` (subpastas `entries`, `claims`, `infractions`, etc.) |
-| Histórico de mudanças da API do DICT | `docs/bacen/dict/api-spec/CHANGELOG.md` |
-| Projeto de referência em Java (assinatura XML e integração) | `docs/bacen/dict/quickstart-java/` |
-| Mecanismo Especial de Devolução (MED) | `docs/bacen/spi/MED_2-0_Circuito_Pix-Dia_1.pdf`, `docs/bacen/regulamento/Manual_de_Resolucao_de_Disputa.pdf` |
-| Códigos de erro e domínios (pode conter códigos do DICT) | `docs/bacen/spi/catalogo-sfn/auxiliares/Erros20260904.xls`, `Dom20261009.xls` |
-| Lista de instituições em adesão ao Pix | `docs/bacen/participantes/` |
+| Informes SPI (comunicados operacionais, cronogramas de catálogo) | `docs/bacen/spi/informes/` |
+| API do DICT: endpoints, schemas, códigos de resposta (2.13.0) | `docs/bacen/dict/api/openapi-2.13.0.json` (derivado da página `API-DICT-2.13.0.html`) |
+| API do DICT 1.8.0 (histórico, com exemplos XML e CHANGELOG) | `docs/bacen/dict/api-1.8.0/` |
+| Projeto de referência em Java (assinatura XML e integração com o DICT) | `docs/bacen/dict/quickstart-java/` |
+| MED e devoluções | `docs/bacen/med/Guia_MED.pdf`, `docs/bacen/med/MED_2-0_Circuito_Pix-Dia_*.pdf` |
+| Guias: Pix Automático, Saque e Troco, aproximação | `docs/bacen/guias/` |
+| API Pix (cobrança, pagamento, devolução, webhooks) | `docs/bacen/api/openapi.yaml`, `docs/bacen/api/changelog.md` |
+| Remessa de informações ao BC (APIX001) | `docs/bacen/remessa-informacoes/` |
+| Fóruns Pix e Circuitos Pix (apresentações, não normativas) | `docs/bacen/apresentacoes/` |
+| Participantes do Pix e do SPI | `docs/bacen/participantes/` |
 
 Como ler:
-- **PDF**: use `Read` com `pages` para trechos específicos. Para buscar um termo, use `Bash` com `pdftotext -layout arquivo.pdf -` e `Grep` na saída. Não gere arquivos dentro de `docs/`; se precisar de texto extraído, use `/tmp/claude-1000/s/607666013739/scratchpad/`.
-- **XSD e XML**: use `Read` diretamente.
-- **XLSX e XLS**: tente `python3 -I` com `openpyxl` ou `pandas`, se estiverem disponíveis. Se não conseguir ler a planilha, diga isso e não invente os campos.
+- **PDF**: use `Read` com `pages` para trechos específicos. Para buscar um termo, use `Bash` com `pdftotext -layout arquivo.pdf -` e `Grep` na saída. Não gere arquivos dentro de `docs/`; se precisar de texto extraído, use o scratchpad da sessão.
+- **XSD, XML e JSON**: use `Read` diretamente. O OpenAPI do DICT é grande: busque com `Grep` ou `python3 -I` com `json`.
+- **HTML das normas** (`regulamento/normas/`): é o texto consolidado da norma. Busque com `Grep`, ou converta para texto no scratchpad (por exemplo, `python3 -I` com `html.parser`).
+- **XLSX e XLS**: tente `python3 -I` com `openpyxl` ou `pandas`, se estiverem disponíveis. Sem eles, um `.xlsx` é um ZIP de XMLs e pode ser lido com `zipfile`; um `.xls` binário pode exigir `strings`. Se não conseguir ler a planilha, diga isso e não invente os campos.
 - **ZIP**: liste com `unzip -l` antes de extrair. Extraia somente em uma pasta nova dentro do scratchpad.
 
 ## 2. Use a web só como complemento
@@ -100,7 +101,7 @@ Ao usar a web, diga que a informação veio da web e não do acervo local.
 - **Cada afirmação precisa de fonte**: caminho do arquivo local ou URL, mais a seção, o artigo, a página ou o nome da planilha/XSD.
 - **Confira a versão e a vigência.** Antes de citar, verifique a versão no cabeçalho ou no histórico de revisão do documento. Arquivos em `versoes_futuras` podem não estar em vigor. Use o índice para saber o que está marcado como divergente.
 - **Diferencie**: (a) regra vigente confirmada na fonte; (b) regra futura, com data; (c) não localizado no acervo nem na web; (d) divergência entre documentos.
-- **Divergências conhecidas**: o Manual das Interfaces 1.12 lista `pacs.008.spi.1.4` e `pacs.002.spi.1.3`, enquanto o catálogo 5.13.2 traz `pacs.008.spi.1.16` e `pacs.002.spi.1.18`. Não resolva essa diferença por conta própria. Aponte e explique que é preciso confirmar.
+- **Divergências conhecidas**: estão na seção "Divergências e observações" do `docs/bacen/README.md`. Cite-as quando forem relevantes e não as resolva por conta própria.
 - **Não preencha lacunas com memória.** Se um prazo, limite, campo ou código de erro não estiver no acervo, diga que não encontrou.
 - **Não cite números de prazo, limite, código de erro ou cardinalidade** sem ter lido o trecho que os define.
 - **Não invente endpoints.** Liste apenas os que aparecem no `openapi.yaml`.

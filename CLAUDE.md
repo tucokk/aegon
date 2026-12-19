@@ -57,14 +57,14 @@ Monolito modular: `src/API/Aegon.Api` é o único processo e hospeda todos os m�
 
 ## Documentação do Pix
 
-- O acervo oficial está em `docs/bacen/` (índice em `docs/bacen/README.md`: SPI, DICT, regulamento, participantes, API). Pesquise nele antes da web e **não altere nada ali**. Texto extraído de PDF vai para o scratchpad.
+- O acervo oficial está em `docs/bacen/` (índice em `docs/bacen/README.md`, com versão, data e vigência de cada documento: regulamento e normas, SFN, SPI, DICT, MED, guias, API). Pesquise nele antes da web e **não altere nada ali**. Texto extraído de PDF vai para o scratchpad.
 - O agente `pix-expert` (`.claude/agents/pix-expert/`) responde dúvidas de SPI/DICT com base nesse acervo.
-- Mensagens do SPI seguem o catálogo ISO 20022 do BCB (XSD e exemplos em `docs/bacen/spi/`).
+- Mensagens do SPI seguem o catálogo ISO 20022 do BCB (XSD e exemplos em `docs/bacen/sfn/mensageria/`).
 
 ## Bruno e Jira
 
 - A coleção `.bruno/` deve acompanhar os endpoints: ao criar, alterar ou remover um, use a skill `bruno-collection` antes de encerrar. Não edite `.bruno/opencollection.yml` além do bloco `request.vars.req`.
-- O backlog fica no Jira (projeto `KAN`): épico = milestone (título `[MILE-01] ...`), história = requisito, subtask = componente da história, tarefa = spike ou trabalho sem história (ex.: simulador do BCB). A história descreve o comportamento, sem dizer em que módulo cada coisa mora, e as subtasks só são criadas quando a história entra em desenvolvimento, já com o desenho decidido (nunca com antecedência). Os itens de um épico levam o prefixo `NN · ` no título: a ordem sequencial de desenvolvimento, de 01 a N, sem repetição, que respeita os links "bloqueado por". Para planejar uma milestone use a skill `plan-milestone` (rascunho, sem tocar no Jira) e depois `publish-milestone-to-jira` (cria, liga e numera; também renumera). Não há ticket por PR: o PR se liga à subtask pela chave na branch. Para abrir PR use a skill `create-pr`.
+- O backlog fica no Jira (projeto `KAN`): épico = milestone (título `[MILE-01] ...`), história = requisito, subtask = componente da história, tarefa = spike ou trabalho sem história (ex.: simulador do BCB). A história descreve o comportamento, sem dizer em que módulo cada coisa mora, e as subtasks só são criadas quando a história entra em desenvolvimento, já com o desenho decidido (nunca com antecedência). Os itens de um épico levam o prefixo `NN · ` no título: a ordem sequencial de desenvolvimento, de 01 a N, sem repetição, que respeita os links "bloqueado por". Para planejar uma milestone use a skill `plan-milestone` (rascunho, sem tocar no Jira) e depois `publish-milestone-to-jira` (cria, liga e numera; também renumera). Para resolver um spike use a skill `decide-spike` (pesquisa, recomendação e registro da decisão no card e em `docs/decisions/`). Não há ticket por PR: o PR se liga à subtask pela chave na branch. Para abrir PR use a skill `create-pr`.
 
 ## Regras de trabalho
 
