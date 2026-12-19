@@ -33,7 +33,7 @@ Regras que valem em todas as etapas:
 
 ## 2. Descobrir e validar os requisitos
 
-1. Acione o agente `pix-spi-expert` (Agent, `subagent_type: pix-spi-expert`) com a milestone e peça: requisitos que faltam, requisitos que estão errados ou sem base no acervo, regras do BCB que mudam o escopo, números e prazos oficiais, e o que a documentação não confirma. Exija referência com documento, versão, seção e página.
+1. Acione o agente `pix-expert` (Agent, `subagent_type: pix-expert`) com a milestone e peça: requisitos que faltam, requisitos que estão errados ou sem base no acervo, regras do BCB que mudam o escopo, números e prazos oficiais, e o que a documentação não confirma. Exija referência com documento, versão, seção e página.
 2. Se uma dúvida de domínio surgir depois, pergunte de novo ao agente em vez de supor.
 3. Ao receber as correções, mostre-as ao usuário e aplique no `docs/IDEA.md` só o que ele aprovar. Documento é o escopo, então mudar escopo é decisão dele.
 

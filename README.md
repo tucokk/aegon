@@ -13,7 +13,7 @@ O Aegon é um projeto de estudo que implementa um PSP (prestador de serviços de
 
 O sistema guarda as contas e o saldo dos clientes, envia e recebe Pix pelo SPI com mensagens ISO 20022 e, mais adiante, gerencia chaves Pix no DICT. Tudo roda contra um Banco Central simulado.
 
-A evolução é por features de ponta a ponta, descritas em [`docs/roadmap/README.md`](docs/roadmap/README.md).
+A evolução é por features de ponta a ponta, descritas em [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Arquitetura do sistema
 
