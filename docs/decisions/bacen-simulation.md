@@ -52,17 +52,19 @@ O BCB será simulado por um **módulo `Bacen` dentro do monolito**. Ele expõe p
 
 ## Fora do escopo
 
-- mTLS e assinatura XML: o Manual de Segurança do SFN não está no acervo. A tag `<Sgntr>` vai vazia.
+- mTLS (Manual de Redes do SFN).
+- Assinatura XMLDSig: está definida no Manual de Segurança do SFN, Volume II, seção 3, mas fica fora do MILE-01 por decisão de escopo (ver `message-versions.md`). A tag `<Sgntr>` vai vazia.
 - Canal secundário, ARQ, pibr.001 e pibr.002, pacs.004.
 
 ## Pontos em aberto
 
-- O Manual das Interfaces 1.12 cita `pacs.008.spi.1.4`, e o catálogo 5.13.2 cita `pacs.008.spi.1.16`. Adotamos o catálogo, que tem XSD e exemplos no acervo.
+- Versões das mensagens: resolvido no KAN-170 (`message-versions.md`). Adotamos o catálogo 5.13.2, combinado pelo `/catalog` da ICOM.
 - O manual não informa o tempo exato do long polling nem o limite de conexões simultâneas. Os dois ficam configuráveis.
 
 ## Fontes
 
-- `docs/bacen/spi/Manual_das_Interfaces_de_Comunicacao-1.12.pdf`, p. 7 e 14 a 27.
-- `docs/bacen/spi/Manual_de_Tempos_do_Pix.pdf` (versão 7.0), seções 1 e 4.1.
-- `docs/bacen/spi/Manual_de_Fluxos_do_Processo_de_Efetivacao_do_Pix.pdf` (versão 2.1), seção 3.1.1.
-- `docs/bacen/spi/catalogo-sfn/versao-5.13/Catalogo_de_Servicos_do_SFN_Volume_VI_Versao_513.pdf`, p. 13 a 18.
+- `docs/bacen/sfn/Manual_das_Interfaces_de_Comunicacao-1.12.pdf`, p. 7 e 14 a 27.
+- `docs/bacen/regulamento/Manual_de_Tempos_do_Pix.pdf` (versão 7.0), seções 1 e 4.1.
+- `docs/bacen/regulamento/Manual_de_Fluxos_do_Processo_de_Efetivacao_do_Pix.pdf` (versão 2.1), seção 3.1.1.
+- `docs/bacen/sfn/catalogo/versao-5.13/Catalogo_de_Servicos_do_SFN_Volume_VI_Versao_513.pdf`, p. 13 a 18.
+- `docs/bacen/sfn/Manual_de_Seguranca_do_SFN-Vol_II-v6.01.pdf`, versão 6.01, seção 3.
