@@ -52,8 +52,10 @@ O BCB publica as normas só como página. Os arquivos `.html` são o campo `Text
 | Resolução BCB nº 1 | Regulamento do Pix | `regulamento/normas/Resolucao_BCB_1-Regulamento_do_Pix.html` | 43.0 |
 | Resolução BCB nº 507 | Manual de Penalidades (item XII) | `regulamento/normas/Resolucao_BCB_507-Manual_de_Penalidades.html` | 2.0 |
 | Instrução Normativa BCB nº 243 | Participação direta no SPI e abertura da Conta PI | `regulamento/normas/Instrucao_Normativa_BCB_243-Participacao_Direta_no_SPI.html` | 6.0 |
+| Instrução Normativa BCB nº 491 | Cadastro de dispositivo de acesso e valor máximo em dispositivo não cadastrado (Res. BCB 1, art. 89, §§ 7º e 9º) | `regulamento/normas/Instrucao_Normativa_BCB_491-Dispositivos_de_Acesso.html` | 3.0 |
 | Instrução Normativa BCB nº 508 | Testes formais de homologação no DICT | `regulamento/normas/Instrucao_Normativa_BCB_508-Homologacao_DICT.html` | 3.0 |
 | Instrução Normativa BCB nº 511 | Adesão ao Pix e mudança de modalidade de participação | `regulamento/normas/Instrucao_Normativa_BCB_511-Adesao_ao_Pix.html` | 5.0 |
+| Instrução Normativa BCB nº 512 | Limites de valor das transações Pix e gestão de limites (Res. BCB 1, art. 37) | `regulamento/normas/Instrucao_Normativa_BCB_512-Limites_do_Pix.html` | 5.0 |
 | Instrução Normativa BCB nº 513 | Pix Automático, Pix Agendado e Pix Cobrança | `regulamento/normas/Instrucao_Normativa_BCB_513-Pix_Automatico_Agendado_Cobranca.html` | 5.0 |
 
 ## SFN: Catálogo de Serviços e mensageria do SPI
@@ -170,6 +172,7 @@ As apresentações não são normas. As próximas plenárias estão marcadas par
 - **Dicionário de domínios de 18/12/2026.** Substitui o de 09/10/2026. Pelo DRN que o acompanha, a mudança exclui o domínio FinlddSLB, do Proagro.
 - **API do DICT.** Para regras de negócio, a fonte é o Manual Operacional (item X). Para o formato das chamadas, a fonte é a especificação 2.13.0. A 1.8.0 serve só pelos exemplos XML.
 - **Guia do Canal Secundário.** A capa diz versão 1.0, mas o histórico de revisão vai até a 1.1 (11/10/2023). O índice registra a 1.1.
+- **Cabeçalho da IN BCB nº 491.** O texto publicado pelo BCB começa com a linha "Resolução Nº 222", que não faz parte da instrução normativa. O arquivo foi mantido como entregue.
 - **Duplicatas não copiadas.** O Manual do DICT em `versoes_futuras` é idêntico ao vigente. A versão 2.11.0-rc1 do Manual de Padrões e o Guia MED 4.2 foram superados.
 
 ## Não incluído
