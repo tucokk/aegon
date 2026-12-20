@@ -1,7 +1,15 @@
 {
   "Bacen": {
     "Icom": {
-      "Port": 5142
+      "Port": 5142,
+      "MaxRequestBodySizeInBytes": 1048576,
+      "Stream": {
+        "WaitTimeoutInMilliseconds": 5000,
+        "PollIntervalInMilliseconds": 250,
+        "MaxStreamsPerIspb": 6,
+        "IdleTimeoutInSeconds": 60,
+        "RedeliveryTimeoutInSeconds": 60
+      }
     },
     "Catalog": {
       "In": [

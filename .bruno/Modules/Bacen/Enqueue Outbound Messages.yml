@@ -1,0 +1,30 @@
+info:
+  name: Enqueue Outbound Messages
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{icomUrl}}/api/v1/simulator/out/:ispb/msgs"
+  params:
+    - name: ispb
+      value: "99999010"
+      type: path
+  headers:
+    - name: Content-Type
+      value: application/xml; charset=utf-8
+  body:
+    type: xml
+    data: |-
+      <Envelope xmlns="https://www.bcb.gov.br/pi/pacs.002/1.18"><AppHdr/></Envelope>
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Simulator control route (not part of the ICOM): puts a message on the output stream of the PSP, as if the SPI
+  had generated it. Accepts the same bodies as Send Message (XML or multipart). Expects 201 Created with PI-ResourceId.

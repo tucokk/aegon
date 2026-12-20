@@ -15,6 +15,10 @@ internal static class IcomResults
         [IcomErrors.LengthRequired.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status411LengthRequired,
         [IcomErrors.PayloadTooLarge.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status413PayloadTooLarge,
         [IcomErrors.UnsupportedMediaType.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status415UnsupportedMediaType,
+        [IcomErrors.NotAcceptable.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status406NotAcceptable,
+        [IcomErrors.NotFound.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status404NotFound,
+        [IcomErrors.Gone.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status410Gone,
+        [IcomErrors.TooManyStreams.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status429TooManyRequests,
         [IcomErrors.InternalServerError.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status500InternalServerError
     };
 

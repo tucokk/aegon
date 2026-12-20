@@ -1,0 +1,34 @@
+info:
+  name: Start Stream
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{icomUrl}}/api/v1/out/:ispb/stream/start"
+  params:
+    - name: ispb
+      value: "99999010"
+      type: path
+  headers:
+    - name: Accept
+      value: multipart/mixed
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("pullNext", res.getHeader("pi-pull-next"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Opens an output stream and reads the first messages (long polling: waits a few seconds when there is none).
+  Expects 200 OK with the messages or 204 No Content, always with PI-Pull-Next, which is saved in the pullNext variable
+  for Read Stream and Close Stream. With Accept multipart/mixed it returns up to 10 messages, each part with its own
+  PI-ResourceId; remove the header to receive one message with PI-ResourceId in the answer. 429 above 6 open streams.

@@ -214,6 +214,127 @@ namespace Aegon.Modules.Bacen.Database.Migrations
 
                     b.ToTable("inbound_messages", "bacen");
                 });
+
+            modelBuilder.Entity("Aegon.Modules.Bacen.Domain.Messages.OutboundMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("content");
+
+                    b.Property<DateTime?>("DeliveredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at_utc");
+
+                    b.Property<DateTime>("EnqueuedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enqueued_at_utc");
+
+                    b.Property<string>("Ispb")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character(8)")
+                        .HasColumnName("ispb")
+                        .IsFixedLength();
+
+                    b.Property<string>("PullToken")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("pull_token");
+
+                    b.Property<DateTime?>("ReadAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at_utc");
+
+                    b.Property<string>("ResourceId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("resource_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("StreamId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("stream_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_outbound_messages");
+
+                    b.HasIndex("ResourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_outbound_messages_resource_id");
+
+                    b.HasIndex("StreamId", "PullToken")
+                        .HasDatabaseName("ix_outbound_messages_stream_id_pull_token");
+
+                    b.HasIndex("Ispb", "Status", "EnqueuedAtUtc")
+                        .HasDatabaseName("ix_outbound_messages_ispb_status_enqueued_at_utc");
+
+                    b.ToTable("outbound_messages", "bacen");
+                });
+
+            modelBuilder.Entity("Aegon.Modules.Bacen.Domain.Streams.OutboundStream", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("CurrentToken")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("current_token");
+
+                    b.Property<string>("Ispb")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character(8)")
+                        .HasColumnName("ispb")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("LastActivityAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_activity_at_utc");
+
+                    b.Property<string>("PreviousToken")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("previous_token");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_outbound_streams");
+
+                    b.HasIndex("CurrentToken")
+                        .IsUnique()
+                        .HasDatabaseName("ix_outbound_streams_current_token");
+
+                    b.HasIndex("PreviousToken")
+                        .HasDatabaseName("ix_outbound_streams_previous_token");
+
+                    b.HasIndex("Ispb", "Status", "LastActivityAtUtc")
+                        .HasDatabaseName("ix_outbound_streams_ispb_status_last_activity_at_utc");
+
+                    b.ToTable("outbound_streams", "bacen");
+                });
 #pragma warning restore 612, 618
         }
     }

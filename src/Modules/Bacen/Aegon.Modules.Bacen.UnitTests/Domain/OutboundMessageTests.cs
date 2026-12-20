@@ -1,0 +1,56 @@
+using Aegon.Modules.Bacen.Domain.Messages;
+
+namespace Aegon.Modules.Bacen.UnitTests.Domain;
+
+public sealed class OutboundMessageTests
+{
+    private static readonly DateTime UtcNow = new(2026, 12, 20, 10, 0, 0, DateTimeKind.Utc);
+
+    [Fact]
+    public void Enqueue_Should_StartPendingWithAResourceId()
+    {
+        // Act
+        var message = OutboundMessage.Enqueue("99999010", "<A/>"u8.ToArray(), UtcNow);
+
+        // Assert
+        message.Status.ShouldBe(OutboundMessageStatus.Pending);
+        ResourceId.IsValid(message.ResourceId.Value).ShouldBeTrue();
+        message.EnqueuedAtUtc.ShouldBe(UtcNow);
+        message.StreamId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Deliver_Should_KeepTheResourceId_WhenDeliveredAgain()
+    {
+        // Arrange
+        var message = OutboundMessage.Enqueue("99999010", "<A/>"u8.ToArray(), UtcNow);
+        ResourceId resourceId = message.ResourceId;
+        var secondStream = Guid.NewGuid();
+
+        // Act
+        message.Deliver(Guid.NewGuid(), "token-1", UtcNow);
+        message.Deliver(secondStream, "token-2", UtcNow.AddMinutes(2));
+
+        // Assert
+        message.ResourceId.ShouldBe(resourceId);
+        message.Status.ShouldBe(OutboundMessageStatus.Delivered);
+        message.StreamId.ShouldBe(secondStream);
+        message.PullToken.ShouldBe("token-2");
+        message.DeliveredAtUtc.ShouldBe(UtcNow.AddMinutes(2));
+    }
+
+    [Fact]
+    public void MarkAsRead_Should_RecordWhenItWasRead()
+    {
+        // Arrange
+        var message = OutboundMessage.Enqueue("99999010", "<A/>"u8.ToArray(), UtcNow);
+        message.Deliver(Guid.NewGuid(), "token", UtcNow);
+
+        // Act
+        message.MarkAsRead(UtcNow.AddSeconds(1));
+
+        // Assert
+        message.Status.ShouldBe(OutboundMessageStatus.Read);
+        message.ReadAtUtc.ShouldBe(UtcNow.AddSeconds(1));
+    }
+}
