@@ -62,6 +62,7 @@ Em Development, a API aplica as migrations de todos os módulos na inicializaç�
 |---|---|
 | API | http://localhost:5141 |
 | Documentação da API (Scalar) | http://localhost:5141/scalar |
+| ICOM simulada do BCB (módulo `Bacen`) | http://localhost:5142 |
 
 ### Docker
 
@@ -89,7 +90,7 @@ A [coleção do Bruno](.bruno/) tem as requisições da API, organizadas por mó
 
 1. Instale o [Bruno](https://www.usebruno.com/).
 2. Abra a pasta da coleção no Bruno.
-3. Selecione o ambiente [Local](.bruno/environments/Local.yml), que aponta para a API em http://localhost:5141.
+3. Selecione o ambiente [Local](.bruno/environments/Local.yml), que aponta para a API em http://localhost:5141 (`baseUrl`) e para a ICOM simulada em http://localhost:5142 (`icomUrl`).
 
 A coleção acompanha os endpoints: quem cria, altera ou remove um endpoint atualiza a coleção no mesmo PR.
 

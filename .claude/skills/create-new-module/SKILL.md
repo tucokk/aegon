@@ -91,6 +91,7 @@ Se a escolha em 1c for "PublicApi com facade", crie também `Aegon.Modules.<Nome
 ## 5. Configuração, banco e migration
 
 - Crie `src/API/Aegon.Api/modules.<nome>.json` com as opções do módulo. Se não houver nenhuma, use `{}`.
+- Crie também `src/API/Aegon.Api/modules.<nome>.Development.json`, com os valores de desenvolvimento das mesmas seções (ver "Modelos"). Se não houver nenhuma opção, use `{}`.
 - Crie `Schemas.cs` no módulo (padrão do `Example`) com a constante do schema, em minúsculas.
 - Crie o `<Nome>DbContext`, com `UseSnakeCaseNamingConvention()` e `MigrationsHistoryTable` no schema do módulo. Implemente `IUnitOfWork` e as interfaces de contexto de `Application`, como o `ExampleDbContext`.
 - No `OnModelCreating` do `<Nome>DbContext`, aplique sempre as quatro configurações de infraestrutura, independentemente das escolhas de 1d, para que a migration inicial crie as tabelas de Outbox e Inbox:
@@ -104,7 +105,7 @@ Se a escolha em 1c for "PublicApi com facade", crie também `Aegon.Modules.<Nome
 - Na factory de teste de integração do módulo (`IntegrationTestWebAppFactory`), o `InitializeAsync` precisa migrar o `<Nome>DbContext` também. Sem isso, os testes de integração rodam sem as tabelas.
 - Crie o método `Add<Nome>Module` em `<Nome>Module.cs` (Infrastructure), registrando o DbContext e as interfaces, e chamando `AddDomainEventHandlers` e `AddEndpoints`.
 - Gere a migration inicial no projeto `Infrastructure` do módulo. O nome da migration deve descrever a criação do schema.
-- Se a escolha em 1d for "Sim", copie estes quatro arquivos do `Example` para `src/Modules/<Nome>/Aegon.Modules.<Nome>.Infrastructure/Outbox/`: `ProcessOutboxJob.cs`, `ConfigureProcessOutboxJob.cs`, `OutboxOptions.cs` e `IdempotentDomainEventHandler.cs`. Copie o `IdempotentDomainEventHandler` somente se o módulo tiver domain events, porque o `AddDomainEventHandlers` depende dele. Sem domain events, não copie. Nos três, troque o namespace para `Aegon.Modules.<Nome>.Infrastructure.Outbox`, a string `example.outbox_messages` por `<nome>.outbox_messages`, `ModuleName = "Example"` por `"<Nome>"`, e a referência à `Application.AssemblyReference` pela do módulo novo. Não copie `OutboxMessage`: ela fica em `Common.Infrastructure`. No `IdempotentDomainEventHandler`, troque `example.outbox_message_consumers` por `<nome>.outbox_message_consumers`. As opções ficam na seção `<Nome>:Outbox` do `modules.<nome>.json` (ver "Modelos").
+- Se a escolha em 1d for "Sim", copie estes quatro arquivos do `Example` para `src/Modules/<Nome>/Aegon.Modules.<Nome>.Infrastructure/Outbox/`: `ProcessOutboxJob.cs`, `ConfigureProcessOutboxJob.cs`, `OutboxOptions.cs` e `IdempotentDomainEventHandler.cs`. Copie o `IdempotentDomainEventHandler` somente se o módulo tiver domain events, porque o `AddDomainEventHandlers` depende dele. Sem domain events, não copie. Nos três, troque o namespace para `Aegon.Modules.<Nome>.Infrastructure.Outbox`, a string `example.outbox_messages` por `{Schemas.<Nome>}.outbox_messages` (todo SQL cru do módulo usa a constante de `Schemas.cs`, nunca o nome do schema escrito à mão; transforme o literal em `$"""..."""`), `ModuleName = "Example"` por `"<Nome>"`, e a referência à `Application.AssemblyReference` pela do módulo novo. Não copie `OutboxMessage`: ela fica em `Common.Infrastructure`. No `IdempotentDomainEventHandler`, troque `example.outbox_message_consumers` por `{Schemas.<Nome>}.outbox_message_consumers`. Em vertical slices o decorator fica no mesmo assembly dos handlers: no `AddDomainEventHandlers`, filtre `t is { IsAbstract: false, IsGenericTypeDefinition: false }`, senão o próprio `IdempotentDomainEventHandler<>` é registrado como handler e a API não sobe. As opções ficam na seção `<Nome>:Outbox` do `modules.<nome>.json` (ver "Modelos").
 
 ## 6. Testes de arquitetura da solução
 
@@ -354,6 +355,21 @@ Se a escolha em 1d for "Sim", substitua por:
   }
 }
 ```
+
+### modules.<nome>.Development.json
+
+```json
+{
+  "<Nome>": {
+    "Outbox": {
+      "IntervalInSeconds": 15,
+      "BatchSize": 20
+    }
+  }
+}
+```
+
+Sem Outbox, use `{}`.
 
 A chave `<Nome>` deve ser igual ao nome usado em `GetSection(...)` no `<Nome>Module.cs`, que é `<Nome>:Outbox`. Esse nome também é o que o `AddModuleConfiguration` carrega pelo arquivo `modules.<nome>.json`.
 

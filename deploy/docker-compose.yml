@@ -5,9 +5,12 @@ services:
       dockerfile: src/API/Aegon.Api/Dockerfile
     ports:
       - "5141:8080"
+      # ICOM simulada: mesma porta dentro e fora, por causa do RequireHost
+      - "5142:5142"
     environment:
       # A API aplica as migrations só em Development.
       - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_HTTP_PORTS=8080;5142
       # Dentro da rede do compose, os serviços são acessados pelo nome do serviço, não por localhost.
       - ConnectionStrings__Database=Host=aegon.database;Port=5432;Database=aegon;Username=postgres;Password=postgres;Include Error Detail=true
       - ConnectionStrings__Cache=aegon.redis:6379

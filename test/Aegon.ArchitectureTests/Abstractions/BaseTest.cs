@@ -25,6 +25,14 @@ public abstract class BaseTest
             .ToList();
     }
 
+    protected static List<string> GetReferencesToModule(IEnumerable<Assembly> assemblies, string moduleName) =>
+        assemblies
+            .SelectMany(assembly => assembly.GetReferencedAssemblies())
+            .Select(reference => reference.Name ?? string.Empty)
+            .Where(name => IsOwnModule(name, $"Aegon.Modules.{moduleName}"))
+            .Distinct()
+            .ToList();
+
     private static bool IsOwnModule(string name, string ownPrefix) =>
         name.Equals(ownPrefix, StringComparison.Ordinal) ||
         name.StartsWith(ownPrefix + ".", StringComparison.Ordinal);

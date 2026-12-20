@@ -21,6 +21,11 @@ request:
         enabled: true
         secret: false
         type: text
+      - name: icomUrl
+        value: http://localhost:5142
+        enabled: true
+        secret: false
+        type: text
 bundled: false
 extensions:
   bruno:

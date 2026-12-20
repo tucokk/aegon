@@ -1,0 +1,131 @@
+using System.Reflection;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
+using Aegon.Common.Application.Messaging;
+using Aegon.Common.Infrastructure.Outbox;
+using Aegon.Modules.Bacen.Database;
+using Aegon.Modules.Bacen.Features.Catalog;
+using Aegon.Modules.Bacen.Icom;
+using Aegon.Modules.Bacen.Outbox;
+
+namespace Aegon.Modules.Bacen;
+
+public static class BacenModule
+{
+    public const string OpenApiDocumentName = "bacen";
+
+    private const string IcomCorsPolicy = "Bacen.Icom";
+
+    extension(IServiceCollection services)
+    {
+        public IServiceCollection AddBacenModule(IConfiguration configuration)
+        {
+            services.AddDomainEventHandlers();
+            services.AddBacenInfrastructure(configuration);
+            services.AddIcom(configuration);
+
+            return services;
+        }
+
+        private void AddBacenInfrastructure(IConfiguration configuration)
+        {
+            services.AddDbContext<BacenDbContext>((sp, options) =>
+                options
+                    .UseNpgsql(
+                        configuration.GetConnectionString("Database"),
+                        npgsqlOptions => npgsqlOptions
+                            .MigrationsHistoryTable(HistoryRepository.DefaultTableName, Schemas.Bacen))
+                    .AddInterceptors(sp.GetRequiredService<InsertOutboxMessagesInterceptor>())
+                    .UseSnakeCaseNamingConvention());
+
+            services.Configure<OutboxOptions>(configuration.GetSection("Bacen:Outbox"));
+            services.ConfigureOptions<ConfigureProcessOutboxJob>();
+        }
+
+        private void AddIcom(IConfiguration configuration)
+        {
+            services.Configure<IcomOptions>(configuration.GetSection(IcomOptions.SectionName));
+            services.Configure<CatalogOptions>(configuration.GetSection(CatalogOptions.SectionName));
+
+            int port = configuration.GetSection(IcomOptions.SectionName).Get<IcomOptions>()?.Port ?? 0;
+
+            // Scalar is served on the API port and calls the ICOM port cross-origin
+            services.AddCors(options => options.AddPolicy(IcomCorsPolicy, policy => policy
+                .AllowAnyOrigin()
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .WithExposedHeaders("PI-ResourceId", "PI-Pull-Next", "Retry-After")));
+
+            services.AddOpenApi(OpenApiDocumentName, options =>
+            {
+                options.ShouldInclude = description => description.GroupName == OpenApiDocumentName;
+                options.AddDocumentTransformer((document, _, _) =>
+                {
+                    document.Info.Title = "Bacen (ICOM simulada)";
+                    document.Servers = [new OpenApiServer { Url = $"http://localhost:{port}" }];
+
+                    return Task.CompletedTask;
+                });
+            });
+
+            ServiceDescriptor[] endpoints = AssemblyReference.Assembly
+                .DefinedTypes
+                .Where(type => type is { IsAbstract: false, IsInterface: false } &&
+                               type.IsAssignableTo(typeof(IIcomEndpoint)))
+                .Select(type => ServiceDescriptor.Transient(typeof(IIcomEndpoint), type))
+                .ToArray();
+
+            services.TryAddEnumerable(endpoints);
+        }
+
+        private void AddDomainEventHandlers()
+        {
+            Type[] domainEventHandlers = AssemblyReference.Assembly
+                .GetTypes()
+                .Where(t => t is { IsAbstract: false, IsGenericTypeDefinition: false } &&
+                            t.IsAssignableTo(typeof(IDomainEventHandler)))
+                .ToArray();
+
+            foreach (Type domainEventHandler in domainEventHandlers)
+            {
+                services.TryAddScoped(domainEventHandler);
+
+                Type domainEvent = domainEventHandler
+                    .GetInterfaces()
+                    .Single(i => i.IsGenericType)
+                    .GetGenericArguments()
+                    .Single();
+
+                Type closedIdempotentHandler = typeof(IdempotentDomainEventHandler<>).MakeGenericType(domainEvent);
+
+                services.Decorate(domainEventHandler, closedIdempotentHandler);
+            }
+        }
+    }
+
+    public static IEndpointRouteBuilder MapBacenModule(this IEndpointRouteBuilder app)
+    {
+        IcomOptions icomOptions = app.ServiceProvider.GetRequiredService<IOptions<IcomOptions>>().Value;
+
+        RouteGroupBuilder icom = app.MapGroup(string.Empty)
+            .RequireHost($"*:{icomOptions.Port}")
+            .RequireCors(IcomCorsPolicy)
+            .WithGroupName(OpenApiDocumentName)
+            .WithTags("ICOM");
+
+        foreach (IIcomEndpoint endpoint in app.ServiceProvider.GetRequiredService<IEnumerable<IIcomEndpoint>>())
+        {
+            endpoint.MapEndpoint(icom);
+        }
+
+        return app;
+    }
+}

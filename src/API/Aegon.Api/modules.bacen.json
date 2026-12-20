@@ -1,0 +1,24 @@
+{
+  "Bacen": {
+    "Icom": {
+      "Port": 5142
+    },
+    "Catalog": {
+      "In": [
+        "pacs.008.spi.1.16",
+        "pacs.002.spi.1.18",
+        "admi.002.spi.1.5"
+      ],
+      "Out": [
+        "pacs.008.spi.1.16",
+        "pacs.002.spi.1.18",
+        "admi.002.spi.1.5"
+      ]
+    },
+    "Outbox": {
+      "IntervalInSeconds": 15,
+      "BatchSize": 20,
+      "MaxAttempts": 5
+    }
+  }
+}

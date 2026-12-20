@@ -1,0 +1,19 @@
+info:
+  name: Get Out Catalog
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{icomUrl}}/api/v1/out/catalog"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Message versions the simulated ICOM sends on output. Expects 200 OK with an application/xml Catalog.
+  Uses icomUrl (ICOM port), not baseUrl: on the API port this route returns 404.

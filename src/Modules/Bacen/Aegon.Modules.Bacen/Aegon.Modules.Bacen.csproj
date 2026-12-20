@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Aegon.Modules.Bacen.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Aegon.Common.Infrastructure\Aegon.Common.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\Common\Aegon.Common.Presentation\Aegon.Common.Presentation.csproj" />
+  </ItemGroup>
+
+</Project>

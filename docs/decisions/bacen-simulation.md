@@ -23,7 +23,7 @@ O BCB será simulado por um **módulo `Bacen` dentro do monolito**. Ele expõe p
 
 1. O `Spi` e o `Bacen` não se referenciam, nem por `PublicApi` nem por `IntegrationEvents`. Um teste de arquitetura garante isso. Se um dia o `Bacen` virar processo próprio, basta trocar a URL.
 2. O endereço do BCB é configurável no `Spi` (em `modules.spi.json`).
-3. As rotas são idênticas às do manual e ficam numa porta própria do Kestrel, separadas da API do Aegon com `RequireHost`. Por isso não aparecem no Scalar nem no Bruno do Aegon.
+3. As rotas são idênticas às do manual e ficam numa porta própria do Kestrel (5142), separadas da API do Aegon com `RequireHost`. Para poderem ser testadas à mão, aparecem no Scalar num documento próprio (`bacen`) e no Bruno na pasta `Modules/Bacen`, com a variável `icomUrl`. (Revisto no KAN-241: a versão inicial as deixava fora dos dois.)
 4. Nos testes de integração, o `HttpClient` do `Spi` usa o handler do `WebApplicationFactory`.
 5. Falhas do BCB são simuladas por configuração: latência, 503, 429 e reentrega.
 6. O módulo tem schema próprio (`bacen`), com as contas PI de cada ISPB, as mensagens pendentes de entrega e os streams de leitura.
