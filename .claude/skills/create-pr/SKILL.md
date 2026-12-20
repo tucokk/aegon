@@ -21,6 +21,7 @@ allowed-tools:
     - Bash(git status --short)
     - Bash(git log *)
     - Bash(git diff *)
+    - Bash(git -c core.quotePath=false diff *)
     - Bash(git push -u origin HEAD)
 ---
 
@@ -149,9 +150,15 @@ Antes de qualquer ação externa, mostre ao usuário:
 - o título confirmado na etapa 6;
 - a branch atual e a base;
 - o corpo completo;
+- se o PR leva a label `docs`, conforme a pergunta abaixo;
 - o aviso de que a próxima etapa publica a branch no `origin` e abre o PR.
 
 Peça confirmação com `AskUserQuestion`. Sem um "sim" claro, não publique nada. Se o usuário pedir ajustes, refaça a etapa 7 e mostre a prévia de novo.
+
+**Label `docs`:** na mesma chamada do `AskUserQuestion`, pergunte se o PR deve levar a label `docs`, que indica um PR só de documentação. Opções: "Adicionar a label docs" e "Sem label".
+- Para decidir qual opção recomendar, rode `git -c core.quotePath=false diff --name-only origin/{base}...HEAD`. Se todos os arquivos estiverem em `docs/`, `.claude/` ou `.bruno/`, ou forem `.md`, recomende adicionar. Caso contrário, recomende não adicionar.
+- Ponha a opção recomendada em primeiro, com "(Recomendado)" no rótulo.
+- A label é só organizacional. Quem decide se os testes rodam é o CI, pelos arquivos alterados, e não a label.
 
 ## 9. Publicar a branch
 
@@ -165,12 +172,14 @@ Passe o corpo por arquivo ou por entrada padrão, para não depender de aspas no
 gh pr create \
   --title "{título confirmado}" \
   --base "{base}" \
+  --label docs \
   --body-file - <<'EOF'
 {corpo}
 EOF
 ```
 
 - Omita qualquer flag cujo valor esteja vazio.
+- Use `--label docs` só se o usuário escolheu a label na etapa 8. Caso contrário, omita a flag.
 - Se o `gh` falhar (por exemplo, base inexistente no remoto), exiba o erro dele e acrescente que convém conferir se a branch base existe no repositório remoto.
 - Em caso de sucesso, mostre a URL do PR.
 
