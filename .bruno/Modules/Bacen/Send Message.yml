@@ -1,0 +1,41 @@
+info:
+  name: Send Message
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{icomUrl}}/api/v1/in/:ispb/msgs"
+  headers:
+    - name: Content-Type
+      value: application/xml; charset=utf-8
+  params:
+    - name: ispb
+      value: "99999010"
+      type: path
+  body:
+    type: xml
+    data: |-
+      <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+      <Envelope xmlns="https://www.bcb.gov.br/pi/pacs.008/1.16">
+        <AppHdr>
+          <Fr><FIId><FinInstnId><Othr><Id>99999010</Id></Othr></FinInstnId></FIId></Fr>
+          <To><FIId><FinInstnId><Othr><Id>00038166</Id></Othr></FinInstnId></FIId></To>
+          <BizMsgIdr>M9999901012345678901234567890123</BizMsgIdr>
+          <MsgDefIdr>pacs.008.spi.1.16</MsgDefIdr>
+          <CreDt>2026-12-20T10:00:00.000Z</CreDt>
+          <Sgntr/>
+        </AppHdr>
+        <Document/>
+      </Envelope>
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Sends one message to the simulated ICOM. Expects 201 Created with the PI-ResourceId header.
+  The content is stored as received, without XML validation (Manual das Interfaces 1.12, section 2.2.1).

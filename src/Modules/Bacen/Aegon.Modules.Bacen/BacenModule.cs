@@ -119,7 +119,8 @@ public static class BacenModule
             .RequireHost($"*:{icomOptions.Port}")
             .RequireCors(IcomCorsPolicy)
             .WithGroupName(OpenApiDocumentName)
-            .WithTags("ICOM");
+            .WithTags("ICOM")
+            .AddEndpointFilter<IcomExceptionFilter>();
 
         foreach (IIcomEndpoint endpoint in app.ServiceProvider.GetRequiredService<IEnumerable<IIcomEndpoint>>())
         {

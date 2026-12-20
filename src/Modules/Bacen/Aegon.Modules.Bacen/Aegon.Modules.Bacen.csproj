@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Aegon.Modules.Bacen.UnitTests" />
+    <InternalsVisibleTo Include="Aegon.Modules.Bacen.IntegrationTests" />
   </ItemGroup>
 
   <ItemGroup>

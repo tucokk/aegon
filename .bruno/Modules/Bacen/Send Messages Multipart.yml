@@ -1,0 +1,46 @@
+info:
+  name: Send Messages Multipart
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{icomUrl}}/api/v1/in/:ispb/msgs"
+  params:
+    - name: ispb
+      value: "99999010"
+      type: path
+  headers:
+    - name: Content-Type
+      value: multipart/mixed; boundary="simple boundary"
+  body:
+    type: text
+    data: |-
+      preamble. será ignorado.
+      --simple boundary
+      Content-Type: application/xml; charset=utf-8
+
+      <Envelope xmlns="https://www.bcb.gov.br/pi/pacs.008/1.16"><AppHdr/></Envelope>
+      --simple boundary
+      Content-Type: application/xml; charset=utf-8
+
+      <Envelope xmlns="https://www.bcb.gov.br/pi/pacs.002/1.18"><AppHdr/></Envelope>
+      --simple boundary--
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        // multipart/mixed requires CRLF line breaks (RFC 2046)
+        req.setBody(req.getBody().replace(/\r?\n/g, "\r\n"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Sends two messages in one multipart/mixed request (at most 10). Expects 201 Created with both
+  PI-ResourceId values separated by a comma.
