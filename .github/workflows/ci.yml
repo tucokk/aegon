@@ -8,8 +8,46 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detectar mudanças
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Fora de pull_request (merge queue), os testes sempre rodam.
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Arquivos que não afetam o build nem os testes.
+          code_files=$(git -c core.quotePath=false diff --name-only "$BASE_SHA...$HEAD_SHA" \
+            | grep -Ev '^(docs/|\.claude/|\.bruno/)|\.md$' || true)
+
+          if [ -n "$code_files" ]; then
+            echo "Arquivos que exigem testes:"
+            echo "$code_files"
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Só documentação mudou; os testes serão pulados."
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   tests:
     name: Testes Aegon
+    needs: changes
+    # Job pulado por if conta como sucesso no check obrigatório.
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
