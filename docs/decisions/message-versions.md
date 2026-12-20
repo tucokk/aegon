@@ -28,6 +28,12 @@ O Aegon e o simulador do BCB usam as **versões de mensagem do catálogo 5.13.2*
 4. Se o simulador receber uma mensagem em versão que não aceita, responde 201 no `POST`, porque a API não valida na entrada (Manual das Interfaces 1.12, p. 14). Depois devolve um `admi.002` com o `PI-ResourceId`, como em qualquer erro de validação. Essa regra é nossa: o acervo não define o caso.
 5. O KAN-187 cobre no MILE-01 só a validação das mensagens contra o XSD. O envio e o recebimento passam por um assinador e por um verificador que hoje não fazem nada, e o `<Sgntr>` continua vazio.
 
+## Desvios do acervo no simulador
+
+- **`<Sgntr/>` vazio.** O tipo `SignatureEnvelope` dos XSDs oficiais exige um elemento XMLDSig dentro do `<Sgntr>`, então nem os exemplos do pacote 5.13.2 validam. Enquanto a assinatura estiver fora do escopo, o `Bacen` carrega os XSDs sem alteração e, só em memória, torna esse elemento opcional (`minOccurs="0"`, `processContents="lax"`). Quando a assinatura entrar, esse ajuste sai.
+- **Textos do admi.002.** O acervo não tem domínio para o `RjctgPtyRsn`. O simulador usa "XML inválido" (XML malformado ou fora do XSD, como no exemplo do pacote), "Versão de mensagem não aceita" (namespace fora do catálogo de entrada) e "Remetente incorreto" (`Fr` diferente do ISPB do envio).
+- **Referência do admi.002.** Segue o `ADMI002.xlsx`: o `BizMsgIdr` da mensagem quando ele pode ser lido e está no formato do XSD; senão, `R` + `PI-ResourceId`. Um admi.002 recebido do PSP nunca é respondido com outro, para não criar um laço.
+
 ## Fora do escopo
 
 - Assinatura XMLDSig. O Manual de Segurança do SFN, Volume II, versão 6.01, seção 3, define a assinatura: canonicalização exclusiva, RSA-SHA256 e três `<Reference>`, uma delas para o `<Document>`, sem URI. Ela fica para depois do MILE-01 e vai entrar no assinador e no verificador da condição 5.

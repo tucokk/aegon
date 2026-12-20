@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using Aegon.Modules.Bacen.Database;
+using Aegon.Modules.Bacen.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -35,6 +36,16 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
         BacenDbContext dbContext = scope.ServiceProvider.GetRequiredService<BacenDbContext>();
 
         return await action(dbContext);
+    }
+
+    // Quartz is off in the tests, so the job runs here instead of waiting for its interval
+    protected async Task RunProcessOutboxJobAsync()
+    {
+        using IServiceScope scope = Factory.Services.CreateScope();
+        ProcessOutboxJob job = ActivatorUtilities.CreateInstance<ProcessOutboxJob>(scope.ServiceProvider);
+
+        // The job does not read the Quartz context
+        await job.Execute(null!);
     }
 
     protected static async Task<string> GetProblemTypeAsync(HttpResponseMessage response)

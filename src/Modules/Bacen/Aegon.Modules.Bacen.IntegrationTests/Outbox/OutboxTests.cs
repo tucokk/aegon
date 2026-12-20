@@ -97,16 +97,6 @@ public sealed class OutboxTests(IntegrationTestWebAppFactory factory) : BaseInte
         decorated.Calls.ShouldBe(2);
     }
 
-    // Quartz is off in the tests, so the job runs here instead of waiting for its interval
-    private async Task RunProcessOutboxJobAsync()
-    {
-        using IServiceScope scope = Factory.Services.CreateScope();
-        ProcessOutboxJob job = ActivatorUtilities.CreateInstance<ProcessOutboxJob>(scope.ServiceProvider);
-
-        // The job does not read the Quartz context
-        await job.Execute(null!);
-    }
-
     private Task InsertOutboxMessageAsync(Guid id, string content, DateTime occurredAtUtc) =>
         WithDbContextAsync(db =>
         {

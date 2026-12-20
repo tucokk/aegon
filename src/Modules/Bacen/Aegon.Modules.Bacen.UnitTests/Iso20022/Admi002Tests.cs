@@ -1,0 +1,72 @@
+using System.Xml.Linq;
+using Aegon.Modules.Bacen.Features.Catalog;
+using Aegon.Modules.Bacen.Iso20022;
+using Microsoft.Extensions.Options;
+
+namespace Aegon.Modules.Bacen.UnitTests.Iso20022;
+
+public sealed class Admi002Tests
+{
+    private static readonly DateTime UtcNow = new(2026, 12, 20, 10, 30, 12, 345, DateTimeKind.Utc);
+
+    private static readonly XNamespace Ns = "https://www.bcb.gov.br/pi/admi.002/1.5";
+
+    [Fact]
+    public void Create_Should_BeValidAgainstTheXsd()
+    {
+        // Act
+        byte[] content = Admi002.Create("99999010", "RUEkBcEPZ/0RXw6MnruFHGaLlc9V3j7IN", MessageRejection.InvalidXml("NbOfTxs", "Invalid value"), UtcNow);
+
+        // Assert
+        var validator = new MessageValidator(
+            new MessageSchemas(),
+            Options.Create(new CatalogOptions { In = [Admi002.Definition] }));
+
+        validator.Validate(content, Admi002.SpiIspb).Rejection.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Create_Should_AddressTheSenderFromTheSpi()
+    {
+        // Act
+        XDocument admi002 = Load(Admi002.Create("99999010", "M9999901012345678901234567890123", MessageRejection.WrongSender("99999020", "99999010"), UtcNow));
+
+        // Assert
+        XElement header = admi002.Root!.Element(Ns + "AppHdr")!;
+        header.Element(Ns + "Fr")!.Descendants(Ns + "Id").Single().Value.ShouldBe("00038166");
+        header.Element(Ns + "To")!.Descendants(Ns + "Id").Single().Value.ShouldBe("99999010");
+        header.Element(Ns + "BizMsgIdr")!.Value.ShouldMatch("^M00038166[a-zA-Z0-9]{23}$");
+        header.Element(Ns + "MsgDefIdr")!.Value.ShouldBe("admi.002.spi.1.5");
+        header.Element(Ns + "CreDt")!.Value.ShouldBe("2026-12-20T10:30:12.345Z");
+    }
+
+    [Fact]
+    public void Create_Should_FillTheReferenceAndTheReason()
+    {
+        // Act
+        XDocument admi002 = Load(Admi002.Create("99999010", "M9999901012345678901234567890123", MessageRejection.WrongSender("99999020", "99999010"), UtcNow));
+
+        // Assert
+        admi002.Descendants(Ns + "Ref").Single().Value.ShouldBe("M9999901012345678901234567890123");
+        admi002.Descendants(Ns + "RjctgPtyRsn").Single().Value.ShouldBe("Remetente incorreto");
+        admi002.Descendants(Ns + "RjctnDtTm").Single().Value.ShouldBe("2026-12-20T10:30:12.345Z");
+        admi002.Descendants(Ns + "ErrLctn").Single().Value.ShouldBe("Fr");
+        admi002.Descendants(Ns + "RsnDesc").Single().Value.ShouldContain("99999020");
+    }
+
+    [Fact]
+    public void Create_Should_TruncateTheDescriptionAndLeaveTheMissingLocationOut()
+    {
+        // Arrange
+        var rejection = new MessageRejection("XML inválido", null, new string('x', 400));
+
+        // Act
+        XDocument admi002 = Load(Admi002.Create("99999010", "R1", rejection, UtcNow));
+
+        // Assert
+        admi002.Descendants(Ns + "RsnDesc").Single().Value.Length.ShouldBe(350);
+        admi002.Descendants(Ns + "ErrLctn").ShouldBeEmpty();
+    }
+
+    private static XDocument Load(byte[] content) => XDocument.Load(new MemoryStream(content));
+}

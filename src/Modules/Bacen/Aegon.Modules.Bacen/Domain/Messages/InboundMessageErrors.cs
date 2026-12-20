@@ -16,6 +16,10 @@ public static class InboundMessageErrors
         "InboundMessages.TooManyMessages",
         $"At most {InboundMessage.MaxPerRequest} messages can be sent in one request.");
 
+    public static Error AlreadyProcessed => Error.Conflict(
+        "InboundMessages.AlreadyProcessed",
+        "The message was already processed.");
+
     public static Error ContentRequired => Error.Validation(
         "InboundMessages.ContentRequired",
         "A message cannot be empty.");

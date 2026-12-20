@@ -37,4 +37,60 @@ public sealed class InboundMessageTests
         // Assert
         first.ResourceId.ShouldNotBe(second.ResourceId);
     }
+
+    [Fact]
+    public void Receive_Should_RaiseTheReceivedEvent()
+    {
+        // Act
+        InboundMessage message = InboundMessage.Receive("99999010", "<Envelope/>"u8.ToArray(), UtcNow);
+
+        // Assert
+        message.DomainEvents.OfType<InboundMessageReceivedDomainEvent>().Single().InboundMessageId.ShouldBe(message.Id);
+    }
+
+    [Fact]
+    public void Accept_Should_MarkTheMessageAsAccepted()
+    {
+        // Arrange
+        InboundMessage message = InboundMessage.Receive("99999010", "<Envelope/>"u8.ToArray(), UtcNow);
+
+        // Act
+        var result = message.Accept(UtcNow.AddSeconds(1));
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        message.Status.ShouldBe(InboundMessageStatus.Accepted);
+        message.ProcessedAtUtc.ShouldBe(UtcNow.AddSeconds(1));
+    }
+
+    [Fact]
+    public void Reject_Should_MarkTheMessageAsRejected()
+    {
+        // Arrange
+        InboundMessage message = InboundMessage.Receive("99999010", "<Envelope/>"u8.ToArray(), UtcNow);
+
+        // Act
+        var result = message.Reject(UtcNow.AddSeconds(1));
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        message.Status.ShouldBe(InboundMessageStatus.Rejected);
+        message.ProcessedAtUtc.ShouldBe(UtcNow.AddSeconds(1));
+    }
+
+    [Fact]
+    public void Reject_Should_Fail_WhenTheMessageWasAlreadyProcessed()
+    {
+        // Arrange
+        InboundMessage message = InboundMessage.Receive("99999010", "<Envelope/>"u8.ToArray(), UtcNow);
+        message.Accept(UtcNow);
+
+        // Act
+        var result = message.Reject(UtcNow.AddSeconds(1));
+
+        // Assert
+        result.Error.ShouldBe(InboundMessageErrors.AlreadyProcessed);
+        message.Status.ShouldBe(InboundMessageStatus.Accepted);
+        message.ProcessedAtUtc.ShouldBe(UtcNow);
+    }
 }

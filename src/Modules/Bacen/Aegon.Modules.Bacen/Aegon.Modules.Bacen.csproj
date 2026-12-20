@@ -5,6 +5,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Iso20022\Schemas\*.xsd" LogicalName="Schemas/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Aegon.Modules.Bacen.UnitTests" />
     <InternalsVisibleTo Include="Aegon.Modules.Bacen.IntegrationTests" />
   </ItemGroup>
