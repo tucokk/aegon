@@ -38,7 +38,7 @@ internal sealed class ReadStream
             // The previous token means the PSP lost the last answer: the same messages go again
             if (request.PullToken != stream.Value.CurrentToken)
             {
-                return await delivery.RedeliverAsync(stream.Value, cancellationToken);
+                return await delivery.RedeliverAsync(stream.Value, request.MaxMessages, cancellationToken);
             }
 
             // Asking for the next read confirms the messages delivered with this token

@@ -16,6 +16,9 @@ internal sealed class OutboundMessageConfiguration : IEntityTypeConfiguration<Ou
         builder.Property(m => m.Id)
             .ValueGeneratedNever();
 
+        builder.Property(m => m.Sequence)
+            .UseIdentityAlwaysColumn();
+
         builder.Property(m => m.ResourceId)
             .HasConversion(r => r.Value, v => ResourceId.Create(v).Value)
             .HasMaxLength(ResourceId.Length)
@@ -42,7 +45,7 @@ internal sealed class OutboundMessageConfiguration : IEntityTypeConfiguration<Ou
         builder.HasIndex(m => m.ResourceId)
             .IsUnique();
 
-        builder.HasIndex(m => new { m.Ispb, m.Status, m.EnqueuedAtUtc });
+        builder.HasIndex(m => new { m.Ispb, m.Status, m.Sequence });
 
         builder.HasIndex(m => new { m.StreamId, m.PullToken });
     }

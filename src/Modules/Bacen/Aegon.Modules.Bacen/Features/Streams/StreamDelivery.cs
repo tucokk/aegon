@@ -27,7 +27,7 @@ internal sealed class StreamDelivery(
                 status = '{{nameof(OutboundMessageStatus.Pending)}}'
                 OR (status = '{{nameof(OutboundMessageStatus.Delivered)}}' AND delivered_at_utc < {1})
             )
-        ORDER BY enqueued_at_utc
+        ORDER BY sequence
         LIMIT {2}
         FOR UPDATE SKIP LOCKED
         """;
@@ -45,17 +45,31 @@ internal sealed class StreamDelivery(
         }
     }
 
-    public async Task<StreamRead> RedeliverAsync(OutboundStream stream, CancellationToken cancellationToken)
+    // The PSP may change Accept between reads: what does not fit this answer goes back to the queue,
+    // otherwise the next read would confirm messages the PSP never got
+    public async Task<StreamRead> RedeliverAsync(OutboundStream stream, int maxMessages, CancellationToken cancellationToken)
     {
+        DateTime utcNow = dateTimeProvider.UtcNow;
+
         List<OutboundMessage> delivered = await DeliveredWith(stream, stream.CurrentToken)
-            .AsNoTracking()
-            .OrderBy(m => m.EnqueuedAtUtc)
+            .OrderBy(m => m.Sequence)
             .ToListAsync(cancellationToken);
 
-        stream.Touch(dateTimeProvider.UtcNow);
+        List<OutboundMessage> redelivered = delivered.Take(maxMessages).ToList();
+        foreach (OutboundMessage message in redelivered)
+        {
+            message.Deliver(stream.Id, stream.CurrentToken, utcNow);
+        }
+
+        foreach (OutboundMessage message in delivered.Skip(maxMessages))
+        {
+            message.Release();
+        }
+
+        stream.Touch(utcNow);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return ToRead(stream, delivered);
+        return ToRead(stream, redelivered);
     }
 
     public async Task<StreamRead> ReadAsync(OutboundStream stream, int maxMessages, CancellationToken cancellationToken)
@@ -101,6 +115,8 @@ internal sealed class StreamDelivery(
         {
             return claimed;
         }
+
+        claimed = claimed.OrderBy(m => m.Sequence).ToList();
 
         stream.Advance(utcNow);
         foreach (OutboundMessage message in claimed)

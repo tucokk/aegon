@@ -1,3 +1,4 @@
+using System.Text;
 using Aegon.Modules.Bacen.Domain.Messages;
 
 namespace Aegon.Modules.Bacen.UnitTests.Domain;
@@ -52,5 +53,38 @@ public sealed class OutboundMessageTests
         // Assert
         message.Status.ShouldBe(OutboundMessageStatus.Read);
         message.ReadAtUtc.ShouldBe(UtcNow.AddSeconds(1));
+    }
+
+    [Fact]
+    public void Release_Should_PutTheMessageBackInTheQueueWithTheSameResourceId()
+    {
+        // Arrange
+        var message = OutboundMessage.Enqueue("99999010", "<A/>"u8.ToArray(), UtcNow);
+        ResourceId resourceId = message.ResourceId;
+        message.Deliver(Guid.NewGuid(), "token", UtcNow);
+
+        // Act
+        message.Release();
+
+        // Assert
+        message.Status.ShouldBe(OutboundMessageStatus.Pending);
+        message.StreamId.ShouldBeNull();
+        message.PullToken.ShouldBeNull();
+        message.DeliveredAtUtc.ShouldBeNull();
+        message.ResourceId.ShouldBe(resourceId);
+    }
+
+    [Fact]
+    public void EnqueueBatch_Should_GiveAscendingIdsInTheGivenOrder()
+    {
+        // Arrange
+        byte[][] contents = Enumerable.Range(0, 50).Select(i => Encoding.UTF8.GetBytes($"<M{i}/>")).ToArray();
+
+        // Act
+        IReadOnlyList<OutboundMessage> messages = OutboundMessage.EnqueueBatch("99999010", contents, UtcNow);
+
+        // Assert
+        messages.Select(m => m.Content).ShouldBe(contents);
+        messages.Select(m => m.Id).ShouldBe(messages.Select(m => m.Id).Order());
     }
 }

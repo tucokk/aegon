@@ -46,9 +46,7 @@ internal sealed class EnqueueOutboundMessages
         {
             DateTime utcNow = dateTimeProvider.UtcNow;
 
-            OutboundMessage[] messages = request.Messages
-                .Select(content => OutboundMessage.Enqueue(request.Ispb, content, utcNow))
-                .ToArray();
+            IReadOnlyList<OutboundMessage> messages = OutboundMessage.EnqueueBatch(request.Ispb, request.Messages, utcNow);
 
             dbContext.OutboundMessages.AddRange(messages);
             await dbContext.SaveChangesAsync(cancellationToken);

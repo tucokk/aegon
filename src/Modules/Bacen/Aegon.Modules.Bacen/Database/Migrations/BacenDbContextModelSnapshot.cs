@@ -256,6 +256,13 @@ namespace Aegon.Modules.Bacen.Database.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("resource_id");
 
+                    b.Property<long>("Sequence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Sequence"));
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -276,8 +283,8 @@ namespace Aegon.Modules.Bacen.Database.Migrations
                     b.HasIndex("StreamId", "PullToken")
                         .HasDatabaseName("ix_outbound_messages_stream_id_pull_token");
 
-                    b.HasIndex("Ispb", "Status", "EnqueuedAtUtc")
-                        .HasDatabaseName("ix_outbound_messages_ispb_status_enqueued_at_utc");
+                    b.HasIndex("Ispb", "Status", "Sequence")
+                        .HasDatabaseName("ix_outbound_messages_ispb_status_sequence");
 
                     b.ToTable("outbound_messages", "bacen");
                 });

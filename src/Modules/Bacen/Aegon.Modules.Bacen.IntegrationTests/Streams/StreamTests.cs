@@ -193,6 +193,49 @@ public sealed class StreamTests(IntegrationTestWebAppFactory factory) : BaseInte
     }
 
     [Fact]
+    public async Task Read_Should_ReturnTheRestToTheQueue_WhenTheRetryAcceptsFewerMessages()
+    {
+        // Arrange
+        OutboundMessage first = await EnqueueAsync("<A/>");
+        OutboundMessage second = await EnqueueAsync("<B/>");
+        OutboundMessage third = await EnqueueAsync("<C/>");
+        HttpResponseMessage start = await IcomClient.SendAsync(Get(Start, "multipart/mixed"));
+        (await ReadPartsAsync(start)).Count.ShouldBe(3);
+
+        // Act
+        HttpResponseMessage retry = await IcomClient.SendAsync(Get(OpeningPullNext(start), "application/xml"));
+        HttpResponseMessage next = await IcomClient.SendAsync(Get(PullNext(retry), "multipart/mixed"));
+
+        // Assert
+        ResourceIdOf(retry).ShouldBe(first.ResourceId.Value);
+        (await ReadPartsAsync(next)).Select(p => p.ResourceId)
+            .ShouldBe([second.ResourceId.Value, third.ResourceId.Value]);
+        (await GetMessageAsync(first.Id)).Status.ShouldBe(OutboundMessageStatus.Read);
+    }
+
+    [Fact]
+    public async Task Read_Should_KeepTheArrivalOrder_WhenMessagesAreEnqueuedTogether()
+    {
+        // Arrange
+        string[] contents = Enumerable.Range(0, 5).Select(i => $"<M{i}/>").ToArray();
+        await WithDbContextAsync(db =>
+        {
+            db.OutboundMessages.AddRange(OutboundMessage.EnqueueBatch(
+                Ispb,
+                contents.Select(c => Encoding.UTF8.GetBytes(c)).ToList(),
+                DateTime.UtcNow));
+
+            return db.SaveChangesAsync();
+        });
+
+        // Act
+        HttpResponseMessage response = await IcomClient.SendAsync(Get(Start, "multipart/mixed"));
+
+        // Assert
+        (await ReadPartsAsync(response)).Select(p => p.Body).ShouldBe(contents);
+    }
+
+    [Fact]
     public async Task Read_Should_RedeliverWithTheSameResourceId_WhenAStreamWasAbandoned()
     {
         // Arrange
@@ -290,6 +333,18 @@ public sealed class StreamTests(IntegrationTestWebAppFactory factory) : BaseInte
 
             return message;
         });
+
+    // The token used by stream/start itself, i.e. the "previous" PI-Pull-Next after the first delivery
+    private string OpeningPullNext(HttpResponseMessage start)
+    {
+        string current = PullNext(start).Split('/').Last();
+        string previous = WithDbContextAsync(db => db.OutboundStreams.AsNoTracking()
+            .Where(s => s.CurrentToken == current)
+            .Select(s => s.PreviousToken!)
+            .SingleAsync()).GetAwaiter().GetResult();
+
+        return $"/api/v1/out/{Ispb}/stream/{previous}";
+    }
 
     private Task<OutboundMessage> GetMessageAsync(Guid id) =>
         WithDbContextAsync(db => db.OutboundMessages.AsNoTracking().SingleAsync(m => m.Id == id));
