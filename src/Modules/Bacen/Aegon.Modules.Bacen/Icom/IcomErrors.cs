@@ -35,7 +35,7 @@ internal static class IcomErrors
     public static Error Gone => Error.NotFound(
         "gone", "Recurso removido.");
 
-    // Manual section 2.2.2.10 answers 429 for too many read threads; section 2.1.4 says 503 (divergence in docs/bacen/README.md)
+    // 429 per section 2.2.2.10; section 2.1.4 says 503 (divergence in docs/bacen/README.md)
     public static Error TooManyStreams => Error.Conflict(
         "too-many-requests", "Limite de streams simultâneos excedido.");
 

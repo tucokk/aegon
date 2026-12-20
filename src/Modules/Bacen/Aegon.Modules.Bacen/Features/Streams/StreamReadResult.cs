@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace Aegon.Modules.Bacen.Features.Streams;
 
-// Manual das Interfaces de Comunicação 1.12, section 2.2.2.1: on output, each multipart part carries its own PI-ResourceId
+// Manual das Interfaces de Comunicação 1.12, section 2.2.2.1
 internal sealed class StreamReadResult(StreamRead read, StreamRequest request) : IResult
 {
     public async Task ExecuteAsync(HttpContext httpContext)

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Aegon.Modules.Bacen.Features.Streams;
 
@@ -24,11 +25,32 @@ internal sealed class StartStream
     {
         public async Task<Result<StreamRead>> Handle(Command request, CancellationToken cancellationToken)
         {
+            Result<OutboundStream> stream = await OpenAsync(request.Ispb, cancellationToken);
+            if (stream.IsFailure)
+            {
+                return stream.Error;
+            }
+
+            // Separate transaction: the ISPB lock is not held during the long polling
+            await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+            StreamRead read = await delivery.ReadAsync(stream.Value, request.MaxMessages, cancellationToken);
+
+            await transaction.CommitAsync(cancellationToken);
+
+            return read;
+        }
+
+        private async Task<Result<OutboundStream>> OpenAsync(string ispb, CancellationToken cancellationToken)
+        {
+            await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+            await delivery.LockIspbAsync(ispb, cancellationToken);
+
             DateTime utcNow = dateTimeProvider.UtcNow;
             DateTime activeSince = utcNow - delivery.Options.IdleTimeout;
 
             int openStreams = await dbContext.OutboundStreams.CountAsync(
-                s => s.Ispb == request.Ispb &&
+                s => s.Ispb == ispb &&
                      s.Status == OutboundStreamStatus.Open &&
                      s.LastActivityAtUtc >= activeSince,
                 cancellationToken);
@@ -38,10 +60,13 @@ internal sealed class StartStream
                 return IcomErrors.TooManyStreams;
             }
 
-            var stream = OutboundStream.Open(request.Ispb, utcNow);
+            var stream = OutboundStream.Open(ispb, utcNow);
             dbContext.OutboundStreams.Add(stream);
 
-            return await delivery.ReadAsync(stream, request.MaxMessages, cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            return stream;
         }
     }
 

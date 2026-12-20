@@ -1,4 +1,3 @@
-using Aegon.Common.Application.Clock;
 using Aegon.Common.Application.Messaging;
 using Aegon.Common.Domain;
 using Aegon.Modules.Bacen.Database;
@@ -8,6 +7,7 @@ using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Aegon.Modules.Bacen.Features.Streams;
 
@@ -18,33 +18,34 @@ internal sealed class ReadStream
 
     internal sealed class Handler(
         BacenDbContext dbContext,
-        StreamDelivery delivery,
-        IDateTimeProvider dateTimeProvider) : ICommandHandler<Command, StreamRead>
+        StreamDelivery delivery) : ICommandHandler<Command, StreamRead>
     {
         public async Task<Result<StreamRead>> Handle(Command request, CancellationToken cancellationToken)
         {
-            Result<OutboundStream> stream = await dbContext.FindOpenStreamAsync(
-                request.Ispb,
-                request.PullToken,
-                dateTimeProvider.UtcNow,
-                delivery.Options.IdleTimeout,
-                cancellationToken);
+            await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
+            Result<OutboundStream> stream = await delivery.OpenStreamWithLockAsync(request.Ispb, request.PullToken, cancellationToken);
             if (stream.IsFailure)
             {
                 return stream.Error;
             }
 
-            // The previous token means the PSP lost the last answer: the same messages go again
+            StreamRead read;
             if (request.PullToken != stream.Value.CurrentToken)
             {
-                return await delivery.RedeliverAsync(stream.Value, request.MaxMessages, cancellationToken);
+                // The previous token means the PSP lost the last answer: the same messages go again
+                read = await delivery.RedeliverAsync(stream.Value, request.MaxMessages, cancellationToken);
+            }
+            else
+            {
+                // Asking for the next read confirms the messages delivered with this token
+                await delivery.AcknowledgeAsync(stream.Value, request.PullToken, cancellationToken);
+                read = await delivery.ReadAsync(stream.Value, request.MaxMessages, cancellationToken);
             }
 
-            // Asking for the next read confirms the messages delivered with this token
-            await delivery.AcknowledgeAsync(stream.Value, request.PullToken, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
 
-            return await delivery.ReadAsync(stream.Value, request.MaxMessages, cancellationToken);
+            return read;
         }
     }
 

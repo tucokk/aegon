@@ -218,15 +218,15 @@ public sealed class StreamTests(IntegrationTestWebAppFactory factory) : BaseInte
     {
         // Arrange
         string[] contents = Enumerable.Range(0, 5).Select(i => $"<M{i}/>").ToArray();
-        await WithDbContextAsync(db =>
+        using var batch = new MultipartContent("mixed");
+        foreach (string content in contents)
         {
-            db.OutboundMessages.AddRange(OutboundMessage.EnqueueBatch(
-                Ispb,
-                contents.Select(c => Encoding.UTF8.GetBytes(c)).ToList(),
-                DateTime.UtcNow));
+            var part = new StringContent(content);
+            part.Headers.ContentType = MediaTypeHeaderValue.Parse("application/xml; charset=utf-8");
+            batch.Add(part);
+        }
 
-            return db.SaveChangesAsync();
-        });
+        await IcomClient.PostAsync($"api/v1/simulator/out/{Ispb}/msgs", batch);
 
         // Act
         HttpResponseMessage response = await IcomClient.SendAsync(Get(Start, "multipart/mixed"));
@@ -312,6 +312,75 @@ public sealed class StreamTests(IntegrationTestWebAppFactory factory) : BaseInte
     }
 
     [Fact]
+    public async Task Read_Should_AnswerTheSameBatch_WhenTheSamePullNextIsReadTwiceAtOnce()
+    {
+        // Arrange
+        await EnqueueAsync("<A/>");
+        HttpResponseMessage start = await IcomClient.GetAsync(Start);
+        OutboundMessage second = await EnqueueAsync("<B/>");
+
+        // Act
+        HttpResponseMessage[] responses = await Task.WhenAll(
+            IcomClient.GetAsync(PullNext(start)),
+            IcomClient.GetAsync(PullNext(start)));
+
+        // Assert
+        responses.ShouldAllBe(r => r.StatusCode == HttpStatusCode.OK);
+        responses.Select(ResourceIdOf).ShouldAllBe(id => id == second.ResourceId.Value);
+        PullNext(responses[0]).ShouldBe(PullNext(responses[1]));
+
+        HttpResponseMessage next = await IcomClient.GetAsync(PullNext(responses[0]));
+        next.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await GetMessageAsync(second.Id)).Status.ShouldBe(OutboundMessageStatus.Read);
+    }
+
+    [Fact]
+    public async Task Delete_Should_WaitForTheReadInProgress()
+    {
+        // Arrange
+        HttpResponseMessage start = await IcomClient.GetAsync(Start);
+        Task<HttpResponseMessage> reading = IcomClient.GetAsync(PullNext(start));
+        await Task.Delay(IntegrationTestWebAppFactory.StreamWaitInMilliseconds / 4);
+
+        // Act
+        Task<HttpResponseMessage> closing = IcomClient.DeleteAsync(PullNext(start));
+        await Task.Delay(IntegrationTestWebAppFactory.StreamWaitInMilliseconds / 4);
+        OutboundMessage message = await EnqueueAsync("<Late/>");
+
+        HttpResponseMessage read = await reading;
+        HttpResponseMessage closed = await closing;
+
+        // Assert
+        read.StatusCode.ShouldBe(HttpStatusCode.OK);
+        ResourceIdOf(read).ShouldBe(message.ResourceId.Value);
+        closed.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await WithDbContextAsync(db => db.OutboundStreams.AsNoTracking().SingleAsync())).Status
+            .ShouldBe(OutboundStreamStatus.Closed);
+    }
+
+    [Fact]
+    public async Task Start_Should_RespectTheLimit_WhenStreamsAreOpenedAtOnce()
+    {
+        // Arrange
+        await WithDbContextAsync(db =>
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                db.OutboundStreams.Add(OutboundStream.Open(Ispb, DateTime.UtcNow));
+            }
+
+            return db.SaveChangesAsync();
+        });
+
+        // Act
+        HttpResponseMessage[] responses = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => IcomClient.GetAsync(Start)));
+
+        // Assert
+        responses.Count(r => r.StatusCode == HttpStatusCode.NoContent).ShouldBe(1);
+        responses.Count(r => r.StatusCode == HttpStatusCode.TooManyRequests).ShouldBe(3);
+    }
+
+    [Fact]
     public async Task Stream_Should_NotAnswer_OnTheApiPort()
     {
         // Act
@@ -328,13 +397,10 @@ public sealed class StreamTests(IntegrationTestWebAppFactory factory) : BaseInte
             db.OutboundMessages.Add(message);
             await db.SaveChangesAsync();
 
-            // Keeps the enqueue order strict for the ORDER BY
-            await Task.Delay(5);
-
             return message;
         });
 
-    // The token used by stream/start itself, i.e. the "previous" PI-Pull-Next after the first delivery
+    // The token stream/start itself used, which becomes the previous one after the first delivery
     private string OpeningPullNext(HttpResponseMessage start)
     {
         string current = PullNext(start).Split('/').Last();

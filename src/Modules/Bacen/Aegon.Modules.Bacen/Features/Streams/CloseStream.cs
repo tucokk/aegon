@@ -8,6 +8,7 @@ using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Aegon.Modules.Bacen.Features.Streams;
 
@@ -23,28 +24,24 @@ internal sealed class CloseStream
     {
         public async Task<Result> Handle(Command request, CancellationToken cancellationToken)
         {
-            DateTime utcNow = dateTimeProvider.UtcNow;
+            await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-            Result<OutboundStream> stream = await dbContext.FindOpenStreamAsync(
-                request.Ispb,
-                request.PullToken,
-                utcNow,
-                delivery.Options.IdleTimeout,
-                cancellationToken);
+            Result<OutboundStream> stream = await delivery.OpenStreamWithLockAsync(request.Ispb, request.PullToken, cancellationToken);
 
             if (stream.IsFailure)
             {
                 return stream.Error;
             }
 
-            // With the previous token the PSP never got the last answer, so those messages stay unconfirmed
+            // The previous token means the last answer was lost: nothing to confirm
             if (request.PullToken == stream.Value.CurrentToken)
             {
                 await delivery.AcknowledgeAsync(stream.Value, request.PullToken, cancellationToken);
             }
 
-            stream.Value.Close(utcNow);
+            stream.Value.Close(dateTimeProvider.UtcNow);
             await dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
 
             return Result.Success();
         }

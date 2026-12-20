@@ -12,11 +12,11 @@ using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Options;
 
 namespace Aegon.Modules.Bacen.Features.Simulator;
 
-// Puts messages on the output stream of a PSP, as if the SPI had generated them
 internal sealed class EnqueueOutboundMessages
 {
     internal sealed record Command(string Ispb, IReadOnlyList<byte[]> Messages) : ICommand<string[]>;
@@ -45,13 +45,23 @@ internal sealed class EnqueueOutboundMessages
         public async Task<Result<string[]>> Handle(Command request, CancellationToken cancellationToken)
         {
             DateTime utcNow = dateTimeProvider.UtcNow;
+            var resourceIds = new List<string>();
 
-            IReadOnlyList<OutboundMessage> messages = OutboundMessage.EnqueueBatch(request.Ispb, request.Messages, utcNow);
+            // One insert at a time: EF orders a batch by key, and the sequence must follow the request order
+            await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-            dbContext.OutboundMessages.AddRange(messages);
-            await dbContext.SaveChangesAsync(cancellationToken);
+            foreach (byte[] content in request.Messages)
+            {
+                var message = OutboundMessage.Enqueue(request.Ispb, content, utcNow);
+                dbContext.OutboundMessages.Add(message);
+                await dbContext.SaveChangesAsync(cancellationToken);
 
-            return messages.Select(m => m.ResourceId.Value).ToArray();
+                resourceIds.Add(message.ResourceId.Value);
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+
+            return resourceIds.ToArray();
         }
     }
 

@@ -1,4 +1,3 @@
-using System.Text;
 using Aegon.Modules.Bacen.Domain.Messages;
 
 namespace Aegon.Modules.Bacen.UnitTests.Domain;
@@ -72,19 +71,5 @@ public sealed class OutboundMessageTests
         message.PullToken.ShouldBeNull();
         message.DeliveredAtUtc.ShouldBeNull();
         message.ResourceId.ShouldBe(resourceId);
-    }
-
-    [Fact]
-    public void EnqueueBatch_Should_GiveAscendingIdsInTheGivenOrder()
-    {
-        // Arrange
-        byte[][] contents = Enumerable.Range(0, 50).Select(i => Encoding.UTF8.GetBytes($"<M{i}/>")).ToArray();
-
-        // Act
-        IReadOnlyList<OutboundMessage> messages = OutboundMessage.EnqueueBatch("99999010", contents, UtcNow);
-
-        // Assert
-        messages.Select(m => m.Content).ShouldBe(contents);
-        messages.Select(m => m.Id).ShouldBe(messages.Select(m => m.Id).Order());
     }
 }
