@@ -43,6 +43,13 @@ internal static class Admi002
     private static string NewBusinessMessageId() =>
         $"M{SpiIspb}{RandomNumberGenerator.GetString(Alphanumerics, 23)}";
 
-    private static string? Truncate(string? value, int maxLength) =>
-        string.IsNullOrWhiteSpace(value) ? null : value.Length <= maxLength ? value : value[..maxLength];
+    private static string? Truncate(string? value, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        return value.Length <= maxLength ? value : value[..maxLength];
+    }
 }
