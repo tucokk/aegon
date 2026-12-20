@@ -5,6 +5,7 @@ using Aegon.Api.Middleware;
 using Aegon.Common.Application;
 using Aegon.Common.Infrastructure;
 using Aegon.Common.Presentation.Endpoints;
+using Aegon.Modules.Bacen;
 using Aegon.Modules.Example.Infrastructure;
 using Aegon.Modules.Accounts.Infrastructure;
 using Aegon.Modules.Spi.Infrastructure;
@@ -24,7 +25,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddApplication([
     Aegon.Modules.Example.Application.AssemblyReference.Assembly,
     Aegon.Modules.Spi.Application.AssemblyReference.Assembly,
-    Aegon.Modules.Accounts.Application.AssemblyReference.Assembly
+    Aegon.Modules.Accounts.Application.AssemblyReference.Assembly,
+    Aegon.Modules.Bacen.AssemblyReference.Assembly
 ]);
 
 string databaseConnectionString = builder.Configuration.GetConnectionString("Database")!;
@@ -40,7 +42,7 @@ builder.Services.AddInfrastructure(
     redisConnectionString);
 
 builder.Configuration.AddModuleConfiguration(
-    ["example", "spi", "accounts"]);
+    ["example", "spi", "accounts", "bacen"]);
 
 builder.Services.AddHealthChecks()
     .AddNpgSql(databaseConnectionString)
@@ -49,17 +51,23 @@ builder.Services.AddHealthChecks()
 builder.Services.AddExampleModule(builder.Configuration);
 builder.Services.AddSpiModule(builder.Configuration);
 builder.Services.AddAccountsModule(builder.Configuration);
+builder.Services.AddBacenModule(builder.Configuration);
 
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapScalarApiReference(options => options
+        .AddDocument("v1", "Aegon")
+        .AddDocument(BacenModule.OpenApiDocumentName, "Bacen (ICOM simulada)"));
     app.ApplyMigrations();
 }
 
+app.UseCors();
+
 app.MapEndpoints();
+app.MapBacenModule();
 
 app.MapHealthChecks("health", new HealthCheckOptions()
 {

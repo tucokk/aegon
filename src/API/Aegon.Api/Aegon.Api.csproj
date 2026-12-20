@@ -29,6 +29,7 @@
       <ProjectReference Include="..\..\Modules\Example\Aegon.Modules.Example.Infrastructure\Aegon.Modules.Example.Infrastructure.csproj" />
       <ProjectReference Include="..\..\Modules\Spi\Aegon.Modules.Spi.Infrastructure\Aegon.Modules.Spi.Infrastructure.csproj" />
       <ProjectReference Include="..\..\Modules\Accounts\Aegon.Modules.Accounts.Infrastructure\Aegon.Modules.Accounts.Infrastructure.csproj" />
+      <ProjectReference Include="..\..\Modules\Bacen\Aegon.Modules.Bacen\Aegon.Modules.Bacen.csproj" />
     </ItemGroup>
 
     <ItemGroup>

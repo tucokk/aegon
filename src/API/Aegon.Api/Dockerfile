@@ -3,6 +3,8 @@ USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
+# Simulated ICOM (Bacen:Icom:Port)
+EXPOSE 5142
 
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
@@ -33,6 +35,7 @@ COPY ["src/Modules/Spi/Aegon.Modules.Spi.IntegrationEvents/Aegon.Modules.Spi.Int
 COPY ["src/Modules/Accounts/Aegon.Modules.Accounts.IntegrationEvents/Aegon.Modules.Accounts.IntegrationEvents.csproj", "src/Modules/Accounts/Aegon.Modules.Accounts.IntegrationEvents/"]
 COPY ["src/Modules/Spi/Aegon.Modules.Spi.Presentation/Aegon.Modules.Spi.Presentation.csproj", "src/Modules/Spi/Aegon.Modules.Spi.Presentation/"]
 COPY ["src/Modules/Accounts/Aegon.Modules.Accounts.Presentation/Aegon.Modules.Accounts.Presentation.csproj", "src/Modules/Accounts/Aegon.Modules.Accounts.Presentation/"]
+COPY ["src/Modules/Bacen/Aegon.Modules.Bacen/Aegon.Modules.Bacen.csproj", "src/Modules/Bacen/Aegon.Modules.Bacen/"]
 
 RUN dotnet restore "src/API/Aegon.Api/Aegon.Api.csproj"
 

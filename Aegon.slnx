@@ -54,6 +54,14 @@
     <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.Domain.UnitTests/Aegon.Modules.Accounts.Domain.UnitTests.csproj" />
     <Project Path="src/Modules/Accounts/Aegon.Modules.Accounts.ArchitectureTests/Aegon.Modules.Accounts.ArchitectureTests.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Bacen/">
+    <Project Path="src/Modules/Bacen/Aegon.Modules.Bacen/Aegon.Modules.Bacen.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Bacen/tests/">
+    <Project Path="src/Modules/Bacen/Aegon.Modules.Bacen.UnitTests/Aegon.Modules.Bacen.UnitTests.csproj" />
+    <Project Path="src/Modules/Bacen/Aegon.Modules.Bacen.IntegrationTests/Aegon.Modules.Bacen.IntegrationTests.csproj" />
+    <Project Path="src/Modules/Bacen/Aegon.Modules.Bacen.ArchitectureTests/Aegon.Modules.Bacen.ArchitectureTests.csproj" />
+  </Folder>
   <Folder Name="/test/">
     <Project Path="test/Aegon.ArchitectureTests/Aegon.ArchitectureTests.csproj" />
   </Folder>

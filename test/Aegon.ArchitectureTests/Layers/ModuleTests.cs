@@ -53,6 +53,28 @@ public class ModuleTests : BaseTest
     }
 
     [Fact]
+    public void BacenModule_ShouldNotReferenceAnyOtherModule()
+    {
+        GetForbiddenModuleReferences([Modules.Bacen.AssemblyReference.Assembly], "Bacen").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void SpiAndBacen_ShouldNotReferenceEachOther()
+    {
+        // Only HTTP, not even PublicApi (docs/decisions/bacen-simulation.md)
+        List<Assembly> spiAssemblies =
+        [
+            Modules.Spi.Domain.AssemblyReference.Assembly,
+            Modules.Spi.Application.AssemblyReference.Assembly,
+            Modules.Spi.Presentation.AssemblyReference.Assembly,
+            typeof(SpiModule).Assembly
+        ];
+
+        GetReferencesToModule(spiAssemblies, "Bacen").Should().BeEmpty();
+        GetReferencesToModule([Modules.Bacen.AssemblyReference.Assembly], "Spi").Should().BeEmpty();
+    }
+
+    [Fact]
     public void Module_ShouldAllowReferencingOtherModulePublicApi()
     {
         GetForbiddenModuleReferences(["Aegon.Modules.Accounts.PublicApi"], "Spi").Should().BeEmpty();
