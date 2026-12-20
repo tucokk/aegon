@@ -189,6 +189,10 @@ namespace Aegon.Modules.Bacen.Database.Migrations
                         .HasColumnName("ispb")
                         .IsFixedLength();
 
+                    b.Property<DateTime?>("ProcessedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("processed_at_utc");
+
                     b.Property<DateTime>("ReceivedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("received_at_utc");

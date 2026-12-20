@@ -9,25 +9,15 @@ public sealed class OutboundMessage : Entity
     }
 
     public Guid Id { get; private init; }
-
     public long Sequence { get; private init; }
-
     public ResourceId ResourceId { get; private init; } = null!;
-
     public string Ispb { get; private init; } = null!;
-
     public byte[] Content { get; private init; } = null!;
-
     public OutboundMessageStatus Status { get; private set; }
-
     public Guid? StreamId { get; private set; }
-
     public string? PullToken { get; private set; }
-
     public DateTime EnqueuedAtUtc { get; private init; }
-
     public DateTime? DeliveredAtUtc { get; private set; }
-
     public DateTime? ReadAtUtc { get; private set; }
 
     public static OutboundMessage Enqueue(string ispb, byte[] content, DateTime utcNow) =>

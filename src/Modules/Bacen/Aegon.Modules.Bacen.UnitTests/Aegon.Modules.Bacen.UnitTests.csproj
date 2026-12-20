@@ -22,6 +22,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Iso20022\Examples\*.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Aegon.Modules.Bacen\Aegon.Modules.Bacen.csproj" />
   </ItemGroup>
 

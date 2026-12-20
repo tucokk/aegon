@@ -15,6 +15,7 @@ using Aegon.Modules.Bacen.Database;
 using Aegon.Modules.Bacen.Features.Catalog;
 using Aegon.Modules.Bacen.Features.Streams;
 using Aegon.Modules.Bacen.Icom;
+using Aegon.Modules.Bacen.Iso20022;
 using Aegon.Modules.Bacen.Simulator;
 using Aegon.Modules.Bacen.Outbox;
 
@@ -60,6 +61,8 @@ public static class BacenModule
             services.Configure<CatalogOptions>(configuration.GetSection(CatalogOptions.SectionName));
             services.Configure<StreamOptions>(configuration.GetSection(StreamOptions.SectionName));
             services.AddScoped<StreamDelivery>();
+            services.AddSingleton<MessageSchemas>();
+            services.AddSingleton<MessageValidator>();
 
             int port = configuration.GetSection(IcomOptions.SectionName).Get<IcomOptions>()?.Port ?? 0;
 
