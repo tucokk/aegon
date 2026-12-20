@@ -13,7 +13,9 @@ using Aegon.Common.Application.Messaging;
 using Aegon.Common.Infrastructure.Outbox;
 using Aegon.Modules.Bacen.Database;
 using Aegon.Modules.Bacen.Features.Catalog;
+using Aegon.Modules.Bacen.Features.Streams;
 using Aegon.Modules.Bacen.Icom;
+using Aegon.Modules.Bacen.Simulator;
 using Aegon.Modules.Bacen.Outbox;
 
 namespace Aegon.Modules.Bacen;
@@ -53,7 +55,11 @@ public static class BacenModule
         private void AddIcom(IConfiguration configuration)
         {
             services.Configure<IcomOptions>(configuration.GetSection(IcomOptions.SectionName));
+            services.Configure<RouteOptions>(options =>
+                options.SetParameterPolicy<IspbRouteConstraint>(IspbRouteConstraint.Name));
             services.Configure<CatalogOptions>(configuration.GetSection(CatalogOptions.SectionName));
+            services.Configure<StreamOptions>(configuration.GetSection(StreamOptions.SectionName));
+            services.AddScoped<StreamDelivery>();
 
             int port = configuration.GetSection(IcomOptions.SectionName).Get<IcomOptions>()?.Port ?? 0;
 
@@ -76,11 +82,17 @@ public static class BacenModule
                 });
             });
 
+            services.AddEndpoints<IIcomEndpoint>();
+            services.AddEndpoints<ISimulatorEndpoint>();
+        }
+
+        private void AddEndpoints<TEndpoint>()
+        {
             ServiceDescriptor[] endpoints = AssemblyReference.Assembly
                 .DefinedTypes
                 .Where(type => type is { IsAbstract: false, IsInterface: false } &&
-                               type.IsAssignableTo(typeof(IIcomEndpoint)))
-                .Select(type => ServiceDescriptor.Transient(typeof(IIcomEndpoint), type))
+                               type.IsAssignableTo(typeof(TEndpoint)))
+                .Select(type => ServiceDescriptor.Transient(typeof(TEndpoint), type))
                 .ToArray();
 
             services.TryAddEnumerable(endpoints);
@@ -115,16 +127,22 @@ public static class BacenModule
     {
         IcomOptions icomOptions = app.ServiceProvider.GetRequiredService<IOptions<IcomOptions>>().Value;
 
-        RouteGroupBuilder icom = app.MapGroup(string.Empty)
+        RouteGroupBuilder port = app.MapGroup(string.Empty)
             .RequireHost($"*:{icomOptions.Port}")
             .RequireCors(IcomCorsPolicy)
             .WithGroupName(OpenApiDocumentName)
-            .WithTags("ICOM")
             .AddEndpointFilter<IcomExceptionFilter>();
 
+        RouteGroupBuilder icom = port.MapGroup(string.Empty).WithTags("ICOM");
         foreach (IIcomEndpoint endpoint in app.ServiceProvider.GetRequiredService<IEnumerable<IIcomEndpoint>>())
         {
             endpoint.MapEndpoint(icom);
+        }
+
+        RouteGroupBuilder simulator = port.MapGroup(string.Empty).WithTags("Simulador");
+        foreach (ISimulatorEndpoint endpoint in app.ServiceProvider.GetRequiredService<IEnumerable<ISimulatorEndpoint>>())
+        {
+            endpoint.MapEndpoint(simulator);
         }
 
         return app;

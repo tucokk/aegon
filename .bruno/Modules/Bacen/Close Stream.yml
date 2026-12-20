@@ -1,0 +1,19 @@
+info:
+  name: Close Stream
+  type: http
+  seq: 8
+
+http:
+  method: DELETE
+  url: "{{icomUrl}}{{pullNext}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Confirms the last read and closes the stream (run Start Stream first). Expects 200 OK; 410 Gone if the stream was
+  already closed.

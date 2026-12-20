@@ -24,7 +24,7 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await WithDbContextAsync(dbContext =>
-            dbContext.Database.ExecuteSqlRawAsync("TRUNCATE TABLE bacen.inbound_messages, bacen.outbox_message_consumers, bacen.outbox_messages;"));
+            dbContext.Database.ExecuteSqlRawAsync("TRUNCATE TABLE bacen.inbound_messages, bacen.outbound_messages, bacen.outbound_streams, bacen.outbox_message_consumers, bacen.outbox_messages;"));
     }
 
     public Task DisposeAsync() => Task.CompletedTask;

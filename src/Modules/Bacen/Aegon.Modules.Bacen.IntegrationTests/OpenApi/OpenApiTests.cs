@@ -6,7 +6,7 @@ namespace Aegon.Modules.Bacen.IntegrationTests.OpenApi;
 public sealed class OpenApiTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
     [Fact]
-    public async Task BacenDocument_Should_ListOnlyTheIcomRoutes()
+    public async Task BacenDocument_Should_ListOnlyTheIcomAndSimulatorRoutes()
     {
         // Act
         JsonElement document = await GetDocumentAsync("bacen");
@@ -17,7 +17,14 @@ public sealed class OpenApiTests(IntegrationTestWebAppFactory factory) : BaseInt
             .ShouldBe($"http://localhost:{IntegrationTestWebAppFactory.IcomPort}");
 
         document.GetProperty("paths").EnumerateObject().Select(p => p.Name).ShouldBe(
-            ["/api/v1/in/catalog", "/api/v1/out/catalog", "/api/v1/in/{ispb}/msgs"],
+            [
+                "/api/v1/in/catalog",
+                "/api/v1/out/catalog",
+                "/api/v1/in/{ispb}/msgs",
+                "/api/v1/out/{ispb}/stream/start",
+                "/api/v1/out/{ispb}/stream/{pullToken}",
+                "/api/v1/simulator/out/{ispb}/msgs"
+            ],
             ignoreOrder: true);
     }
 

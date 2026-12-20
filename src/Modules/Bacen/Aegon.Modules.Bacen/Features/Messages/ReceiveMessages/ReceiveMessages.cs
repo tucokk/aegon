@@ -12,7 +12,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Microsoft.OpenApi;
 
 namespace Aegon.Modules.Bacen.Features.Messages.ReceiveMessages;
 
@@ -72,7 +71,7 @@ internal sealed class ReceiveMessages
     {
         public void MapEndpoint(IEndpointRouteBuilder app)
         {
-            app.MapPost("api/v1/in/{ispb:regex(^[0-9]{{8}}$)}/msgs", async (
+            app.MapPost("api/v1/in/{ispb:ispb}/msgs", async (
                 string ispb,
                 HttpContext context,
                 ISender sender,
@@ -103,21 +102,7 @@ internal sealed class ReceiveMessages
                 return Results.StatusCode(StatusCodes.Status201Created);
             })
             .WithSummary("Send one or more messages to the SPI")
-            .AddOpenApiOperationTransformer((operation, _, _) =>
-            {
-                // Documentation only: Accepts() would make routing answer 415 before the ICOM rules run
-                operation.RequestBody = new OpenApiRequestBody
-                {
-                    Required = true,
-                    Content = new Dictionary<string, OpenApiMediaType>
-                    {
-                        [IcomContentTypes.Xml] = new() { Schema = new OpenApiSchema { Type = JsonSchemaType.String } },
-                        [IcomContentTypes.MultipartMixed] = new() { Schema = new OpenApiSchema { Type = JsonSchemaType.String } }
-                    }
-                };
-
-                return Task.CompletedTask;
-            })
+            .AcceptsIcomMessages()
             .Produces(StatusCodes.Status201Created)
             .Produces(StatusCodes.Status400BadRequest, contentType: IcomContentTypes.ProblemXml)
             .Produces(StatusCodes.Status411LengthRequired, contentType: IcomContentTypes.ProblemXml)

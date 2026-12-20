@@ -1,8 +1,10 @@
+using System.Globalization;
 using Aegon.Modules.Bacen.Database;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Quartz;
@@ -14,6 +16,7 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
 {
     public const int IcomPort = 5142;
     public const int MaxRequestBodySizeInBytes = 64 * 1024;
+    public const int StreamWaitInMilliseconds = 1000;
 
     private readonly PostgreSqlContainer _dbContainer = new PostgreSqlBuilder("postgres:17")
         .WithDatabase("aegon")
@@ -24,8 +27,16 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Database", _dbContainer.GetConnectionString());
-        builder.UseSetting("Bacen:Icom:Port", IcomPort.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        builder.UseSetting("Bacen:Icom:MaxRequestBodySizeInBytes", MaxRequestBodySizeInBytes.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        builder.UseSetting("Bacen:Icom:Port", IcomPort.ToString(CultureInfo.InvariantCulture));
+
+        // modules.bacen.json is loaded after UseSetting, so the test values must come last
+        builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["Bacen:Icom:MaxRequestBodySizeInBytes"] = MaxRequestBodySizeInBytes.ToString(CultureInfo.InvariantCulture),
+                ["Bacen:Icom:Stream:WaitTimeoutInMilliseconds"] = StreamWaitInMilliseconds.ToString(CultureInfo.InvariantCulture),
+                ["Bacen:Icom:Stream:PollIntervalInMilliseconds"] = "50"
+            }));
 
         builder.ConfigureTestServices(services =>
         {

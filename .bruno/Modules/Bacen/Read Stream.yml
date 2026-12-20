@@ -1,0 +1,31 @@
+info:
+  name: Read Stream
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{icomUrl}}{{pullNext}}"
+  headers:
+    - name: Accept
+      value: multipart/mixed
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getHeader("pi-pull-next")) {
+          bru.setVar("pullNext", res.getHeader("pi-pull-next"));
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Reads the next messages using the PI-Pull-Next of the previous answer (run Start Stream first). This read confirms
+  the messages delivered before. Expects 200 OK or 204 No Content; 410 Gone if the stream was closed or stayed idle,
+  404 Not Found for an unknown path.
