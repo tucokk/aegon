@@ -8,7 +8,6 @@ using Aegon.Common.Presentation.Endpoints;
 using Aegon.Modules.Bacen;
 using Aegon.Modules.Example.Infrastructure;
 using Aegon.Modules.Accounts.Infrastructure;
-using Aegon.Modules.Spi.Infrastructure;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -24,7 +23,6 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddApplication([
     Aegon.Modules.Example.Application.AssemblyReference.Assembly,
-    Aegon.Modules.Spi.Application.AssemblyReference.Assembly,
     Aegon.Modules.Accounts.Application.AssemblyReference.Assembly,
     Aegon.Modules.Bacen.AssemblyReference.Assembly
 ]);
@@ -35,21 +33,19 @@ string redisConnectionString = builder.Configuration.GetConnectionString("Cache"
 builder.Services.AddInfrastructure(
     [
         ExampleModule.ConfigureConsumers,
-        SpiModule.ConfigureConsumers,
         AccountsModule.ConfigureConsumers
     ],
     databaseConnectionString,
     redisConnectionString);
 
 builder.Configuration.AddModuleConfiguration(
-    ["example", "spi", "accounts", "bacen"]);
+    ["example", "accounts", "bacen"]);
 
 builder.Services.AddHealthChecks()
     .AddNpgSql(databaseConnectionString)
     .AddRedis(redisConnectionString);
 
 builder.Services.AddExampleModule(builder.Configuration);
-builder.Services.AddSpiModule(builder.Configuration);
 builder.Services.AddAccountsModule(builder.Configuration);
 builder.Services.AddBacenModule(builder.Configuration);
 
