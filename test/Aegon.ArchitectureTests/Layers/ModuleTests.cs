@@ -3,7 +3,6 @@ using Aegon.ArchitectureTests.Abstractions;
 using Aegon.Modules.Accounts.Infrastructure;
 using Aegon.Modules.Example.Domain.Items;
 using Aegon.Modules.Example.Infrastructure;
-using Aegon.Modules.Spi.Infrastructure;
 using FluentAssertions;
 
 namespace Aegon.ArchitectureTests.Layers;
@@ -25,20 +24,6 @@ public class ModuleTests : BaseTest
     }
 
     [Fact]
-    public void SpiModule_ShouldNotReferenceAnyOtherModule()
-    {
-        List<Assembly> spiAssemblies =
-        [
-            Modules.Spi.Domain.AssemblyReference.Assembly,
-            Modules.Spi.Application.AssemblyReference.Assembly,
-            Modules.Spi.Presentation.AssemblyReference.Assembly,
-            typeof(SpiModule).Assembly
-        ];
-
-        GetForbiddenModuleReferences(spiAssemblies, "Spi").Should().BeEmpty();
-    }
-
-    [Fact]
     public void AccountsModule_ShouldNotReferenceAnyOtherModule()
     {
         List<Assembly> accountsAssemblies =
@@ -56,22 +41,6 @@ public class ModuleTests : BaseTest
     public void BacenModule_ShouldNotReferenceAnyOtherModule()
     {
         GetForbiddenModuleReferences([Modules.Bacen.AssemblyReference.Assembly], "Bacen").Should().BeEmpty();
-    }
-
-    [Fact]
-    public void SpiAndBacen_ShouldNotReferenceEachOther()
-    {
-        // Only HTTP, not even PublicApi (docs/decisions/bacen-simulation.md)
-        List<Assembly> spiAssemblies =
-        [
-            Modules.Spi.Domain.AssemblyReference.Assembly,
-            Modules.Spi.Application.AssemblyReference.Assembly,
-            Modules.Spi.Presentation.AssemblyReference.Assembly,
-            typeof(SpiModule).Assembly
-        ];
-
-        GetReferencesToModule(spiAssemblies, "Bacen").Should().BeEmpty();
-        GetReferencesToModule([Modules.Bacen.AssemblyReference.Assembly], "Spi").Should().BeEmpty();
     }
 
     [Fact]
