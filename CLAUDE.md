@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Projeto
 
-O Aegon é um projeto de estudo: um PSP participante direto do Pix, seguindo a documentação oficial do BCB em `docs/bacen/`. O BCB (SPI e DICT) e o PSP do outro lado são simulados, porque o ambiente de homologação é fechado. A forma do mock ainda está em aberto (módulo próprio, Wiremock ou filas).
+O Aegon é um projeto de estudo: um PSP participante direto do Pix, seguindo a documentação oficial do BCB em `docs/bacen/`. O BCB (SPI e DICT) e o PSP do outro lado são simulados, porque o ambiente de homologação é fechado. O BCB é simulado pelo módulo `Bacen` (ver `docs/decisions/bacen-simulation.md`).
 
 - `README.md`: objetivo, arquitetura, estado dos módulos e configuração local.
 - `docs/IDEA.md`: milestones, jornadas e requisitos. É a fonte do escopo.
@@ -16,7 +16,7 @@ Idioma: código e nomes em inglês. Documentação, issues e conversa em portugu
 
 ```bash
 docker compose up -d                                        # PostgreSQL, Redis e Seq
-dotnet run --project src/API/Aegon.Api/Aegon.Api.csproj     # API em http://localhost:5141 (Scalar em /scalar)
+dotnet run --project src/API/Aegon.Api/Aegon.Api.csproj     # API em http://localhost:5141 (Scalar em /scalar) e ICOM simulada em http://localhost:5142
 dotnet build Aegon.slnx
 dotnet test Aegon.slnx                                      # os IntegrationTests precisam de Docker (Testcontainers)
 dotnet test <caminho do .csproj> --filter "FullyQualifiedName~NomeDoTeste"   # um teste ou classe
@@ -33,7 +33,7 @@ Monolito modular: `src/API/Aegon.Api` é o único processo e hospeda todos os m�
 
 - `src/Common/*`: blocos compartilhados. Domain (`Result`, `Error`, `Entity`, domain events), Application (pipeline do MediatR, contratos de command/query, clock, cache, event bus), Infrastructure (jobs Quartz, outbox, inbox, event bus) e Presentation (endpoints e `ApiResults`).
 - `src/Modules/<Módulo>/`: camadas `Domain`, `Application`, `Infrastructure`, `Presentation`, `IntegrationEvents`, opcionalmente `PublicApi`, e os projetos de teste do módulo. O `Example` é o módulo de referência (Clean Architecture + DDD); cada módulo escolhe o próprio estilo. O `Backoffice` ainda não existe (só pastas `bin`/`obj`); hoje o backoffice são os endpoints `backoffice/...` dentro do `Accounts`.
-- `Accounts` é o core bancário (cliente, conta, reserva, movimentação) e não conhece o Pix. `Spi` guarda o Pix e as mensagens ISO 20022. `Dict` e `Bacen` são planejados.
+- `Accounts` é o core bancário (cliente, conta, reserva, movimentação) e não conhece o Pix. `Spi` guarda o Pix e as mensagens ISO 20022. `Bacen` simula o BCB (ICOM do SPI e o PSP do outro lado): vertical slices num projeto só, sem `PublicApi` nem `IntegrationEvents`, com as rotas da ICOM (`IIcomEndpoint`) numa porta própria (`Bacen:Icom:Port`, `RequireHost`). `Spi` e `Bacen` só se falam por HTTP, nunca por referência. `Dict` é planejado.
 - Registrar um módulo exige mexer em `Program.cs` em quatro pontos: assembly de Application em `AddApplication`, `ConfigureConsumers` em `AddInfrastructure`, o nome em `AddModuleConfiguration` e `Add<Modulo>Module`. Para criar um módulo inteiro, use a skill `create-new-module`.
 - Opções de cada módulo vêm de `modules.<nome>.json` (e `.Development.json`) em `src/API/Aegon.Api`.
 
