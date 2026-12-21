@@ -23,7 +23,9 @@ public sealed class OpenApiTests(IntegrationTestWebAppFactory factory) : BaseInt
                 "/api/v1/in/{ispb}/msgs",
                 "/api/v1/out/{ispb}/stream/start",
                 "/api/v1/out/{ispb}/stream/{pullToken}",
-                "/api/v1/simulator/out/{ispb}/msgs"
+                "/api/v1/simulator/out/{ispb}/msgs",
+                "/api/v1/simulator/pi-accounts/{ispb}",
+                "/api/v1/simulator/pi-accounts/{ispb}/deposits"
             ],
             ignoreOrder: true);
     }

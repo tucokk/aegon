@@ -50,6 +50,14 @@ public abstract class XmlNodeBuilder<TSelf>
 
     public TSelf Element(string name, Action<XmlElementBuilder> configure) => AddChild(name, configure);
 
+    // Adds an element built elsewhere, such as a part copied from a received message
+    public TSelf Element(XElement element)
+    {
+        Node.Add(new XElement(element));
+
+        return Self;
+    }
+
     public TSelf OptionalElement(string name, string? value) =>
         value is null ? Self : Element(name, value);
 

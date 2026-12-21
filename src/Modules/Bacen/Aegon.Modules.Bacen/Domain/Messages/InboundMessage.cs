@@ -4,7 +4,6 @@ namespace Aegon.Modules.Bacen.Domain.Messages;
 
 public sealed class InboundMessage : Entity
 {
-    public const int IspbLength = 8;
     public const int MaxPerRequest = 10;
 
     private InboundMessage()
@@ -13,13 +12,14 @@ public sealed class InboundMessage : Entity
 
     public Guid Id { get; private init; }
     public ResourceId ResourceId { get; private init; } = null!;
-    public string Ispb { get; private init; } = null!;
+    public Ispb Ispb { get; private init; } = null!;
     public byte[] Content { get; private init; } = null!;
     public InboundMessageStatus Status { get; private set; }
     public DateTime ReceivedAtUtc { get; private init; }
+    public string? Definition { get; private set; }
     public DateTime? ProcessedAtUtc { get; private set; }
 
-    public static InboundMessage Receive(string ispb, byte[] content, DateTime utcNow)
+    public static InboundMessage Receive(Ispb ispb, byte[] content, DateTime utcNow)
     {
         var message = new InboundMessage
         {
@@ -36,11 +36,21 @@ public sealed class InboundMessage : Entity
         return message;
     }
 
-    public Result Accept(DateTime utcNow) => Process(InboundMessageStatus.Accepted, utcNow);
+    public Result Accept(string definition, DateTime utcNow)
+    {
+        Result result = Process(InboundMessageStatus.Accepted, definition, utcNow);
+        if (result.IsSuccess)
+        {
+            Raise(new InboundMessageAcceptedDomainEvent(Id, definition));
+        }
 
-    public Result Reject(DateTime utcNow) => Process(InboundMessageStatus.Rejected, utcNow);
+        return result;
+    }
 
-    private Result Process(InboundMessageStatus status, DateTime utcNow)
+    public Result Reject(string? definition, DateTime utcNow) =>
+        Process(InboundMessageStatus.Rejected, definition, utcNow);
+
+    private Result Process(InboundMessageStatus status, string? definition, DateTime utcNow)
     {
         if (Status != InboundMessageStatus.Received)
         {
@@ -48,6 +58,7 @@ public sealed class InboundMessage : Entity
         }
 
         Status = status;
+        Definition = definition;
         ProcessedAtUtc = utcNow;
 
         return Result.Success();

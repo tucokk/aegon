@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Xml;
 
 namespace Aegon.Modules.Bacen.Iso20022;
@@ -6,24 +6,17 @@ namespace Aegon.Modules.Bacen.Iso20022;
 // admi.002.spi.1.5, with the rules of ADMI002.xlsx and HEAD001.xlsx (mensageria 5.13.2)
 internal static class Admi002
 {
-    public const string Definition = "admi.002.spi.1.5";
-    public const string SpiIspb = "00038166";
+    public const string Definition = MessageDefinitions.Admi002;
+    public static readonly Ispb SpiIspb = SpiMessageHeader.SpiIspb;
 
-    private const string Namespace = "https://www.bcb.gov.br/pi/admi.002/1.5";
-    private const string Alphanumerics = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private const int MaxReasonLength = 35;
     private const int MaxTextLength = 350;
+    private const int MaxAdditionalDataLength = 1000;
 
     // Ref: the MsgId when it can be read, otherwise "R" + PI-ResourceId
-    public static byte[] Create(string to, string reference, MessageRejection rejection, DateTime utcNow) =>
-        XmlDocumentBuilder.Create("Envelope", Namespace)
-            .Element("AppHdr", header => header
-                .Element("Fr", party => Party(party, SpiIspb))
-                .Element("To", party => Party(party, to))
-                .Element("BizMsgIdr", NewBusinessMessageId())
-                .Element("MsgDefIdr", Definition)
-                .Element("CreDt", utcNow)
-                .Element("Sgntr"))
+    public static byte[] Create(Ispb to, string reference, MessageRejection rejection, DateTime utcNow) =>
+        XmlDocumentBuilder.Create("Envelope", MessageDefinitions.Admi002Namespace)
+            .Element("AppHdr", header => SpiMessageHeader.Write(header, to, SpiMessageHeader.NewMessageId(), Definition, utcNow))
             .Element("Document", document => document
                 .Element("admi.002.001.01", admi => admi
                     .Element("RltdRef", related => related.Element("Ref", reference))
@@ -31,17 +24,9 @@ internal static class Admi002
                         .Element("RjctgPtyRsn", Truncate(rejection.Reason, MaxReasonLength)!)
                         .Element("RjctnDtTm", utcNow)
                         .OptionalElement("ErrLctn", Truncate(rejection.Location, MaxTextLength))
-                        .OptionalElement("RsnDesc", Truncate(rejection.Description, MaxTextLength)))))
+                        .OptionalElement("RsnDesc", Truncate(rejection.Description, MaxTextLength))
+                        .OptionalElement("AddtlData", Truncate(rejection.AdditionalData, MaxAdditionalDataLength)))))
             .ToBytes();
-
-    private static void Party(XmlElementBuilder party, string ispb) =>
-        party.Element("FIId", fi => 
-            fi.Element("FinInstnId", id => 
-                id.Element("Othr", other => 
-                    other.Element("Id", ispb))));
-
-    private static string NewBusinessMessageId() =>
-        $"M{SpiIspb}{RandomNumberGenerator.GetString(Alphanumerics, 23)}";
 
     private static string? Truncate(string? value, int maxLength)
     {

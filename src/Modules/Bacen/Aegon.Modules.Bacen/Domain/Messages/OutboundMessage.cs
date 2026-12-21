@@ -11,7 +11,7 @@ public sealed class OutboundMessage : Entity
     public Guid Id { get; private init; }
     public long Sequence { get; private init; }
     public ResourceId ResourceId { get; private init; } = null!;
-    public string Ispb { get; private init; } = null!;
+    public Ispb Ispb { get; private init; } = null!;
     public byte[] Content { get; private init; } = null!;
     public OutboundMessageStatus Status { get; private set; }
     public Guid? StreamId { get; private set; }
@@ -20,7 +20,7 @@ public sealed class OutboundMessage : Entity
     public DateTime? DeliveredAtUtc { get; private set; }
     public DateTime? ReadAtUtc { get; private set; }
 
-    public static OutboundMessage Enqueue(string ispb, byte[] content, DateTime utcNow) =>
+    public static OutboundMessage Enqueue(Ispb ispb, byte[] content, DateTime utcNow) =>
         new()
         {
             Id = Guid.CreateVersion7(),

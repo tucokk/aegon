@@ -1,0 +1,24 @@
+info:
+  name: Get PI Account
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{icomUrl}}/api/v1/simulator/pi-accounts/:ispb"
+  params:
+    - name: ispb
+      value: "99999020"
+      type: path
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Simulator control route (not part of the ICOM): balance, blocked amount and available balance of the PI account
+  of a participant. Expects 200 OK, or 404 Not Found when the participant has no account.
+  The accounts of 99999010 and 99999020 are opened at startup from Bacen:PiAccounts:Participants in modules.bacen.json.

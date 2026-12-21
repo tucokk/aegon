@@ -15,17 +15,19 @@ public sealed class ValidateMessageTests(IntegrationTestWebAppFactory factory) :
     private static readonly XNamespace Admi = "https://www.bcb.gov.br/pi/admi.002/1.5";
 
     [Fact]
-    public async Task Validate_Should_AcceptAValidMessage_WithoutAnswering()
+    public async Task Validate_Should_AcceptAValidMessage_WithoutAnAdmi002()
     {
         // Arrange
         string resourceId = await SendAsync(Pacs008(fr: Ispb));
 
         // Act
-        await RunProcessOutboxJobAsync();
+        await RunProcessOutboxJobUntilIdleAsync();
 
         // Assert
         (await GetInboundAsync(resourceId)).Status.ShouldBe(InboundMessageStatus.Accepted);
-        (await GetOutboundAsync()).ShouldBeEmpty();
+        (await GetOutboundAsync())
+            .Select(m => XDocument.Load(new MemoryStream(m.Content)).Root!.Name.Namespace)
+            .ShouldNotContain(Admi);
     }
 
     [Fact]
@@ -90,7 +92,7 @@ public sealed class ValidateMessageTests(IntegrationTestWebAppFactory factory) :
         (await GetInboundAsync(resourceId)).Status.ShouldBe(InboundMessageStatus.Rejected);
 
         OutboundMessage answer = (await GetOutboundAsync()).Single();
-        answer.Ispb.ShouldBe(Ispb);
+        answer.Ispb.Value.ShouldBe(Ispb);
         XDocument admi002 = XDocument.Load(new MemoryStream(answer.Content));
         admi002.Descendants(Admi + "Ref").Single().Value.ShouldBe(MsgId);
         admi002.Descendants(Admi + "RjctgPtyRsn").Single().Value.ShouldBe("Remetente incorreto");
@@ -158,7 +160,7 @@ public sealed class ValidateMessageTests(IntegrationTestWebAppFactory factory) :
     private async Task<XDocument> SingleAdmi002Async()
     {
         OutboundMessage answer = (await GetOutboundAsync()).Single();
-        answer.Ispb.ShouldBe(Ispb);
+        answer.Ispb.Value.ShouldBe(Ispb);
 
         return XDocument.Load(new MemoryStream(answer.Content));
     }

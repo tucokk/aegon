@@ -145,7 +145,7 @@ public sealed class StreamTests(IntegrationTestWebAppFactory factory) : BaseInte
         {
             for (int i = 0; i < 6; i++)
             {
-                db.OutboundStreams.Add(OutboundStream.Open(Ispb, DateTime.UtcNow));
+                db.OutboundStreams.Add(OutboundStream.Open(Participant(Ispb), DateTime.UtcNow));
             }
 
             return db.SaveChangesAsync();
@@ -366,7 +366,7 @@ public sealed class StreamTests(IntegrationTestWebAppFactory factory) : BaseInte
         {
             for (int i = 0; i < 5; i++)
             {
-                db.OutboundStreams.Add(OutboundStream.Open(Ispb, DateTime.UtcNow));
+                db.OutboundStreams.Add(OutboundStream.Open(Participant(Ispb), DateTime.UtcNow));
             }
 
             return db.SaveChangesAsync();
@@ -393,7 +393,7 @@ public sealed class StreamTests(IntegrationTestWebAppFactory factory) : BaseInte
     private Task<OutboundMessage> EnqueueAsync(string content) =>
         WithDbContextAsync(async db =>
         {
-            var message = OutboundMessage.Enqueue(Ispb, Encoding.UTF8.GetBytes(content), DateTime.UtcNow);
+            var message = OutboundMessage.Enqueue(Participant(Ispb), Encoding.UTF8.GetBytes(content), DateTime.UtcNow);
             db.OutboundMessages.Add(message);
             await db.SaveChangesAsync();
 
@@ -403,7 +403,7 @@ public sealed class StreamTests(IntegrationTestWebAppFactory factory) : BaseInte
     // The token stream/start itself used, which becomes the previous one after the first delivery
     private string OpeningPullNext(HttpResponseMessage start)
     {
-        string current = PullNext(start).Split('/').Last();
+        string current = PullNext(start).Split('/')[^1];
         string previous = WithDbContextAsync(db => db.OutboundStreams.AsNoTracking()
             .Where(s => s.CurrentToken == current)
             .Select(s => s.PreviousToken!)

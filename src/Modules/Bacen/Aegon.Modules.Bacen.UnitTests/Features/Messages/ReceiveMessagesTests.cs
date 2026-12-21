@@ -1,6 +1,7 @@
 using Aegon.Common.Application.Clock;
 using Aegon.Common.Domain;
 using Aegon.Modules.Bacen.Database;
+using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Domain.Messages;
 using Aegon.Modules.Bacen.Features.Messages.ReceiveMessages;
 using FluentValidation.Results;
@@ -36,7 +37,7 @@ public sealed class ReceiveMessagesTests
 
             List<InboundMessage> stored = await dbContext.InboundMessages.ToListAsync();
             stored.Select(m => m.ResourceId.Value).ShouldBe(result.Value, ignoreOrder: true);
-            stored.ShouldAllBe(m => m.Ispb == "99999010" && m.ReceivedAtUtc == UtcNow);
+            stored.ShouldAllBe(m => m.Ispb.Value == "99999010" && m.ReceivedAtUtc == UtcNow);
             stored.Select(m => m.Content).ShouldBe(contents, ignoreOrder: true);
         }
 
@@ -83,7 +84,7 @@ public sealed class ReceiveMessagesTests
             ValidationResult result = _validator.Validate(new ReceiveMessages.Command(ispb, ["<A/>"u8.ToArray()]));
 
             // Assert
-            result.Errors.Select(e => e.ErrorCode).ShouldContain(InboundMessageErrors.IspbInvalid.Code);
+            result.Errors.Select(e => e.ErrorCode).ShouldContain(IspbErrors.InvalidFormat.Code);
         }
 
         [Fact]

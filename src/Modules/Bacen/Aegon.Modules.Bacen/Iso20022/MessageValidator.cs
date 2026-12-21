@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Schema;
+using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Features.Catalog;
 using Microsoft.Extensions.Options;
 
@@ -24,7 +25,7 @@ internal sealed class MessageValidator(MessageSchemas schemas, IOptions<CatalogO
         XmlResolver = null
     };
 
-    public ValidatedMessage Validate(byte[] content, string ispb)
+    public ValidatedMessage Validate(byte[] content, Ispb ispb)
     {
         XDocument document;
         try
@@ -61,9 +62,9 @@ internal sealed class MessageValidator(MessageSchemas schemas, IOptions<CatalogO
         }
 
         string sender = envelope.Element(ns + "AppHdr")!.Element(ns + "Fr")!.Descendants(ns + "Id").Single().Value;
-        if (sender != ispb)
+        if (sender != ispb.Value)
         {
-            return new ValidatedMessage(schema.Definition, businessMessageId, MessageRejection.WrongSender(sender, ispb));
+            return new ValidatedMessage(schema.Definition, businessMessageId, MessageRejection.WrongSender(sender, ispb.Value));
         }
 
         return new ValidatedMessage(schema.Definition, businessMessageId, null);

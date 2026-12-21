@@ -6,19 +6,18 @@ info:
 http:
   method: GET
   url: "{{icomUrl}}/api/v1/out/:ispb/stream/start"
+  headers:
+    - name: Accept
+      value: multipart/mixed
   params:
     - name: ispb
       value: "99999010"
       type: path
-  headers:
-    - name: Accept
-      value: multipart/mixed
 
 runtime:
   scripts:
     - type: after-response
-      code: |-
-        bru.setVar("pullNext", res.getHeader("pi-pull-next"));
+      code: bru.setVar("pullNext", res.getHeader("pi-pull-next"));
 
 settings:
   encodeUrl: true

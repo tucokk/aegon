@@ -25,7 +25,7 @@ public sealed class ReceiveMessagesTests(IntegrationTestWebAppFactory factory) :
 
         InboundMessage stored = await WithDbContextAsync(db => db.InboundMessages.SingleAsync());
         stored.ResourceId.Value.ShouldBe(resourceId);
-        stored.Ispb.ShouldBe("99999010");
+        stored.Ispb.Value.ShouldBe("99999010");
         Encoding.UTF8.GetString(stored.Content).ShouldBe(Message);
         stored.Status.ShouldBe(InboundMessageStatus.Received);
     }

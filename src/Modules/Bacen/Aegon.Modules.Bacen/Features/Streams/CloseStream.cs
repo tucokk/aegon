@@ -2,6 +2,7 @@ using Aegon.Common.Application.Clock;
 using Aegon.Common.Application.Messaging;
 using Aegon.Common.Domain;
 using Aegon.Modules.Bacen.Database;
+using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Domain.Streams;
 using Aegon.Modules.Bacen.Icom;
 using MediatR;
@@ -26,7 +27,7 @@ internal sealed class CloseStream
         {
             await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-            Result<OutboundStream> stream = await delivery.OpenStreamWithLockAsync(request.Ispb, request.PullToken, cancellationToken);
+            Result<OutboundStream> stream = await delivery.OpenStreamWithLockAsync(Ispb.Create(request.Ispb).Value, request.PullToken, cancellationToken);
 
             if (stream.IsFailure)
             {

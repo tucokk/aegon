@@ -8,7 +8,9 @@ namespace Aegon.Modules.Bacen.Icom;
 // RFC 7807 in XML, as in the Manual das Interfaces de Comunicação 1.12, section 2.1.1
 internal static class IcomResults
 {
+#pragma warning disable S1075 // Fixed by the Manual das Interfaces de Comunicação, not a path of the environment
     private const string TypeBaseUri = "https://icom.pi.rsfn.net.br/api/v1/error/";
+#pragma warning restore S1075
 
     private static readonly Dictionary<string, int> StatusCodes = new()
     {

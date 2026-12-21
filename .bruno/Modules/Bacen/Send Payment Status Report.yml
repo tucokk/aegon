@@ -1,0 +1,80 @@
+info:
+  name: Send Payment Status Report
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{icomUrl}}/api/v1/in/:ispb/msgs"
+  headers:
+    - name: Content-Type
+      value: application/xml; charset=utf-8
+  params:
+    - name: ispb
+      value: "99999020"
+      type: path
+  body:
+    type: xml
+    data: |-
+      <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+      <Envelope xmlns="https://www.bcb.gov.br/pi/pacs.002/1.18">
+          <AppHdr>
+              <Fr>
+                  <FIId>
+                      <FinInstnId>
+                          <Othr>
+                              <Id>99999020</Id>
+                          </Othr>
+                      </FinInstnId>
+                  </FIId>
+              </Fr>
+              <To>
+                  <FIId>
+                      <FinInstnId>
+                          <Othr>
+                              <Id>00038166</Id>
+                          </Othr>
+                      </FinInstnId>
+                  </FIId>
+              </To>
+              <BizMsgIdr>{{statusReportMessageId}}</BizMsgIdr>
+              <MsgDefIdr>pacs.002.spi.1.18</MsgDefIdr>
+              <CreDt>2026-12-21T10:00:00.000Z</CreDt>
+              <Sgntr/>
+          </AppHdr>
+          <Document>
+              <FIToFIPmtStsRpt>
+                  <GrpHdr>
+                      <MsgId>{{statusReportMessageId}}</MsgId>
+                      <CreDtTm>2026-12-21T10:00:00.000Z</CreDtTm>
+                  </GrpHdr>
+                  <TxInfAndSts>
+                      <OrgnlInstrId>{{endToEndId}}</OrgnlInstrId>
+                      <OrgnlEndToEndId>{{endToEndId}}</OrgnlEndToEndId>
+                      <TxSts>ACSP</TxSts>
+                  </TxInfAndSts>
+              </FIToFIPmtStsRpt>
+          </Document>
+      </Envelope>
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        const random = Array.from({ length: 23 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+        bru.setVar("statusReportMessageId", `M99999020${random}`);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  The receiver 99999020 accepts (ACSP) the payment of the last Send Message, matched by its EndToEndId.
+  Expects 201 Created. Through the outbox, the SPI settles: debits 99999010, credits 99999020, sends pacs.002 ACCC
+  to 99999020 and ACSC to 99999010. To reject, change TxSts to RJCT and add, after it,
+  <StsRsnInf><Rsn><Cd>AC03</Cd></Rsn></StsRsnInf>: the block is released and both get a RJCT.
+  Without a payment waiting for 99999020, the answer is an admi.002 with AddtlData EndToEndId=...

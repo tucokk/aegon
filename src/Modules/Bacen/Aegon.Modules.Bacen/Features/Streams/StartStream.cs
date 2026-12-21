@@ -2,6 +2,7 @@ using Aegon.Common.Application.Clock;
 using Aegon.Common.Application.Messaging;
 using Aegon.Common.Domain;
 using Aegon.Modules.Bacen.Database;
+using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Domain.Streams;
 using Aegon.Modules.Bacen.Icom;
 using MediatR;
@@ -25,7 +26,7 @@ internal sealed class StartStream
     {
         public async Task<Result<StreamRead>> Handle(Command request, CancellationToken cancellationToken)
         {
-            Result<OutboundStream> stream = await OpenAsync(request.Ispb, cancellationToken);
+            Result<OutboundStream> stream = await OpenAsync(Ispb.Create(request.Ispb).Value, cancellationToken);
             if (stream.IsFailure)
             {
                 return stream.Error;
@@ -41,7 +42,7 @@ internal sealed class StartStream
             return read;
         }
 
-        private async Task<Result<OutboundStream>> OpenAsync(string ispb, CancellationToken cancellationToken)
+        private async Task<Result<OutboundStream>> OpenAsync(Ispb ispb, CancellationToken cancellationToken)
         {
             await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
             await delivery.LockIspbAsync(ispb, cancellationToken);

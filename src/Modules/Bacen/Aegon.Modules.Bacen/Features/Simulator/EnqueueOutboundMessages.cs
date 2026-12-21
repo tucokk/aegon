@@ -3,6 +3,7 @@ using Aegon.Common.Application.Messaging;
 using Aegon.Common.Domain;
 using Aegon.Modules.Bacen.Abstractions.Validation;
 using Aegon.Modules.Bacen.Database;
+using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Domain.Messages;
 using Aegon.Modules.Bacen.Features.Messages.ReceiveMessages;
 using Aegon.Modules.Bacen.Icom;
@@ -26,7 +27,7 @@ internal sealed class EnqueueOutboundMessages
         public Validator()
         {
             RuleFor(c => c.Ispb)
-                .Matches($"^[0-9]{{{InboundMessage.IspbLength}}}$").WithError(InboundMessageErrors.IspbInvalid);
+                .Must(IspbRouteConstraint.IsValid).WithError(IspbErrors.InvalidFormat);
 
             RuleFor(c => c.Messages)
                 .Cascade(CascadeMode.Stop)
@@ -52,7 +53,7 @@ internal sealed class EnqueueOutboundMessages
 
             foreach (byte[] content in request.Messages)
             {
-                var message = OutboundMessage.Enqueue(request.Ispb, content, utcNow);
+                var message = OutboundMessage.Enqueue(Ispb.Create(request.Ispb).Value, content, utcNow);
                 dbContext.OutboundMessages.Add(message);
                 await dbContext.SaveChangesAsync(cancellationToken);
 

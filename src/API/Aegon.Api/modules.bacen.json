@@ -24,9 +24,21 @@
       ]
     },
     "Outbox": {
-      "IntervalInSeconds": 15,
+      "IntervalInSeconds": 1,
       "BatchSize": 20,
       "MaxAttempts": 5
+    },
+    "PiAccounts": {
+      "Participants": [
+        {
+          "Ispb": "99999010",
+          "InitialBalance": 1000000.0
+        },
+        {
+          "Ispb": "99999020",
+          "InitialBalance": 1000000.0
+        }
+      ]
     }
   }
 }

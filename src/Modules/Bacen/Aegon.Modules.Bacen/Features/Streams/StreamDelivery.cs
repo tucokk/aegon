@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Aegon.Common.Application.Clock;
 using Aegon.Common.Domain;
 using Aegon.Modules.Bacen.Database;
+using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Domain.Messages;
 using Aegon.Modules.Bacen.Domain.Streams;
 using Aegon.Modules.Bacen.Icom;
@@ -67,17 +68,17 @@ internal sealed class StreamDelivery(
 
     public StreamOptions Options => options.Value;
 
-    public Task LockIspbAsync(string ispb, CancellationToken cancellationToken) =>
-        dbContext.Database.ExecuteSqlRawAsync(LockIspbSql, [int.Parse(ispb, System.Globalization.CultureInfo.InvariantCulture)], cancellationToken);
+    public Task LockIspbAsync(Ispb ispb, CancellationToken cancellationToken) =>
+        dbContext.Database.ExecuteSqlRawAsync(LockIspbSql, [int.Parse(ispb.Value, System.Globalization.CultureInfo.InvariantCulture)], cancellationToken);
 
     // Closed or idle stream: 410 (section 2.1.1)
     public async Task<Result<OutboundStream>> OpenStreamWithLockAsync(
-        string ispb,
+        Ispb ispb,
         string pullToken,
         CancellationToken cancellationToken)
     {
         List<OutboundStream> streams = await dbContext.OutboundStreams
-            .FromSqlRaw(LockStreamSql, ispb, pullToken)
+            .FromSqlRaw(LockStreamSql, ispb.Value, pullToken)
             .ToListAsync(cancellationToken);
 
         OutboundStream? stream = streams.SingleOrDefault();
@@ -157,7 +158,7 @@ internal sealed class StreamDelivery(
         DateTime utcNow = dateTimeProvider.UtcNow;
 
         List<OutboundMessage> claimed = await dbContext.OutboundMessages
-            .FromSqlRaw(ClaimSql, stream.Ispb, utcNow - Options.RedeliveryTimeout, maxMessages)
+            .FromSqlRaw(ClaimSql, stream.Ispb.Value, utcNow - Options.RedeliveryTimeout, maxMessages)
             .ToListAsync(cancellationToken);
 
         if (claimed.Count == 0)
@@ -191,5 +192,5 @@ internal sealed class StreamDelivery(
     }
 
     private static StreamRead ToRead(OutboundStream stream, IEnumerable<OutboundMessage> messages) =>
-        new(stream.Ispb, stream.CurrentToken, messages.Select(m => new StreamMessage(m.ResourceId.Value, m.Content)).ToList());
+        new(stream.Ispb.Value, stream.CurrentToken, messages.Select(m => new StreamMessage(m.ResourceId.Value, m.Content)).ToList());
 }

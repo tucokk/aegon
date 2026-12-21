@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using Aegon.Modules.Bacen.Domain;
 
 namespace Aegon.Modules.Bacen.UnitTests.Iso20022;
 
@@ -13,11 +14,11 @@ internal static class Examples
 
     public static XDocument Load(string name) => XDocument.Load(Path.Combine(Folder, name));
 
-    public static string Sender(XDocument document)
+    public static Ispb Sender(XDocument document)
     {
         XNamespace ns = document.Root!.Name.Namespace;
 
-        return document.Root.Element(ns + "AppHdr")!.Element(ns + "Fr")!.Descendants(ns + "Id").Single().Value;
+        return Ispb.Create(document.Root.Element(ns + "AppHdr")!.Element(ns + "Fr")!.Descendants(ns + "Id").Single().Value).Value;
     }
 
     public static byte[] ToBytes(XDocument document)
