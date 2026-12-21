@@ -17,7 +17,8 @@ public class IdempotentDomainEventHandler<TDomainEvent>(
     {
         await using DbConnection connection = await dbConnectionFactory.OpenConnectionAsync(cancellationToken);
 
-        var outboxMessageConsumer = new OutboxMessageConsumer(domainEvent.Id, decorated.GetType().Name);
+        // Every slice names its handler Handler, so only the full name tells two handlers of the same event apart
+        var outboxMessageConsumer = new OutboxMessageConsumer(domainEvent.Id, decorated.GetType().FullName!);
 
         if (await OutboxConsumerExistsAsync(connection, outboxMessageConsumer))
         {

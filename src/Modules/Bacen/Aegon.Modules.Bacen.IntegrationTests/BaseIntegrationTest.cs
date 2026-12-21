@@ -25,7 +25,7 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await WithDbContextAsync(dbContext =>
-            dbContext.Database.ExecuteSqlRawAsync("TRUNCATE TABLE bacen.inbound_messages, bacen.outbound_messages, bacen.outbound_streams, bacen.outbox_message_consumers, bacen.outbox_messages;"));
+            dbContext.Database.ExecuteSqlRawAsync("TRUNCATE TABLE bacen.inbound_messages, bacen.outbound_messages, bacen.outbound_streams, bacen.pi_accounts, bacen.payments, bacen.outbox_message_consumers, bacen.outbox_messages;"));
     }
 
     public Task DisposeAsync() => Task.CompletedTask;
@@ -47,6 +47,30 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
         // The job does not read the Quartz context
         await job.Execute(null!);
     }
+
+    // A message is validated by one domain event and processed by the next, so the job runs until the outbox is empty
+    protected async Task RunProcessOutboxJobUntilIdleAsync()
+    {
+        const int maxRuns = 10;
+
+        for (int run = 0; run < maxRuns; run++)
+        {
+            await RunProcessOutboxJobAsync();
+
+            bool pending = await WithDbContextAsync(dbContext => dbContext.Database
+                .SqlQueryRaw<int>("SELECT 1 AS \"Value\" FROM bacen.outbox_messages WHERE processed_at_utc IS NULL")
+                .AnyAsync());
+
+            if (!pending)
+            {
+                return;
+            }
+        }
+
+        throw new InvalidOperationException("The outbox did not become idle.");
+    }
+
+    protected static Domain.Ispb Participant(string ispb) => Domain.Ispb.Create(ispb).Value;
 
     protected static async Task<string> GetProblemTypeAsync(HttpResponseMessage response)
     {

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Xml.Linq;
+using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Features.Catalog;
 using Aegon.Modules.Bacen.Iso20022;
 using Microsoft.Extensions.Options;
@@ -21,7 +22,7 @@ public sealed class MessageValidatorTests
     public void Validate_Should_AcceptTheOfficialExamples(string example)
     {
         // Arrange
-        string sender = Examples.Sender(Examples.Load(example));
+        Ispb sender = Examples.Sender(Examples.Load(example));
 
         // Act
         ValidatedMessage result = Validator().Validate(Examples.Read(example), sender);
@@ -35,7 +36,7 @@ public sealed class MessageValidatorTests
     public void Validate_Should_RejectAsInvalidXml_WhenTheXmlIsMalformed()
     {
         // Act
-        ValidatedMessage result = Validator().Validate("<Envelope><AppHdr></Envelope>"u8.ToArray(), "00038166");
+        ValidatedMessage result = Validator().Validate("<Envelope><AppHdr></Envelope>"u8.ToArray(), Ispb.Create("00038166").Value);
 
         // Assert
         result.Rejection!.Reason.ShouldBe("XML inválido");
@@ -51,7 +52,7 @@ public sealed class MessageValidatorTests
         byte[] content = Encoding.UTF8.GetBytes("""<!DOCTYPE x [<!ENTITY e "e">]><Envelope>&e;</Envelope>""");
 
         // Act
-        ValidatedMessage result = Validator().Validate(content, "00038166");
+        ValidatedMessage result = Validator().Validate(content, Ispb.Create("00038166").Value);
 
         // Assert
         result.Rejection!.Reason.ShouldBe("XML inválido");
@@ -125,7 +126,7 @@ public sealed class MessageValidatorTests
     public void Validate_Should_RejectAsWrongSender_WhenFrDiffersFromTheIspbOfTheRequest()
     {
         // Act
-        ValidatedMessage result = Validator().Validate(Examples.Read(Pacs008), "99999010");
+        ValidatedMessage result = Validator().Validate(Examples.Read(Pacs008), Ispb.Create("99999010").Value);
 
         // Assert
         result.Rejection!.Reason.ShouldBe("Remetente incorreto");

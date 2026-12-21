@@ -27,7 +27,7 @@ public sealed class EnqueueOutboundMessagesTests(IntegrationTestWebAppFactory fa
 
         List<OutboundMessage> stored = await WithDbContextAsync(db => db.OutboundMessages.AsNoTracking().ToListAsync());
         stored.Select(m => m.ResourceId.Value).ShouldBe(resourceIds, ignoreOrder: true);
-        stored.ShouldAllBe(m => m.Ispb == "99999010" && m.Status == OutboundMessageStatus.Pending);
+        stored.ShouldAllBe(m => m.Ispb.Value == "99999010" && m.Status == OutboundMessageStatus.Pending);
         stored.Select(m => Encoding.UTF8.GetString(m.Content)).ShouldBe(["<A/>", "<B/>"], ignoreOrder: true);
     }
 

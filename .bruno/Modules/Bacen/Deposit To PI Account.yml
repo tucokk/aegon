@@ -1,0 +1,30 @@
+info:
+  name: Deposit To PI Account
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{icomUrl}}/api/v1/simulator/pi-accounts/:ispb/deposits"
+  params:
+    - name: ispb
+      value: "99999010"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "amount": 1000.00
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Simulator control route (not part of the ICOM): adds funds to the PI account of a participant, standing for the
+  funding through the STR. Expects 200 OK with the account, 400 Bad Request when the amount is not positive
+  and 404 Not Found when the participant has no account.

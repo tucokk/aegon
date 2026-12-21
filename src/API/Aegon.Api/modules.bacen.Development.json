@@ -1,7 +1,7 @@
 {
   "Bacen": {
     "Outbox": {
-      "IntervalInSeconds": 15,
+      "IntervalInSeconds": 1,
       "BatchSize": 20
     },
     "Icom": {

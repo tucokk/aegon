@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Features.Catalog;
 using Aegon.Modules.Bacen.Iso20022;
 using Microsoft.Extensions.Options;
@@ -15,7 +16,7 @@ public sealed class Admi002Tests
     public void Create_Should_BeValidAgainstTheXsd()
     {
         // Act
-        byte[] content = Admi002.Create("99999010", "RUEkBcEPZ/0RXw6MnruFHGaLlc9V3j7IN", MessageRejection.InvalidXml("NbOfTxs", "Invalid value"), UtcNow);
+        byte[] content = Admi002.Create(Ispb.Create("99999010").Value, "RUEkBcEPZ/0RXw6MnruFHGaLlc9V3j7IN", MessageRejection.InvalidXml("NbOfTxs", "Invalid value"), UtcNow);
 
         // Assert
         var validator = new MessageValidator(
@@ -29,7 +30,7 @@ public sealed class Admi002Tests
     public void Create_Should_AddressTheSenderFromTheSpi()
     {
         // Act
-        XDocument admi002 = Load(Admi002.Create("99999010", "M9999901012345678901234567890123", MessageRejection.WrongSender("99999020", "99999010"), UtcNow));
+        XDocument admi002 = Load(Admi002.Create(Ispb.Create("99999010").Value, "M9999901012345678901234567890123", MessageRejection.WrongSender("99999020", "99999010"), UtcNow));
 
         // Assert
         XElement header = admi002.Root!.Element(Ns + "AppHdr")!;
@@ -44,7 +45,7 @@ public sealed class Admi002Tests
     public void Create_Should_FillTheReferenceAndTheReason()
     {
         // Act
-        XDocument admi002 = Load(Admi002.Create("99999010", "M9999901012345678901234567890123", MessageRejection.WrongSender("99999020", "99999010"), UtcNow));
+        XDocument admi002 = Load(Admi002.Create(Ispb.Create("99999010").Value, "M9999901012345678901234567890123", MessageRejection.WrongSender("99999020", "99999010"), UtcNow));
 
         // Assert
         admi002.Descendants(Ns + "Ref").Single().Value.ShouldBe("M9999901012345678901234567890123");
@@ -61,11 +62,33 @@ public sealed class Admi002Tests
         var rejection = new MessageRejection("XML inválido", null, new string('x', 400));
 
         // Act
-        XDocument admi002 = Load(Admi002.Create("99999010", "R1", rejection, UtcNow));
+        XDocument admi002 = Load(Admi002.Create(Ispb.Create("99999010").Value, "R1", rejection, UtcNow));
 
         // Assert
         admi002.Descendants(Ns + "RsnDesc").Single().Value.Length.ShouldBe(350);
         admi002.Descendants(Ns + "ErrLctn").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Create_Should_PointToTheOperation_WhenTheSpiFailsToProcessIt()
+    {
+        // Act
+        byte[] content = Admi002.Create(
+            Ispb.Create("99999020").Value,
+            "M9999902012345678901234567890123",
+            MessageRejection.ProcessingError("E999990102026122014309abcDEF1234", "Sem pagamento"),
+            UtcNow);
+
+        // Assert
+        XDocument admi002 = Load(content);
+        admi002.Descendants(Ns + "RjctgPtyRsn").Single().Value.ShouldBe("Erro no processamento do SPI");
+        admi002.Descendants(Ns + "AddtlData").Single().Value.ShouldBe("EndToEndId=E999990102026122014309abcDEF1234");
+
+        var validator = new MessageValidator(
+            new MessageSchemas(),
+            Options.Create(new CatalogOptions { In = [Admi002.Definition] }));
+
+        validator.Validate(content, Admi002.SpiIspb).Rejection.ShouldBeNull();
     }
 
     private static XDocument Load(byte[] content) => XDocument.Load(new MemoryStream(content));

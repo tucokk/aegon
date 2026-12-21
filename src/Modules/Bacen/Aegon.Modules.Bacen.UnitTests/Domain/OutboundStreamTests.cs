@@ -1,3 +1,4 @@
+using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Domain.Streams;
 
 namespace Aegon.Modules.Bacen.UnitTests.Domain;
@@ -11,7 +12,7 @@ public sealed class OutboundStreamTests
     public void Open_Should_StartWithACurrentTokenAndNoPreviousOne()
     {
         // Act
-        var stream = OutboundStream.Open("99999010", UtcNow);
+        var stream = OutboundStream.Open(Ispb.Create("99999010").Value, UtcNow);
 
         // Assert
         stream.Status.ShouldBe(OutboundStreamStatus.Open);
@@ -24,7 +25,7 @@ public sealed class OutboundStreamTests
     public void Advance_Should_KeepTheCurrentTokenAsPrevious()
     {
         // Arrange
-        var stream = OutboundStream.Open("99999010", UtcNow);
+        var stream = OutboundStream.Open(Ispb.Create("99999010").Value, UtcNow);
         string token = stream.CurrentToken;
 
         // Act
@@ -40,7 +41,7 @@ public sealed class OutboundStreamTests
     public void IsOpen_Should_BeFalse_WhenIdleLongerThanTheTimeout()
     {
         // Arrange
-        var stream = OutboundStream.Open("99999010", UtcNow);
+        var stream = OutboundStream.Open(Ispb.Create("99999010").Value, UtcNow);
 
         // Act & Assert
         stream.IsOpen(UtcNow.Add(IdleTimeout), IdleTimeout).ShouldBeTrue();
@@ -51,7 +52,7 @@ public sealed class OutboundStreamTests
     public void Close_Should_MakeTheStreamNotOpen()
     {
         // Arrange
-        var stream = OutboundStream.Open("99999010", UtcNow);
+        var stream = OutboundStream.Open(Ispb.Create("99999010").Value, UtcNow);
 
         // Act
         stream.Close(UtcNow);

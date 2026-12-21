@@ -33,6 +33,10 @@ O Aegon e o simulador do BCB usam as **versões de mensagem do catálogo 5.13.2*
 - **`<Sgntr/>` vazio.** O tipo `SignatureEnvelope` dos XSDs oficiais exige um elemento XMLDSig dentro do `<Sgntr>`, então nem os exemplos do pacote 5.13.2 validam. Enquanto a assinatura estiver fora do escopo, o `Bacen` carrega os XSDs sem alteração e, só em memória, torna esse elemento opcional (`minOccurs="0"`, `processContents="lax"`). Quando a assinatura entrar, esse ajuste sai.
 - **Textos do admi.002.** O acervo não tem domínio para o `RjctgPtyRsn`. O simulador usa "XML inválido" (XML malformado ou fora do XSD, como no exemplo do pacote), "Versão de mensagem não aceita" (namespace fora do catálogo de entrada) e "Remetente incorreto" (`Fr` diferente do ISPB do envio).
 - **Referência do admi.002.** Segue o `ADMI002.xlsx`: o `BizMsgIdr` da mensagem quando ele pode ser lido e está no formato do XSD; senão, `R` + `PI-ResourceId`. Um admi.002 recebido do PSP nunca é respondido com outro, para não criar um laço.
+- **Mesmo EndToEndId com conteúdo diferente.** O Catálogo (Volume VI, versão 5.13, p. 15) diz que é erro, mas não diz qual. O simulador responde com admi.002 "Erro no processamento do SPI" e `AddtlData` `EndToEndId=...`, e o pagamento original segue intocado. O conteúdo é comparado pelo hash do `CdtTrfTxInf`, sem o cabeçalho.
+- **Pagamento agendado (`PAGAGD`).** O simulador só tem o canal primário, então rejeita com CH16.
+- **Data contábil.** Data de Brasília, com sábado e domingo levados à segunda. Feriados não são modelados.
+- **Saldo das contas PI.** O acervo não modela o aporte pelo STR. As contas abrem na inicialização com o saldo de `Bacen:PiAccounts:Participants`, e a rota de controle `simulator/pi-accounts/{ispb}/deposits` faz o papel do aporte.
 
 ## Fora do escopo
 

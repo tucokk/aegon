@@ -1,4 +1,15 @@
 using System.Reflection;
+using Aegon.Common.Application.Messaging;
+using Aegon.Common.Infrastructure.Outbox;
+using Aegon.Modules.Bacen.Database;
+using Aegon.Modules.Bacen.Features.Catalog;
+using Aegon.Modules.Bacen.Features.Payments;
+using Aegon.Modules.Bacen.Features.PiAccounts;
+using Aegon.Modules.Bacen.Features.Streams;
+using Aegon.Modules.Bacen.Icom;
+using Aegon.Modules.Bacen.Iso20022;
+using Aegon.Modules.Bacen.Outbox;
+using Aegon.Modules.Bacen.Simulator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -9,15 +20,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
-using Aegon.Common.Application.Messaging;
-using Aegon.Common.Infrastructure.Outbox;
-using Aegon.Modules.Bacen.Database;
-using Aegon.Modules.Bacen.Features.Catalog;
-using Aegon.Modules.Bacen.Features.Streams;
-using Aegon.Modules.Bacen.Icom;
-using Aegon.Modules.Bacen.Iso20022;
-using Aegon.Modules.Bacen.Simulator;
-using Aegon.Modules.Bacen.Outbox;
 
 namespace Aegon.Modules.Bacen;
 
@@ -60,9 +62,12 @@ public static class BacenModule
                 options.SetParameterPolicy<IspbRouteConstraint>(IspbRouteConstraint.Name));
             services.Configure<CatalogOptions>(configuration.GetSection(CatalogOptions.SectionName));
             services.Configure<StreamOptions>(configuration.GetSection(StreamOptions.SectionName));
+            services.Configure<PiAccountOptions>(configuration.GetSection(PiAccountOptions.SectionName));
             services.AddScoped<StreamDelivery>();
             services.AddSingleton<MessageSchemas>();
             services.AddSingleton<MessageValidator>();
+            services.AddScoped<PaymentMessenger>();
+            services.AddHostedService<OpenConfiguredPiAccounts>();
 
             int port = configuration.GetSection(IcomOptions.SectionName).Get<IcomOptions>()?.Port ?? 0;
 

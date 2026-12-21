@@ -1,11 +1,11 @@
 using System.Globalization;
-using Aegon.Modules.Bacen.Domain.Messages;
+using Aegon.Modules.Bacen.Domain;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 
 namespace Aegon.Modules.Bacen.Icom;
 
-// Used as {ispb:ispb}: an ISPB has 8 digits, anything else is 404
+// Used as {ispb:ispb}: an ISPB in the ICOM paths has 8 digits, anything else is 404
 internal sealed class IspbRouteConstraint : IRouteConstraint
 {
     public const string Name = "ispb";
@@ -17,6 +17,8 @@ internal sealed class IspbRouteConstraint : IRouteConstraint
         RouteValueDictionary values,
         RouteDirection routeDirection) =>
         values.TryGetValue(routeKey, out object? value) &&
-        Convert.ToString(value, CultureInfo.InvariantCulture) is { Length: InboundMessage.IspbLength } ispb &&
-        ispb.All(char.IsAsciiDigit);
+        IsValid(Convert.ToString(value, CultureInfo.InvariantCulture));
+
+    public static bool IsValid(string? ispb) =>
+        ispb is { Length: Ispb.Length } && ispb.All(char.IsAsciiDigit);
 }

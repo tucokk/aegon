@@ -1,3 +1,4 @@
+using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Domain.Messages;
 using Aegon.Modules.Bacen.Domain.Streams;
 using Microsoft.EntityFrameworkCore;
@@ -25,7 +26,8 @@ internal sealed class OutboundMessageConfiguration : IEntityTypeConfiguration<Ou
             .IsRequired();
 
         builder.Property(m => m.Ispb)
-            .HasMaxLength(InboundMessage.IspbLength)
+            .HasConversion<IspbConverter>()
+            .HasMaxLength(Ispb.Length)
             .IsFixedLength()
             .IsRequired();
 

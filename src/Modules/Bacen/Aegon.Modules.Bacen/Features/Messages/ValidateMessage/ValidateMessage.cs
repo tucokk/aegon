@@ -28,7 +28,10 @@ internal sealed class ValidateMessage
             DateTime utcNow = dateTimeProvider.UtcNow;
             ValidatedMessage validated = validator.Validate(message.Content, message.Ispb);
 
-            Result result = validated.IsValid ? message.Accept(utcNow) : message.Reject(utcNow);
+            Result result = validated.IsValid
+                ? message.Accept(validated.Definition!, utcNow)
+                : message.Reject(validated.Definition, utcNow);
+            
             if (result.IsFailure)
             {
                 logger.LogWarning(

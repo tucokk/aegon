@@ -4,10 +4,6 @@ namespace Aegon.Modules.Bacen.Domain.Messages;
 
 public static class InboundMessageErrors
 {
-    public static Error IspbInvalid => Error.Validation(
-        "InboundMessages.IspbInvalid",
-        $"The ISPB must have {InboundMessage.IspbLength} digits.");
-
     public static Error MessagesRequired => Error.Validation(
         "InboundMessages.MessagesRequired",
         "At least one message must be sent.");

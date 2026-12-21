@@ -1,5 +1,6 @@
 using System.Globalization;
 using Aegon.Modules.Bacen.Database;
+using Aegon.Modules.Bacen.Features.PiAccounts;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -42,7 +43,8 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
         {
             foreach (ServiceDescriptor hostedService in services
                          .Where(d => d.ServiceType == typeof(IHostedService)
-                                     && d.ImplementationType == typeof(QuartzHostedService))
+                                     && d.ImplementationType == typeof(QuartzHostedService)
+                                     || d.ImplementationType == typeof(OpenConfiguredPiAccounts))
                          .ToList())
             {
                 services.Remove(hostedService);

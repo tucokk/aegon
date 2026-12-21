@@ -147,5 +147,5 @@ settings:
 
 docs: |-
   Sends a pacs.008 whose sender (Fr 99999020) differs from the ISPB of the path. Expects 201 Created.
-  Within the outbox interval (up to 15 s) an admi.002 "Remetente incorreto", referencing the BizMsgIdr,
+  Within the outbox interval (about 1 s) an admi.002 "Remetente incorreto", referencing the BizMsgIdr,
   is put on the output stream of 99999010: read it with Start Stream.

@@ -37,7 +37,7 @@ http:
                       </FinInstnId>
                   </FIId>
               </To>
-              <BizMsgIdr>M9999901012345678901234567890123</BizMsgIdr>
+              <BizMsgIdr>{{messageId}}</BizMsgIdr>
               <MsgDefIdr>pacs.008.spi.1.16</MsgDefIdr>
               <CreDt>2020-01-01T08:30:12.000Z</CreDt>
               <Sgntr/>
@@ -45,7 +45,7 @@ http:
           <Document>
               <FIToFICstmrCdtTrf>
                   <GrpHdr>
-                      <MsgId>M9999901012345678901234567890123</MsgId>
+                      <MsgId>{{messageId}}</MsgId>
                       <CreDtTm>2020-01-01T08:30:12.000Z</CreDtTm>
                       <NbOfTxs>1</NbOfTxs>
                       <SttlmInf>
@@ -60,9 +60,9 @@ http:
                   </GrpHdr>
                   <CdtTrfTxInf>
                       <PmtId>
-                          <EndToEndId>E9999901012341234123412345678900</EndToEndId>
+                          <EndToEndId>{{endToEndId}}</EndToEndId>
                       </PmtId>
-                      <IntrBkSttlmAmt Ccy="BRL">1000.00</IntrBkSttlmAmt>
+                      <IntrBkSttlmAmt Ccy="BRL">100.00</IntrBkSttlmAmt>
                       <AccptncDtTm>2020-01-01T08:30:00.000Z</AccptncDtTm>
                       <ChrgBr>SLEV</ChrgBr>
                       <MndtRltdInf>
@@ -96,14 +96,14 @@ http:
                       <DbtrAgt>
                           <FinInstnId>
                               <ClrSysMmbId>
-                                  <MmbId>10000000</MmbId>
+                                  <MmbId>99999010</MmbId>
                               </ClrSysMmbId>
                           </FinInstnId>
                       </DbtrAgt>
                       <CdtrAgt>
                           <FinInstnId>
                               <ClrSysMmbId>
-                                  <MmbId>20000000</MmbId>
+                                  <MmbId>99999020</MmbId>
                               </ClrSysMmbId>
                           </FinInstnId>
                       </CdtrAgt>
@@ -138,6 +138,16 @@ http:
           </Document>
       </Envelope>
 
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        const random = (length) => Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+        const now = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
+        bru.setVar("messageId", `M99999010${random(23)}`);
+        bru.setVar("endToEndId", `E99999010${now}${random(11)}`);
+
 settings:
   encodeUrl: true
   timeout: 0
@@ -146,5 +156,8 @@ settings:
   forwardAuthorizationHeader: true
 
 docs: |-
-  Sends one valid pacs.008 to the simulated ICOM. Expects 201 Created with the PI-ResourceId header.
-  The XSD check runs afterwards, through the outbox (up to 15 s): a valid message is accepted and gets no answer.
+  Sends a payment order (pacs.008) of R$ 100,00 from 99999010 to 99999020, with a new MsgId and EndToEndId on every run.
+  Expects 201 Created with the PI-ResourceId header. The rest runs through the outbox, in about 2 s:
+  the SPI blocks the amount in the PI account of 99999010 and forwards a new pacs.008 to 99999020 (read it with Start Stream on 99999020).
+  A rule broken (no balance, unknown participant, old EndToEndId) gets a pacs.002 RJCT to 99999010 instead.
+  Then run Send Payment Status Report, which answers with the same EndToEndId.

@@ -11,14 +11,14 @@ public sealed class OutboundStream : Entity
     }
 
     public Guid Id { get; private init; }
-    public string Ispb { get; private init; } = null!;
+    public Ispb Ispb { get; private init; } = null!;
     public string CurrentToken { get; private set; } = null!;
     public string? PreviousToken { get; private set; }
     public OutboundStreamStatus Status { get; private set; }
     public DateTime CreatedAtUtc { get; private init; }
     public DateTime LastActivityAtUtc { get; private set; }
 
-    public static OutboundStream Open(string ispb, DateTime utcNow) =>
+    public static OutboundStream Open(Ispb ispb, DateTime utcNow) =>
         new()
         {
             Id = Guid.CreateVersion7(),
