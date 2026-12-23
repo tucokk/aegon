@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Newtonsoft.Json;
 using Aegon.Common.Domain;
 using Aegon.Common.Infrastructure.Serialization;
+using Aegon.Common.Infrastructure.Tracing;
 
 namespace Aegon.Common.Infrastructure.Outbox;
 
@@ -23,6 +24,8 @@ public sealed class InsertOutboxMessagesInterceptor : SaveChangesInterceptor
 
     private static void InsertOutboxMessages(DbContext context)
     {
+        string? traceContext = MessageTracing.CurrentTraceContext();
+
         var outboxMessages = context
             .ChangeTracker
             .Entries<Entity>()
@@ -39,6 +42,7 @@ public sealed class InsertOutboxMessagesInterceptor : SaveChangesInterceptor
                 Type = domainEvent.GetType().Name,
                 Content = JsonConvert.SerializeObject(domainEvent, SerializerSettings.Instance),
                 OccurredAtUtc = domainEvent.OccurredAtUtc,
+                TraceContext = traceContext
             })
             .ToList();
         

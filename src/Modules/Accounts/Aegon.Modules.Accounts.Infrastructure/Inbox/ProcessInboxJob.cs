@@ -1,5 +1,8 @@
+using Aegon.Common.Application.Tracing;
+using System.Diagnostics;
 using System.Data;
 using System.Data.Common;
+using Aegon.Common.Infrastructure.Tracing;
 using Dapper;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -36,6 +39,13 @@ internal sealed class ProcessInboxJob(
         {
             Exception? exception = null;
 
+            using Activity? activity = MessageTracing.StartProcessing(
+                ModuleName,
+                "inbox",
+                inboxMessage.Type,
+                inboxMessage.Id,
+                inboxMessage.TraceContext);
+
             try
             {
                 IIntegrationEvent integrationEvent = JsonConvert.DeserializeObject<IIntegrationEvent>(
@@ -62,6 +72,7 @@ internal sealed class ProcessInboxJob(
                     ModuleName,
                     inboxMessage.Id);
 
+                activity.RecordException(caughtException);
                 exception = caughtException;
             }
 
@@ -80,7 +91,9 @@ internal sealed class ProcessInboxJob(
             $"""
              SELECT
                 id AS {nameof(InboxMessageResponse.Id)},
+                type AS {nameof(InboxMessageResponse.Type)},
                 content AS {nameof(InboxMessageResponse.Content)},
+                trace_context AS {nameof(InboxMessageResponse.TraceContext)},
                 attempts AS {nameof(InboxMessageResponse.Attempts)}
              FROM accounts.inbox_messages
              WHERE status = 'Pending' OR
@@ -149,5 +162,5 @@ internal sealed class ProcessInboxJob(
             transaction: transaction);
     }
 
-    internal sealed record InboxMessageResponse(Guid Id, string Content, int Attempts);
+    internal sealed record InboxMessageResponse(Guid Id, string Type, string Content, string? TraceContext, int Attempts);
 }

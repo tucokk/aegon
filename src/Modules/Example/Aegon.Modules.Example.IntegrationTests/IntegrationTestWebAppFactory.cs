@@ -18,6 +18,8 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Database", _dbContainer.GetConnectionString());
+        // No OTLP export: the tests listen to the spans themselves
+        builder.UseSetting("OpenTelemetry:Endpoint", "");
     }
 
     public async Task InitializeAsync()

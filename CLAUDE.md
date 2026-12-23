@@ -15,7 +15,7 @@ Idioma: código e nomes em inglês. Documentação, issues e conversa em portugu
 ## Comandos
 
 ```bash
-docker compose up -d                                        # PostgreSQL, Redis e Seq
+docker compose up -d                                        # PostgreSQL, Redis e Aspire Dashboard (telemetria em http://localhost:18888)
 dotnet run --project src/API/Aegon.Api/Aegon.Api.csproj     # API em http://localhost:5141 (Scalar em /scalar) e ICOM simulada em http://localhost:5142
 dotnet build Aegon.slnx
 dotnet test Aegon.slnx                                      # os IntegrationTests precisam de Docker (Testcontainers)
@@ -42,6 +42,7 @@ Monolito modular: `src/API/Aegon.Api` é o único processo e hospeda todos os m�
 - Padrão: eventos de integração (MassTransit em memória), publicados pelo projeto `IntegrationEvents` do módulo.
 - Exceção, quando é preciso resposta imediata: chamada síncrona pela interface do projeto `PublicApi` do destino (ex.: `Spi` reservando/debitando saldo via `Accounts.PublicApi`). Um módulo só pode referenciar `*.PublicApi` de outro; os testes de arquitetura (`ModuleTests`) garantem isso.
 - Dentro do módulo, domain events vão para a outbox (`InsertOutboxMessagesInterceptor`, mesma transação do `SaveChanges`) e são processados pelo `ProcessOutboxJob`, que usa Dapper com `FOR UPDATE` de propósito. Handlers de domain event são registrados no `*Module.cs` envoltos por `IdempotentDomainEventHandler`.
+- Tracing com OpenTelemetry (`src/API/Aegon.Api/Telemetry/`, seção `OpenTelemetry` do appsettings): a outbox e a inbox guardam o `trace_context` de quem levantou o evento, e o job continua o mesmo trace (`MessageTracing`). Commands e queries ganham span pelo `TracingPipelineBehavior`, só dentro de um trace. Os testes de integração não exportam nada.
 
 ### Convenções
 

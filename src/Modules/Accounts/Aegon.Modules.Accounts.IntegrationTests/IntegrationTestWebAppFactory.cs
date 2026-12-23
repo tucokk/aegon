@@ -21,6 +21,8 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Database", _dbContainer.GetConnectionString());
+        // No OTLP export: the tests listen to the spans themselves
+        builder.UseSetting("OpenTelemetry:Endpoint", "");
 
         // The scheduler is not started in these tests. The outbox job would react to the customers seeded by the
         // tests (CustomerCreated opens an account) and race with them. Tests that need the job call it directly.

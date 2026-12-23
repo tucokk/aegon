@@ -29,6 +29,8 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Database", _dbContainer.GetConnectionString());
+        // No OTLP export: the tests listen to the spans themselves
+        builder.UseSetting("OpenTelemetry:Endpoint", "");
         builder.UseSetting("Bacen:Icom:Port", IcomPort.ToString(CultureInfo.InvariantCulture));
 
         // modules.bacen.json is loaded after UseSetting, so the test values must come last

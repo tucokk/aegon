@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using Aegon.Common.Application.Clock;
 using Aegon.Common.Application.Messaging;
+using Aegon.Common.Application.Tracing;
 using Aegon.Common.Domain;
 using Aegon.Common.Infrastructure.Jobs;
 using Aegon.Modules.Bacen.Application.Abstractions.Messages;
@@ -62,6 +64,11 @@ internal sealed class RejectOverduePayments
 
         private async Task RejectAsync(Guid paymentId, Ispb payerIspb, Ispb receiverIspb, CancellationToken cancellationToken)
         {
+            // The job runs outside any trace: each rejection starts its own, which the AB03 messages carry on
+            using Activity? activity = AegonActivitySource.Instance.StartActivity("Bacen RejectOverduePayments.Payment");
+            activity?.SetTag("aegon.module", "Bacen");
+            activity?.SetTag("aegon.payment.id", paymentId);
+
             await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
             // The answer of the receiver takes the same locks: the payment is read only once they are held
@@ -84,6 +91,8 @@ internal sealed class RejectOverduePayments
 
             await dbContext.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
+
+            activity?.SetTag("pix.end_to_end_id", payment.EndToEndIdentifier.Value);
 
             logger.LogInformation(
                 "Payment rejected by the settlement timeout [endToEndId: {EndToEndId}, payer: {Payer}, receiver: {Receiver}]",

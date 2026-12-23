@@ -6,6 +6,7 @@ public sealed class OutboxMessage
     public string Type { get; init; } = string.Empty;
     public string Content { get; init; } = string.Empty;
     public DateTime OccurredAtUtc { get; init; }
+    public string? TraceContext { get; init; }
     public OutboxMessageStatus Status { get; private set; } = OutboxMessageStatus.Pending;
     public int Attempts { get; private set; }
     public DateTime? ProcessedAtUtc { get; private set; }

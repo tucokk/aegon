@@ -1,5 +1,8 @@
+using Aegon.Common.Application.Tracing;
+using System.Diagnostics;
 using System.Data;
 using System.Data.Common;
+using Aegon.Common.Infrastructure.Tracing;
 using Dapper;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -37,6 +40,13 @@ internal sealed class ProcessOutboxJob(
         {
             Exception? exception = null;
 
+            using Activity? activity = MessageTracing.StartProcessing(
+                ModuleName,
+                "outbox",
+                outboxMessage.Type,
+                outboxMessage.Id,
+                outboxMessage.TraceContext);
+
             try
             {
                 IDomainEvent domainEvent = JsonConvert.DeserializeObject<IDomainEvent>(
@@ -63,6 +73,7 @@ internal sealed class ProcessOutboxJob(
                     ModuleName,
                     outboxMessage.Id);
 
+                activity.RecordException(caughtException);
                 exception = caughtException;
             }
 
@@ -81,7 +92,9 @@ internal sealed class ProcessOutboxJob(
             $"""
              SELECT
                 id AS {nameof(OutboxMessageResponse.Id)},
+                type AS {nameof(OutboxMessageResponse.Type)},
                 content AS {nameof(OutboxMessageResponse.Content)},
+                trace_context AS {nameof(OutboxMessageResponse.TraceContext)},
                 attempts AS {nameof(OutboxMessageResponse.Attempts)}
              FROM example.outbox_messages
              WHERE status = 'Pending' OR
@@ -150,5 +163,5 @@ internal sealed class ProcessOutboxJob(
             transaction: transaction);
     }
 
-    internal sealed record OutboxMessageResponse(Guid Id, string Content, int Attempts);
+    internal sealed record OutboxMessageResponse(Guid Id, string Type, string Content, string? TraceContext, int Attempts);
 }

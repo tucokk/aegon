@@ -17,6 +17,8 @@ public static class ApplicationConfiguration
             {
                 config.RegisterServicesFromAssemblies(assemblies);
 
+                // Outermost, so its span also covers the exceptions and the validation failures
+                config.AddOpenBehavior(typeof(TracingPipelineBehavior<,>));
                 config.AddOpenBehavior(typeof(ExceptionHandlingPipelineBehavior<,>));
                 config.AddOpenBehavior(typeof(RequestLoggingPipelineBehavior<,>));
                 config.AddOpenBehavior(typeof(ValidationPipelineBehavior<,>));
