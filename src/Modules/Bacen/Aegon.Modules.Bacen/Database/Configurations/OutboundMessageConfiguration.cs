@@ -31,6 +31,9 @@ internal sealed class OutboundMessageConfiguration : IEntityTypeConfiguration<Ou
             .IsFixedLength()
             .IsRequired();
 
+        builder.Property(m => m.Definition)
+            .HasMaxLength(35);
+
         builder.Property(m => m.Content)
             .IsRequired();
 

@@ -33,6 +33,7 @@ internal sealed class DepositToPiAccount
 
             var account = accounts[0];
             var result = account.Deposit(request.Amount);
+            
             if (result.IsFailure)
             {
                 return result.Error;
@@ -55,7 +56,9 @@ internal sealed class DepositToPiAccount
                 ISender sender,
                 CancellationToken cancellationToken) =>
             {
-                Result<PiAccountResponse> result = await sender.Send(new Command(ispb, request.Amount), cancellationToken);
+                Result<PiAccountResponse> result = await sender.Send(
+                    new Command(ispb, request.Amount),
+                    cancellationToken);
 
                 return result.IsSuccess ? Results.Ok(result.Value) : ApiResults.Problem(result);
             })

@@ -1,8 +1,9 @@
 using System.Text;
 using System.Xml.Linq;
+using Aegon.Modules.Bacen.Application.Abstractions.Messages;
 using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Features.Catalog;
-using Aegon.Modules.Bacen.Iso20022;
+using Aegon.Modules.Bacen.Infrastructure.Iso20022;
 using Microsoft.Extensions.Options;
 
 namespace Aegon.Modules.Bacen.UnitTests.Iso20022;
@@ -42,7 +43,7 @@ public sealed class MessageValidatorTests
         result.Rejection!.Reason.ShouldBe("XML inválido");
         result.Rejection.Location!.ShouldStartWith("Linha 1");
         result.Definition.ShouldBeNull();
-        result.BusinessMessageId.ShouldBeNull();
+        result.Reference.ShouldBeNull();
     }
 
     [Fact]
@@ -71,7 +72,7 @@ public sealed class MessageValidatorTests
         // Assert
         result.Rejection!.Reason.ShouldBe("Versão de mensagem não aceita");
         result.Definition.ShouldBeNull();
-        result.BusinessMessageId.ShouldBeNull();
+        result.Reference.ShouldBeNull();
     }
 
     [Fact]
@@ -103,7 +104,7 @@ public sealed class MessageValidatorTests
         result.Rejection!.Reason.ShouldBe("XML inválido");
         result.Rejection.Location.ShouldBe("NbOfTxs");
         result.Rejection.Description.ShouldNotBeNullOrWhiteSpace();
-        result.BusinessMessageId.ShouldBe("M0003816612345678901234567890123");
+        result.Reference.ShouldBe("M0003816612345678901234567890123");
     }
 
     [Fact]
@@ -119,7 +120,7 @@ public sealed class MessageValidatorTests
 
         // Assert
         result.Rejection!.Location.ShouldBe("BizMsgIdr");
-        result.BusinessMessageId.ShouldBeNull();
+        result.Reference.ShouldBeNull();
     }
 
     [Fact]
@@ -131,7 +132,30 @@ public sealed class MessageValidatorTests
         // Assert
         result.Rejection!.Reason.ShouldBe("Remetente incorreto");
         result.Rejection.Location.ShouldBe("Fr");
-        result.BusinessMessageId.ShouldBe("M0003816612345678901234567890123");
+        result.Reference.ShouldBe("M0003816612345678901234567890123");
+    }
+
+    [Fact]
+    public void IdentifyDefinition_Should_ReturnTheDefinitionOfTheNamespace()
+    {
+        // Act
+        string? definition = Validator().IdentifyDefinition(Examples.Read(Pacs008));
+
+        // Assert
+        definition.ShouldBe("pacs.008.spi.1.16");
+    }
+
+    [Theory]
+    [InlineData("<Envelope xmlns=\"urn:unknown\"/>")]
+    [InlineData("<Envelope><AppHdr></Envelope>")]
+    [InlineData("not xml")]
+    public void IdentifyDefinition_Should_ReturnNull_WhenTheMessageIsNotInTheCatalog(string content)
+    {
+        // Act
+        string? definition = Validator().IdentifyDefinition(Encoding.UTF8.GetBytes(content));
+
+        // Assert
+        definition.ShouldBeNull();
     }
 
     private static MessageValidator Validator(string[]? catalog = null) =>

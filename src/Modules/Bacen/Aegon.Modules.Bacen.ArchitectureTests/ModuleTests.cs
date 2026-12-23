@@ -29,4 +29,24 @@ public class ModuleTests
 
         (result.FailingTypeNames ?? []).ShouldBeEmpty();
     }
+
+    [Theory]
+    [InlineData("Aegon.Modules.Bacen.Domain")]
+    [InlineData("Aegon.Modules.Bacen.Application")]
+    [InlineData("Aegon.Modules.Bacen.Features")]
+    public void BusinessCode_ShouldNotDependOnInfrastructure(string layer)
+    {
+        TestResult result = Types.InAssembly(BacenAssembly)
+            .That()
+            .ResideInNamespace(layer)
+            .ShouldNot()
+            .HaveDependencyOnAny(
+                "Aegon.Modules.Bacen.Infrastructure",
+                "System.Xml",
+                "Npgsql",
+                "Dapper")
+            .GetResult();
+
+        (result.FailingTypeNames ?? []).ShouldBeEmpty();
+    }
 }

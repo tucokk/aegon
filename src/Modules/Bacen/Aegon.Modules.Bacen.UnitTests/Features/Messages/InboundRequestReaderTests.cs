@@ -1,5 +1,5 @@
 using Aegon.Common.Domain;
-using Aegon.Modules.Bacen.Features.Messages.ReceiveMessages;
+using Aegon.Modules.Bacen.Features.Messages;
 using Aegon.Modules.Bacen.Icom;
 using Microsoft.AspNetCore.Http;
 

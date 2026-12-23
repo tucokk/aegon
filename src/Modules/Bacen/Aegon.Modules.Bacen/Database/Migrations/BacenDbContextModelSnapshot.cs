@@ -236,6 +236,11 @@ namespace Aegon.Modules.Bacen.Database.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("content");
 
+                    b.Property<string>("Definition")
+                        .HasMaxLength(35)
+                        .HasColumnType("character varying(35)")
+                        .HasColumnName("definition");
+
                     b.Property<DateTime?>("DeliveredAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("delivered_at_utc");

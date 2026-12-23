@@ -7,6 +7,8 @@ namespace Aegon.Common.Infrastructure.Jobs;
 [DisallowConcurrentExecution]
 public abstract class BaseJob<TJob>(ILogger<TJob> logger, IDateTimeProvider dateTimeProvider) : IJob
 {
+    protected IDateTimeProvider DateTimeProvider { get; } = dateTimeProvider;
+
     protected virtual bool EnableLogging => false;
 
     public async Task Execute(IJobExecutionContext context)
@@ -15,14 +17,14 @@ public abstract class BaseJob<TJob>(ILogger<TJob> logger, IDateTimeProvider date
 
         if (EnableLogging)
         {
-            logger.LogInformation("{Job} - Starting execution at {UtcNow}", jobName, dateTimeProvider.UtcNow);
+            logger.LogInformation("{Job} - Starting execution at {UtcNow}", jobName, DateTimeProvider.UtcNow);
         }
 
         await Handle(context);
 
         if (EnableLogging)
         {
-            logger.LogInformation("{Job} - Finished execution at {UtcNow}", jobName, dateTimeProvider.UtcNow);
+            logger.LogInformation("{Job} - Finished execution at {UtcNow}", jobName, DateTimeProvider.UtcNow);
         }
     }
 

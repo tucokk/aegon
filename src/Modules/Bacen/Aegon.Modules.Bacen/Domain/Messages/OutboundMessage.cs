@@ -12,6 +12,7 @@ public sealed class OutboundMessage : Entity
     public long Sequence { get; private init; }
     public ResourceId ResourceId { get; private init; } = null!;
     public Ispb Ispb { get; private init; } = null!;
+    public string? Definition { get; private init; }
     public byte[] Content { get; private init; } = null!;
     public OutboundMessageStatus Status { get; private set; }
     public Guid? StreamId { get; private set; }
@@ -20,12 +21,14 @@ public sealed class OutboundMessage : Entity
     public DateTime? DeliveredAtUtc { get; private set; }
     public DateTime? ReadAtUtc { get; private set; }
 
-    public static OutboundMessage Enqueue(Ispb ispb, byte[] content, DateTime utcNow) =>
+    // Definition: the message type, when known (e.g. pacs.008.spi.1.16)
+    public static OutboundMessage Enqueue(Ispb ispb, string? definition, byte[] content, DateTime utcNow) =>
         new()
         {
             Id = Guid.CreateVersion7(),
             ResourceId = ResourceId.New(),
             Ispb = ispb,
+            Definition = definition,
             Content = content,
             Status = OutboundMessageStatus.Pending,
             EnqueuedAtUtc = utcNow

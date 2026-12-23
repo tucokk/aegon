@@ -45,7 +45,7 @@ internal sealed class StartStream
         private async Task<Result<OutboundStream>> OpenAsync(Ispb ispb, CancellationToken cancellationToken)
         {
             await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-            await delivery.LockIspbAsync(ispb, cancellationToken);
+            await dbContext.LockIspbAsync(ispb, cancellationToken);
 
             DateTime utcNow = dateTimeProvider.UtcNow;
             DateTime activeSince = utcNow - delivery.Options.IdleTimeout;
@@ -76,27 +76,27 @@ internal sealed class StartStream
         public void MapEndpoint(IEndpointRouteBuilder app)
         {
             app.MapGet("api/v1/out/{ispb:ispb}/stream/start", async (
-                    string ispb,
-                    HttpContext context,
-                    ISender sender,
-                    CancellationToken cancellationToken) =>
+                string ispb,
+                HttpContext context,
+                ISender sender,
+                CancellationToken cancellationToken) =>
+            {
+                if (!StreamRequest.TryParse(context.Request, out StreamRequest streamRequest))
                 {
-                    if (!StreamRequest.TryParse(context.Request, out StreamRequest streamRequest))
-                    {
-                        return IcomResults.Problem(IcomErrors.NotAcceptable);
-                    }
+                    return IcomResults.Problem(IcomErrors.NotAcceptable);
+                }
 
-                    Result<StreamRead> result = await sender.Send(
-                        new Command(ispb, streamRequest.MaxMessages),
-                        cancellationToken);
+                Result<StreamRead> result = await sender.Send(
+                    new Command(ispb, streamRequest.MaxMessages),
+                    cancellationToken);
 
-                    return result.IsSuccess
-                        ? new StreamReadResult(result.Value, streamRequest)
-                        : IcomResults.Problem(result.Error);
-                })
-                .WithSummary("Open a stream and read the first messages")
-                .ProducesStreamRead()
-                .ProducesIcomProblems(StatusCodes.Status406NotAcceptable, StatusCodes.Status429TooManyRequests);
+                return result.IsSuccess
+                    ? new StreamReadResult(result.Value, streamRequest)
+                    : IcomResults.Problem(result.Error);
+            })
+            .WithSummary("Open a stream and read the first messages")
+            .ProducesStreamRead()
+            .ProducesIcomProblems(StatusCodes.Status406NotAcceptable, StatusCodes.Status429TooManyRequests);
         }
     }
 }

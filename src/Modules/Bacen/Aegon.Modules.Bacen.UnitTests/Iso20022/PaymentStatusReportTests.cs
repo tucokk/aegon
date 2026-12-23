@@ -2,7 +2,7 @@ using System.Xml.Linq;
 using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Domain.Payments;
 using Aegon.Modules.Bacen.Features.Catalog;
-using Aegon.Modules.Bacen.Iso20022;
+using Aegon.Modules.Bacen.Infrastructure.Iso20022;
 using Microsoft.Extensions.Options;
 
 namespace Aegon.Modules.Bacen.UnitTests.Iso20022;

@@ -4,5 +4,5 @@ namespace Aegon.Modules.Bacen.Icom;
 
 internal interface IIcomEndpoint
 {
-    void MapEndpoint(IEndpointRouteBuilder app);
+    public void MapEndpoint(IEndpointRouteBuilder app);
 }
