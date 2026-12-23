@@ -24,15 +24,15 @@
       ]
     },
     "Failures": {
-      "LatencyInMilliseconds": 0,
-      "UnavailableRate": 0,
+      "LatencyInMilliseconds": 50,
+      "UnavailableRate": 0.001,
       "TokenBucket": {
-        "Enabled": false,
+        "Enabled": true,
         "Capacity": 3750,
         "RefillPerSecond": 750
       },
-      "RedeliveryRate": 0,
-      "SettlementTimeoutInSeconds": 0
+      "RedeliveryRate": 0.01,
+      "SettlementTimeoutInSeconds": 40
     },
     "Outbox": {
       "IntervalInSeconds": 1,

@@ -50,7 +50,7 @@ O BCB será simulado por um **módulo `Bacen` dentro do monolito**. Ele expõe p
 
 ## Ligado por configuração, desligado no começo
 
-Tudo fica em `Bacen:Failures`, no `modules.bacen.json`, com os valores que desligam. Latência, 503 e token bucket valem só para as rotas da ICOM, nunca para as do simulador (`/api/v1/simulator/...`). (KAN-247.)
+Tudo fica em `Bacen:Failures`. Começou desligado; ao fechar o módulo, o `modules.bacen.json` passou a trazer os valores do BCB real, e o `modules.bacen.Development.json` desliga só as falhas aleatórias (ver [`configuracao.md`](../modules/bacen/configuracao.md)). Latência, 503 e token bucket valem só para as rotas da ICOM, nunca para as do simulador (`/api/v1/simulator/...`). (KAN-247.)
 
 - Latência (`LatencyInMilliseconds`): espera fixa antes de cada requisição da ICOM.
 - Indisponibilidade (`UnavailableRate`, de 0 a 1): a requisição sorteada recebe 503 em problem+xml antes de qualquer processamento. No `POST /in`, 503 quer dizer "não houve gravação" (MIC 2.2.1.2).
@@ -75,6 +75,10 @@ Tudo fica em `Bacen:Failures`, no `modules.bacen.json`, com os valores que desli
 
 - Versões das mensagens: resolvido no KAN-170 (`message-versions.md`). Adotamos o catálogo 5.13.2, combinado pelo `/catalog` da ICOM.
 - O manual não informa o tempo exato do long polling nem o limite de conexões simultâneas. Os dois ficam configuráveis.
+
+## Documentação do módulo
+
+O funcionamento do módulo, as mensagens e a configuração estão em [`docs/modules/bacen/`](../modules/bacen/README.md). As decisões tomadas onde o acervo não define a regra estão reunidas em [`decisoes.md`](../modules/bacen/decisoes.md).
 
 ## Fontes
 

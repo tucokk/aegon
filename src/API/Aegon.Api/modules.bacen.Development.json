@@ -9,6 +9,11 @@
         "WaitTimeoutInMilliseconds": 5000,
         "PollIntervalInMilliseconds": 250
       }
+    },
+    "Failures": {
+      "LatencyInMilliseconds": 0,
+      "UnavailableRate": 0,
+      "RedeliveryRate": 0
     }
   }
 }
