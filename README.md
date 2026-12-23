@@ -136,6 +136,7 @@ docker compose down -v
 
 - [Ideia e escopo](docs/IDEA.md): milestones, jornadas e requisitos. É a fonte do escopo.
 - [Acervo do BCB](docs/bacen/README.md): documentação oficial do Pix (regulamento, SFN, SPI, DICT, MED), com versão e vigência de cada documento.
+- [Módulo Bacen](docs/modules/bacen/README.md): o simulador do BCB, com domínio, mensagens, fluxos e configuração.
 - [Regras do repositório](docs/rules/RULES.md).
 
 ### Decisões

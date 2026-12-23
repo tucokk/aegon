@@ -39,7 +39,13 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
                 ["Bacen:Icom:Stream:WaitTimeoutInMilliseconds"] = StreamWaitInMilliseconds.ToString(CultureInfo.InvariantCulture),
                 ["Bacen:Icom:Stream:PollIntervalInMilliseconds"] = "50",
                 // The payment cycle tests answer as 99999020 by hand
-                ["Bacen:SimulatedPsp:Ispb"] = SimulatedPspIspb
+                ["Bacen:SimulatedPsp:Ispb"] = SimulatedPspIspb,
+                // The simulated failures are on by default: each failure test turns its own on
+                ["Bacen:Failures:LatencyInMilliseconds"] = "0",
+                ["Bacen:Failures:UnavailableRate"] = "0",
+                ["Bacen:Failures:TokenBucket:Enabled"] = "false",
+                ["Bacen:Failures:RedeliveryRate"] = "0",
+                ["Bacen:Failures:SettlementTimeoutInSeconds"] = "0"
             }));
 
         builder.ConfigureTestServices(services =>

@@ -31,6 +31,11 @@
       <ProjectReference Include="..\..\Modules\Bacen\Aegon.Modules.Bacen\Aegon.Modules.Bacen.csproj" />
     </ItemGroup>
 
+    <!-- The deploy image runs with the values of modules.<name>.json only: the Development files stay out of the publish -->
+    <ItemGroup>
+      <Content Update="modules.*.Development.json" CopyToPublishDirectory="Never" />
+    </ItemGroup>
+
     <ItemGroup>
       <Content Include="..\..\..\.dockerignore">
         <Link>.dockerignore</Link>
