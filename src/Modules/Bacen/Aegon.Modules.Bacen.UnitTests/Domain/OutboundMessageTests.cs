@@ -18,6 +18,7 @@ public sealed class OutboundMessageTests
         ResourceId.IsValid(message.ResourceId.Value).ShouldBeTrue();
         message.EnqueuedAtUtc.ShouldBe(UtcNow);
         message.StreamId.ShouldBeNull();
+        message.DomainEvents.OfType<OutboundMessageEnqueuedDomainEvent>().Single().OutboundMessageId.ShouldBe(message.Id);
     }
 
     [Fact]

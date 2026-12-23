@@ -1,0 +1,49 @@
+info:
+  name: Send Pix From Simulated PSP
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: "{{icomUrl}}/api/v1/simulator/psp/payments"
+  body:
+    type: json
+    data: |-
+      {
+        "amount": 150.00,
+        "receiver": {
+          "ispb": "99999010",
+          "document": "12345678901",
+          "agency": "0001",
+          "account": "123456",
+          "accountType": "Checking"
+        },
+        "description": "Pix do PSP simulado"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 202) {
+          bru.setVar("endToEndId", res.body.endToEndIdentifier);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Simulator control route (not part of the ICOM): the simulated PSP (Bacen:SimulatedPsp:Ispb, 99999020 locally)
+  sends a manual Pix (MANU) to the receiver. The pacs.008 goes through the same validation and settlement as one
+  posted to the ICOM, so the receiver gets it on its output stream (Start Stream for 99999010). The endToEndIdentifier
+  is kept in endToEndId for Send Payment Status Report and Send Payment Rejection. The payer comes
+  from Bacen:SimulatedPsp:Payer. accountType is Checking, Savings or Payment. Expects 202 Accepted with the
+  endToEndIdentifier and the resourceId of the message, and 400 Bad Request when the amount, the document, the account,
+  the agency or the account type is invalid.
+
+  The simulated PSP also answers the Pix it receives: it accepts them, unless the account of the receiver is in
+  Bacen:SimulatedPsp:Rejections (999001, 999002 and 999003 locally), and then it refuses with the reason of the rule.

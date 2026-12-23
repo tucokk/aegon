@@ -39,6 +39,30 @@
           "InitialBalance": 1000000.0
         }
       ]
+    },
+    "SimulatedPsp": {
+      "Ispb": "99999020",
+      "Payer": {
+        "Name": "Fulano da Silva",
+        "Document": "70000000000",
+        "Agency": "3000",
+        "Account": "500000",
+        "AccountType": "Checking"
+      },
+      "Rejections": [
+        {
+          "Account": "999001",
+          "Reason": "InvalidReceiverAccount"
+        },
+        {
+          "Account": "999002",
+          "Reason": "BlockedReceiverAccount"
+        },
+        {
+          "Account": "999003",
+          "Reason": "ClosedReceiverAccount"
+        }
+      ]
     }
   }
 }

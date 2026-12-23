@@ -40,13 +40,20 @@ internal static class PaymentStatusReport
             entries);
     }
 
-    public static byte[] Create(Ispb to, PaymentStatusEntry entry, DateTime utcNow)
+    public static byte[] Create(Ispb to, PaymentStatusEntry entry, DateTime utcNow) =>
+        Create(SpiMessageHeader.SpiIspb, to, entry, utcNow);
+
+    // The answer of the receiver participant to a pacs.008, sent to the SPI
+    public static byte[] Answer(Ispb receiverIspb, PaymentStatusEntry entry, DateTime utcNow) =>
+        Create(receiverIspb, SpiMessageHeader.SpiIspb, entry, utcNow);
+
+    private static byte[] Create(Ispb from, Ispb to, PaymentStatusEntry entry, DateTime utcNow)
     {
-        string messageId = SpiMessageHeader.NewMessageId();
+        string messageId = SpiMessageHeader.NewMessageId(from);
         bool hasReason = entry.Reason is not null || entry.AdditionalInformation is not null;
 
         return XmlDocumentBuilder.Create("Envelope", MessageDefinitions.Pacs002Namespace)
-            .Element("AppHdr", header => SpiMessageHeader.Write(header, to, messageId, MessageDefinitions.Pacs002, utcNow))
+            .Element("AppHdr", header => SpiMessageHeader.Write(header, from, to, messageId, MessageDefinitions.Pacs002, utcNow))
             .Element("Document", document => document
                 .Element("FIToFIPmtStsRpt", report => report
                     .Element("GrpHdr", groupHeader => groupHeader

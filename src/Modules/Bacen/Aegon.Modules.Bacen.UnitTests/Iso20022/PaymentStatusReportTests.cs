@@ -93,6 +93,28 @@ public sealed class PaymentStatusReportTests
         XDocument.Load(new MemoryStream(content)).Descendants(Ns + "StsRsnInf").ShouldBeEmpty();
     }
 
+    [Fact]
+    public void Answer_Should_GoFromTheReceiverToTheSpi()
+    {
+        // Arrange
+        Ispb receiver = Ispb.Create("99999020").Value;
+        var entry = new PaymentStatusEntry(EndToEndId, TransactionStatus.Rejected, PaymentRejectionReason.InvalidReceiverAccount);
+
+        // Act
+        byte[] content = PaymentStatusReport.Answer(receiver, entry, UtcNow);
+
+        // Assert
+        Validator().Validate(content, receiver).Rejection.ShouldBeNull();
+
+        PaymentStatusReportMessage message = PaymentStatusReport.Read(content);
+        message.SenderIspb.ShouldBe(receiver);
+        message.MessageId.ShouldStartWith("M99999020");
+        message.Entries.Single().ShouldBe(entry);
+
+        XDocument report = XDocument.Load(new MemoryStream(content));
+        report.Root!.Element(Ns + "AppHdr")!.Element(Ns + "To")!.Descendants(Ns + "Id").Single().Value.ShouldBe("00038166");
+    }
+
     private static MessageValidator Validator() =>
         new(new MessageSchemas(), Options.Create(new CatalogOptions { In = [MessageDefinitions.Pacs002] }));
 }

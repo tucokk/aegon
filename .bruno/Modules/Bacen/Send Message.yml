@@ -158,6 +158,7 @@ settings:
 docs: |-
   Sends a payment order (pacs.008) of R$ 100,00 from 99999010 to 99999020, with a new MsgId and EndToEndId on every run.
   Expects 201 Created with the PI-ResourceId header. The rest runs through the outbox, in about 2 s:
-  the SPI blocks the amount in the PI account of 99999010 and forwards a new pacs.008 to 99999020 (read it with Start Stream on 99999020).
-  A rule broken (no balance, unknown participant, old EndToEndId) gets a pacs.002 RJCT to 99999010 instead.
-  Then run Send Payment Status Report, which answers with the same EndToEndId.
+  the SPI blocks the amount in the PI account of 99999010 and forwards a new pacs.008 to 99999020, the simulated PSP.
+  It answers by itself: it accepts and the SPI settles, sending pacs.002 ACSC to 99999010 (read it with Start Stream).
+  With the receiver account 999001, 999002 or 999003 (Bacen:SimulatedPsp:Rejections) it refuses with AC03, AC06 or
+  AC07 instead. A rule broken (no balance, unknown participant, old EndToEndId) gets a pacs.002 RJCT from the SPI.

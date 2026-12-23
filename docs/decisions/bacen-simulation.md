@@ -40,7 +40,10 @@ O BCB será simulado por um **módulo `Bacen` dentro do monolito**. Ele expõe p
 
   (Manual de Fluxos 2.1, seção 3.1.1.)
 - Conta PI com débito e crédito por ISPB.
-- PSP do outro lado que aceita ou rejeita o pacs.008 por regra configurável.
+- PSP do outro lado que aceita ou rejeita o pacs.008 por regra configurável. (Feito no KAN-246.)
+  - O ISPB fica em `Bacen:SimulatedPsp`. O PSP lê tudo o que o SPI enfileira para ele.
+  - Ele responde aos pacs.008 com um pacs.002 ACSP. A exceção é a conta do recebedor que esteja em `Rejections`: aí ele responde RJCT com o motivo da regra, em nome de domínio, restrito aos motivos do recebedor.
+  - Ele também inicia Pix (MANU) pela rota `POST /api/v1/simulator/psp/payments`.
 - Mensagens nas versões do catálogo 5.13.2 (`pacs.008.spi.1.16` e `pacs.002.spi.1.18`).
 
 ## Ligado por configuração, desligado no começo

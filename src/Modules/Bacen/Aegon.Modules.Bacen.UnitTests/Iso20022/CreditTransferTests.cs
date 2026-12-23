@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using Aegon.Modules.Bacen.Application.Abstractions.SimulatedPsp;
 using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Domain.Payments;
 using Aegon.Modules.Bacen.Domain.PiAccounts;
@@ -28,6 +29,7 @@ public sealed class CreditTransferTests
         transaction.PayerIspb.Value.ShouldBe("10000000");
         transaction.ReceiverIspb.Value.ShouldBe("20000000");
         transaction.Amount.ShouldBe(1000.00m);
+        transaction.ReceiverAccount.ShouldBe(new CreditTransferAccount("600000", "4000"));
         transaction.Priority.ShouldBe(PaymentPriority.High);
         transaction.ServiceLevel.ShouldBe(PaymentServiceLevel.Instant);
         XElement.Parse(transaction.OriginalInstruction.Content).Name.ShouldBe(Ns + "CdtTrfTxInf");
@@ -85,6 +87,43 @@ public sealed class CreditTransferTests
         forwarded.Descendants(Ns + "NbOfTxs").Single().Value.ShouldBe("1");
         forwarded.Descendants(Ns + "CreDtTm").Single().Value.ShouldBe("2026-12-21T10:00:00.123Z");
         XNode.DeepEquals(forwarded.Descendants(Ns + "CdtTrfTxInf").Single(), XElement.Parse(transaction.OriginalInstruction.Content)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Initiate_Should_WriteAManualPixFromThePayer()
+    {
+        // Arrange
+        DateTime utcNow = new(2026, 12, 22, 9, 15, 0, 120, DateTimeKind.Utc);
+        Ispb payer = Ispb.Create("99999020").Value;
+        var transfer = new OutgoingTransfer(
+            EndToEndIdentifier.New(payer, utcNow),
+            Ispb.Create("99999010").Value,
+            150.5m,
+            new UserAccount("70000000000", "3000", "500000", AccountType.Checking, "Fulano da Silva"),
+            new UserAccount("12345678000199", null, "123456", AccountType.Payment),
+            "Almoço");
+
+        // Act
+        byte[] content = CreditTransfer.Initiate(payer, transfer, utcNow);
+
+        // Assert
+        Validator().Validate(content, payer).Rejection.ShouldBeNull();
+
+        XDocument order = XDocument.Load(new MemoryStream(content));
+        XElement header = order.Root!.Element(Ns + "AppHdr")!;
+        header.Element(Ns + "To")!.Descendants(Ns + "Id").Single().Value.ShouldBe("00038166");
+        header.Element(Ns + "BizMsgIdr")!.Value.ShouldStartWith("M99999020");
+        order.Descendants(Ns + "IntrBkSttlmAmt").Single().Value.ShouldBe("150.50");
+        order.Descendants(Ns + "Prtry").Select(p => p.Value).ShouldBe(["PAGPRI", "MANU"]);
+        order.Descendants(Ns + "CdtrAcct").Descendants(Ns + "Cd").Single().Value.ShouldBe("TRAN");
+        order.Descendants(Ns + "CdtrAcct").Descendants(Ns + "Issr").ShouldBeEmpty();
+        order.Descendants(Ns + "Ustrd").Single().Value.ShouldBe("Almoço");
+
+        CreditTransferTransaction read = CreditTransfer.Read(content).Transactions.Single();
+        read.EndToEndId.ShouldBe(transfer.EndToEndIdentifier.Value);
+        read.PayerIspb.ShouldBe(payer);
+        read.ReceiverIspb.Value.ShouldBe("99999010");
+        read.ReceiverAccount.ShouldBe(new CreditTransferAccount("123456", null));
     }
 
     private static Payment PaymentFrom(CreditTransferTransaction transaction, DateTime utcNow)

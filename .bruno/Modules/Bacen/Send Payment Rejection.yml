@@ -11,7 +11,7 @@ http:
       value: application/xml; charset=utf-8
   params:
     - name: ispb
-      value: "99999020"
+      value: "99999010"
       type: path
   body:
     type: xml
@@ -23,7 +23,7 @@ http:
                   <FIId>
                       <FinInstnId>
                           <Othr>
-                              <Id>99999020</Id>
+                              <Id>99999010</Id>
                           </Othr>
                       </FinInstnId>
                   </FIId>
@@ -68,7 +68,7 @@ runtime:
       code: |-
         const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
         const random = Array.from({ length: 23 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-        bru.setVar("statusReportMessageId", `M99999020${random}`);
+        bru.setVar("statusReportMessageId", `M99999010${random}`);
 
 settings:
   encodeUrl: true
@@ -78,7 +78,8 @@ settings:
   forwardAuthorizationHeader: true
 
 docs: |-
-  The receiver 99999020 rejects (RJCT, reason AC03: invalid receiver account) the payment of the last Send Message,
-  matched by its EndToEndId. Expects 201 Created. Through the outbox, the SPI releases the block in the PI account
-  of 99999010, no money moves, and both participants get a pacs.002 RJCT (read them with Start Stream).
-  Without a payment waiting for 99999020, the answer is an admi.002 with AddtlData EndToEndId=...
+  The Aegon (99999010) rejects (RJCT, reason AC03: invalid receiver account) the Pix of the last Send Pix From
+  Simulated PSP, matched by its EndToEndId. Expects 201 Created. Through the outbox, the SPI releases the block in
+  the PI account of 99999020, no money moves, and both participants get a pacs.002 RJCT (99999010 reads it with
+  Start Stream; the simulated PSP reads its own).
+  Without a payment waiting for 99999010, the answer is an admi.002 with AddtlData EndToEndId=...
