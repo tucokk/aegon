@@ -22,8 +22,9 @@ public sealed class OutboundMessage : Entity
     public DateTime? ReadAtUtc { get; private set; }
 
     // Definition: the message type, when known (e.g. pacs.008.spi.1.16)
-    public static OutboundMessage Enqueue(Ispb ispb, string? definition, byte[] content, DateTime utcNow) =>
-        new()
+    public static OutboundMessage Enqueue(Ispb ispb, string? definition, byte[] content, DateTime utcNow)
+    {
+        var message = new OutboundMessage
         {
             Id = Guid.CreateVersion7(),
             ResourceId = ResourceId.New(),
@@ -33,6 +34,11 @@ public sealed class OutboundMessage : Entity
             Status = OutboundMessageStatus.Pending,
             EnqueuedAtUtc = utcNow
         };
+
+        message.Raise(new OutboundMessageEnqueuedDomainEvent(message.Id));
+
+        return message;
+    }
 
     // Same ResourceId on every delivery (Manual das Interfaces de Comunicação 1.12, section 2.2.2.8)
     public void Deliver(Guid streamId, string pullToken, DateTime utcNow)

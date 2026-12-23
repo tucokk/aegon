@@ -3,9 +3,11 @@ using Aegon.Common.Application.Messaging;
 using Aegon.Common.Infrastructure.Jobs;
 using Aegon.Common.Infrastructure.Outbox;
 using Aegon.Modules.Bacen.Application.Abstractions.Messages;
+using Aegon.Modules.Bacen.Application.Abstractions.SimulatedPsp;
 using Aegon.Modules.Bacen.Database;
 using Aegon.Modules.Bacen.Features.Catalog;
 using Aegon.Modules.Bacen.Features.PiAccounts;
+using Aegon.Modules.Bacen.Features.SimulatedPsp;
 using Aegon.Modules.Bacen.Features.Streams;
 using Aegon.Modules.Bacen.Icom;
 using Aegon.Modules.Bacen.Infrastructure.Iso20022;
@@ -38,6 +40,7 @@ public static class BacenModule
             services.AddDomainEventHandlers();
             services.AddBacenInfrastructure(configuration);
             services.AddIcom(configuration);
+            services.AddSimulatedPsp(configuration);
 
             return services;
         }
@@ -98,6 +101,16 @@ public static class BacenModule
             services.AddEndpoints<ISimulatorEndpoint>();
         }
 
+        private void AddSimulatedPsp(IConfiguration configuration)
+        {
+            services.AddOptions<SimulatedPspOptions>()
+                .Bind(configuration.GetSection(SimulatedPspOptions.SectionName))
+                .ValidateOnStart();
+            
+            services.AddSingleton<IValidateOptions<SimulatedPspOptions>, SimulatedPspOptionsValidator>();
+            services.AddSingleton<ISimulatedPspMessages, SimulatedPspMessages>();
+        }
+
         private void AddEndpoints<TEndpoint>()
         {
             ServiceDescriptor[] endpoints = AssemblyReference.Assembly
@@ -151,7 +164,7 @@ public static class BacenModule
             endpoint.MapEndpoint(icom);
         }
 
-        RouteGroupBuilder simulator = port.MapGroup(string.Empty).WithTags("Simulador");
+        RouteGroupBuilder simulator = port.MapGroup(string.Empty).WithTags("Simulator");
         foreach (ISimulatorEndpoint endpoint in app.ServiceProvider.GetRequiredService<IEnumerable<ISimulatorEndpoint>>())
         {
             endpoint.MapEndpoint(simulator);

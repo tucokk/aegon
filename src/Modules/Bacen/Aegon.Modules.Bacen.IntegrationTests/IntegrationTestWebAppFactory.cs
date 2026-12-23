@@ -18,6 +18,7 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
     public const int IcomPort = 5142;
     public const int MaxRequestBodySizeInBytes = 64 * 1024;
     public const int StreamWaitInMilliseconds = 1000;
+    public const string SimulatedPspIspb = "99999040";
 
     private readonly PostgreSqlContainer _dbContainer = new PostgreSqlBuilder("postgres:17")
         .WithDatabase("aegon")
@@ -36,7 +37,9 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
             {
                 ["Bacen:Icom:MaxRequestBodySizeInBytes"] = MaxRequestBodySizeInBytes.ToString(CultureInfo.InvariantCulture),
                 ["Bacen:Icom:Stream:WaitTimeoutInMilliseconds"] = StreamWaitInMilliseconds.ToString(CultureInfo.InvariantCulture),
-                ["Bacen:Icom:Stream:PollIntervalInMilliseconds"] = "50"
+                ["Bacen:Icom:Stream:PollIntervalInMilliseconds"] = "50",
+                // The payment cycle tests answer as 99999020 by hand
+                ["Bacen:SimulatedPsp:Ispb"] = SimulatedPspIspb
             }));
 
         builder.ConfigureTestServices(services =>

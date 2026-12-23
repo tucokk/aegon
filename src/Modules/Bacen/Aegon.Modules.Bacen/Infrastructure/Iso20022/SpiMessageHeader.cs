@@ -10,12 +10,18 @@ internal static class SpiMessageHeader
 
     private const string Alphanumerics = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-    public static string NewMessageId() => 
-        $"M{SpiIspb.Value}{RandomNumberGenerator.GetString(Alphanumerics, 23)}";
+    public static string NewMessageId() => NewMessageId(SpiIspb);
+
+    // MsgIdType: "M" + ISPB of the sender + 23 characters
+    public static string NewMessageId(Ispb from) =>
+        $"M{from.Value}{RandomNumberGenerator.GetString(Alphanumerics, 23)}";
 
     public static void Write(XmlElementBuilder header, Ispb to, string messageId, string definition, DateTime utcNow) =>
+        Write(header, SpiIspb, to, messageId, definition, utcNow);
+
+    public static void Write(XmlElementBuilder header, Ispb from, Ispb to, string messageId, string definition, DateTime utcNow) =>
         header
-            .Element("Fr", party => Party(party, SpiIspb))
+            .Element("Fr", party => Party(party, from))
             .Element("To", party => Party(party, to))
             .Element("BizMsgIdr", messageId)
             .Element("MsgDefIdr", definition)

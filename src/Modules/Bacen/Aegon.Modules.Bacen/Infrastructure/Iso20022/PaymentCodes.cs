@@ -16,6 +16,9 @@ internal static class PaymentCodes
     public static string Code(PaymentServiceLevel serviceLevel) => 
         ServiceLevelCodes[serviceLevel];
 
+    public static string Code(AccountType accountType) =>
+        AccountTypeCodes[accountType];
+
     // The XSD restricts every code to these tables, so a validated message always maps
     public static PaymentRejectionReason Reason(string code) => 
         Reasons[code];
@@ -98,6 +101,14 @@ internal static class PaymentCodes
         [PaymentServiceLevel.Instant] = "PAGPRI",
         [PaymentServiceLevel.InstantWithFraudAnalysis] = "PAGFRD",
         [PaymentServiceLevel.Scheduled] = "PAGAGD"
+    };
+
+    private static readonly Dictionary<AccountType, string> AccountTypeCodes = new()
+    {
+        [AccountType.Checking] = "CACC",
+        [AccountType.Savings] = "SVGS",
+        [AccountType.Payment] = "TRAN",
+        [AccountType.Salary] = "SLRY"
     };
 
     private static readonly Dictionary<string, PaymentRejectionReason> Reasons = Invert(ReasonCodes);

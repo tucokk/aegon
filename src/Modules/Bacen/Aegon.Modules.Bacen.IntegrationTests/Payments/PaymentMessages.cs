@@ -18,7 +18,8 @@ internal static class PaymentMessages
         string payer,
         string receiver,
         decimal amount,
-        int? declaredTransactions = null)
+        int? declaredTransactions = null,
+        string? receiverAccount = null)
     {
         XDocument document = Load("pacs.008_CONTA_1_msg.xml");
         XNamespace ns = document.Root!.Name.Namespace;
@@ -29,6 +30,12 @@ internal static class PaymentMessages
         document.Descendants(ns + "IntrBkSttlmAmt").Single().Value = amount.ToString("0.00", CultureInfo.InvariantCulture);
         document.Descendants(ns + "DbtrAgt").Descendants(ns + "MmbId").Single().Value = payer;
         document.Descendants(ns + "CdtrAgt").Descendants(ns + "MmbId").Single().Value = receiver;
+
+        if (receiverAccount is not null)
+        {
+            XElement account = document.Descendants(ns + "CdtrAcct").Single().Element(ns + "Id")!.Element(ns + "Othr")!;
+            account.Element(ns + "Id")!.Value = receiverAccount;
+        }
 
         return document.ToString();
     }

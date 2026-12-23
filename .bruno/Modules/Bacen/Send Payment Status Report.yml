@@ -11,7 +11,7 @@ http:
       value: application/xml; charset=utf-8
   params:
     - name: ispb
-      value: "99999020"
+      value: "99999010"
       type: path
   body:
     type: xml
@@ -23,7 +23,7 @@ http:
                   <FIId>
                       <FinInstnId>
                           <Othr>
-                              <Id>99999020</Id>
+                              <Id>99999010</Id>
                           </Othr>
                       </FinInstnId>
                   </FIId>
@@ -63,7 +63,7 @@ runtime:
       code: |-
         const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
         const random = Array.from({ length: 23 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-        bru.setVar("statusReportMessageId", `M99999020${random}`);
+        bru.setVar("statusReportMessageId", `M99999010${random}`);
 
 settings:
   encodeUrl: true
@@ -73,7 +73,7 @@ settings:
   forwardAuthorizationHeader: true
 
 docs: |-
-  The receiver 99999020 accepts (ACSP) the payment of the last Send Message, matched by its EndToEndId.
-  Expects 201 Created. Through the outbox, the SPI settles: debits 99999010, credits 99999020, sends pacs.002 ACCC
-  to 99999020 and ACSC to 99999010. To reject instead, run Send Payment Rejection.
-  Without a payment waiting for 99999020, the answer is an admi.002 with AddtlData EndToEndId=...
+  The Aegon (99999010) accepts (ACSP) the Pix of the last Send Pix From Simulated PSP, matched by its EndToEndId.
+  Expects 201 Created. Through the outbox, the SPI settles: debits 99999020, credits 99999010 and sends pacs.002
+  ACCC to 99999010 and ACSC to the simulated PSP, which reads it. To reject instead, run Send Payment Rejection.
+  Without a payment waiting for 99999010, the answer is an admi.002 with AddtlData EndToEndId=...
