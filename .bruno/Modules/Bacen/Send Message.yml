@@ -4,7 +4,7 @@ info:
   seq: 3
 
 http:
-  method: POST
+  method: PUT
   url: "{{icomUrl}}/api/v1/in/:ispb/msgs"
   headers:
     - name: Content-Type
@@ -63,7 +63,7 @@ http:
                           <EndToEndId>{{endToEndId}}</EndToEndId>
                       </PmtId>
                       <IntrBkSttlmAmt Ccy="BRL">100.00</IntrBkSttlmAmt>
-                      <AccptncDtTm>2020-01-01T08:30:00.000Z</AccptncDtTm>
+                      <AccptncDtTm>{{acceptedAt}}</AccptncDtTm>
                       <ChrgBr>SLEV</ChrgBr>
                       <MndtRltdInf>
                           <Tp>
@@ -147,6 +147,7 @@ runtime:
         const now = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
         bru.setVar("messageId", `M99999010${random(23)}`);
         bru.setVar("endToEndId", `E99999010${now}${random(11)}`);
+        bru.setVar("acceptedAt", new Date().toISOString());
 
 settings:
   encodeUrl: true
@@ -162,3 +163,4 @@ docs: |-
   It answers by itself: it accepts and the SPI settles, sending pacs.002 ACSC to 99999010 (read it with Start Stream).
   With the receiver account 999001, 999002 or 999003 (Bacen:SimulatedPsp:Rejections) it refuses with AC03, AC06 or
   AC07 instead. A rule broken (no balance, unknown participant, old EndToEndId) gets a pacs.002 RJCT from the SPI.
+  AccptncDtTm is the time of the run: with Bacen:Failures:SettlementTimeoutInSeconds on, the 40 s count from it.

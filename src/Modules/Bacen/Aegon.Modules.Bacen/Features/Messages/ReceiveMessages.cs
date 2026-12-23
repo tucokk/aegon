@@ -2,9 +2,11 @@ using Aegon.Common.Application.Clock;
 using Aegon.Common.Application.Messaging;
 using Aegon.Common.Domain;
 using Aegon.Modules.Bacen.Application.Abstractions;
+using Aegon.Modules.Bacen.Application.Abstractions.Messages;
 using Aegon.Modules.Bacen.Database;
 using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Domain.Messages;
+using Aegon.Modules.Bacen.Features.Failures;
 using Aegon.Modules.Bacen.Icom;
 using FluentValidation;
 using MediatR;
@@ -78,6 +80,8 @@ internal sealed class ReceiveMessages
                 HttpContext context,
                 ISender sender,
                 IOptions<IcomOptions> options,
+                TokenBucket tokenBucket,
+                IMessageCost messageCost,
                 CancellationToken cancellationToken) =>
             {
                 var messages = await InboundRequestReader.ReadAsync(
@@ -88,6 +92,16 @@ internal sealed class ReceiveMessages
                 if (messages.IsFailure)
                 {
                     return IcomResults.Problem(messages.Error);
+                }
+
+                // Charged when processed, by operation (section 2.2.1.5)
+                decimal cost = tokenBucket.IsEnabled ? messages.Value.Sum(messageCost.Of) : 0m;
+                if (!tokenBucket.TryConsume(ispb, cost, out TimeSpan retryAfter))
+                {
+                    context.Response.Headers.RetryAfter = ((int)retryAfter.TotalSeconds)
+                        .ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+                    return IcomResults.Problem(IcomErrors.TokensExhausted);
                 }
 
                 var result = await sender.Send(
@@ -109,7 +123,8 @@ internal sealed class ReceiveMessages
             .Produces(StatusCodes.Status400BadRequest, contentType: IcomContentTypes.ProblemXml)
             .Produces(StatusCodes.Status411LengthRequired, contentType: IcomContentTypes.ProblemXml)
             .Produces(StatusCodes.Status413PayloadTooLarge, contentType: IcomContentTypes.ProblemXml)
-            .Produces(StatusCodes.Status415UnsupportedMediaType, contentType: IcomContentTypes.ProblemXml);
+            .Produces(StatusCodes.Status415UnsupportedMediaType, contentType: IcomContentTypes.ProblemXml)
+            .Produces(StatusCodes.Status429TooManyRequests, contentType: IcomContentTypes.ProblemXml);
         }
     }
 }

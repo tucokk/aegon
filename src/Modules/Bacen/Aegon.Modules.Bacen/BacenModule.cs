@@ -6,6 +6,7 @@ using Aegon.Modules.Bacen.Application.Abstractions.Messages;
 using Aegon.Modules.Bacen.Application.Abstractions.SimulatedPsp;
 using Aegon.Modules.Bacen.Database;
 using Aegon.Modules.Bacen.Features.Catalog;
+using Aegon.Modules.Bacen.Features.Failures;
 using Aegon.Modules.Bacen.Features.PiAccounts;
 using Aegon.Modules.Bacen.Features.SimulatedPsp;
 using Aegon.Modules.Bacen.Features.Streams;
@@ -40,6 +41,7 @@ public static class BacenModule
             services.AddDomainEventHandlers();
             services.AddBacenInfrastructure(configuration);
             services.AddIcom(configuration);
+            services.AddFailures(configuration);
             services.AddSimulatedPsp(configuration);
 
             return services;
@@ -101,6 +103,13 @@ public static class BacenModule
             services.AddEndpoints<ISimulatorEndpoint>();
         }
 
+        private void AddFailures(IConfiguration configuration)
+        {
+            services.Configure<FailureOptions>(configuration.GetSection(FailureOptions.SectionName));
+            services.AddSingleton<TokenBucket>();
+            services.AddSingleton<IMessageCost, Iso20022MessageCost>();
+        }
+
         private void AddSimulatedPsp(IConfiguration configuration)
         {
             services.AddOptions<SimulatedPspOptions>()
@@ -148,6 +157,19 @@ public static class BacenModule
         }
     }
 
+    // Before the routing: the ICOM is told apart by its port
+    public static IApplicationBuilder UseBacenModule(this IApplicationBuilder app)
+    {
+        int icomPort = app.ApplicationServices.GetRequiredService<IOptions<IcomOptions>>().Value.Port;
+
+        app.Use(IcomHost.WithPort(icomPort));
+        app.UseWhen(
+            context => context.Request.Host.Port == icomPort,
+            icom => icom.UseStatusCodePages(IcomHost.WriteProblemAsync));
+
+        return app;
+    }
+
     public static IEndpointRouteBuilder MapBacenModule(this IEndpointRouteBuilder app)
     {
         IcomOptions icomOptions = app.ServiceProvider.GetRequiredService<IOptions<IcomOptions>>().Value;
@@ -158,7 +180,9 @@ public static class BacenModule
             .WithGroupName(OpenApiDocumentName)
             .AddEndpointFilter<IcomExceptionFilter>();
 
-        RouteGroupBuilder icom = port.MapGroup(string.Empty).WithTags("ICOM");
+        RouteGroupBuilder icom = port.MapGroup(string.Empty)
+            .WithTags("ICOM")
+            .AddEndpointFilter<IcomFailureFilter>();
         foreach (IIcomEndpoint endpoint in app.ServiceProvider.GetRequiredService<IEnumerable<IIcomEndpoint>>())
         {
             endpoint.MapEndpoint(icom);

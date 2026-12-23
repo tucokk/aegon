@@ -27,6 +27,7 @@ public sealed class Payment : Entity
     public PaymentStatus Status { get; private set; }
     public PaymentRejectionReason? RejectionReason { get; private set; }
     public string? RejectionDetails { get; private set; }
+    public DateTime AcceptedAtUtc { get; private init; }
     public DateTime ReceivedAtUtc { get; private init; }
     public DateTime? SettledAtUtc { get; private set; }
     public DateTime? RejectedAtUtc { get; private set; }
@@ -44,6 +45,7 @@ public sealed class Payment : Entity
             ServiceLevel = order.ServiceLevel,
             OriginalInstruction = order.OriginalInstruction,
             Status = PaymentStatus.AwaitingReceiver,
+            AcceptedAtUtc = order.AcceptedAtUtc,
             ReceivedAtUtc = utcNow
         };
 
@@ -113,6 +115,27 @@ public sealed class Payment : Entity
         Status = PaymentStatus.RejectedByReceiver;
         RejectionReason = reason;
         RejectionDetails = details;
+        RejectedAtUtc = utcNow;
+
+        return Result.Success();
+    }
+
+    // The cycle ends at the settlement: from t0' to t4 at most 40 s in the primary channel (Manual de Tempos 7.0, section 1.1)
+    public bool IsOverdue(DateTime utcNow, TimeSpan settlementTimeout) =>
+        Status == PaymentStatus.AwaitingReceiver && utcNow - AcceptedAtUtc > settlementTimeout;
+
+    // The SPI rejects the order with AB03 and releases the amount blocked for it
+    public Result RejectBySettlementTimeout(PiAccount payerAccount, DateTime utcNow)
+    {
+        if (Status != PaymentStatus.AwaitingReceiver)
+        {
+            return PaymentErrors.NotAwaitingReceiver;
+        }
+
+        payerAccount.Release(Amount);
+
+        Status = PaymentStatus.Rejected;
+        RejectionReason = PaymentRejectionReason.SettlementTimeout;
         RejectedAtUtc = utcNow;
 
         return Result.Success();

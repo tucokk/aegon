@@ -20,6 +20,7 @@ public sealed class OutboundMessage : Entity
     public DateTime EnqueuedAtUtc { get; private init; }
     public DateTime? DeliveredAtUtc { get; private set; }
     public DateTime? ReadAtUtc { get; private set; }
+    public DateTime? ReturnedAtUtc { get; private set; }
 
     // Definition: the message type, when known (e.g. pacs.008.spi.1.16)
     public static OutboundMessage Enqueue(Ispb ispb, string? definition, byte[] content, DateTime utcNow)
@@ -55,6 +56,20 @@ public sealed class OutboundMessage : Entity
         StreamId = null;
         PullToken = null;
         DeliveredAtUtc = null;
+    }
+
+    // A confirmed message that goes out again, as the SPI may do (section 2.2.2.8): once per message
+    public bool ReturnToQueue(DateTime utcNow)
+    {
+        if (ReturnedAtUtc is not null)
+        {
+            return false;
+        }
+
+        ReturnedAtUtc = utcNow;
+        Release();
+
+        return true;
     }
 
     public void MarkAsRead(DateTime utcNow)

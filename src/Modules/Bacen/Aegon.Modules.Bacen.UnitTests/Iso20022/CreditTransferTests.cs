@@ -136,7 +136,8 @@ public sealed class CreditTransferTests
             transaction.Amount,
             transaction.Priority,
             transaction.ServiceLevel,
-            transaction.OriginalInstruction);
+            transaction.OriginalInstruction,
+            transaction.AcceptedAtUtc);
 
         return Payment.Initiate(
             order,

@@ -8,4 +8,5 @@ public sealed record PaymentOrder(
     decimal Amount,
     PaymentPriority Priority,
     PaymentServiceLevel ServiceLevel,
-    OriginalInstruction OriginalInstruction);
+    OriginalInstruction OriginalInstruction,
+    DateTime AcceptedAtUtc);

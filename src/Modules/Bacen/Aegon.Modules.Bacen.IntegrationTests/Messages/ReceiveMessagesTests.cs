@@ -247,7 +247,18 @@ public sealed class ReceiveMessagesTests(IntegrationTestWebAppFactory factory) :
         HttpResponseMessage response = await IcomClient.PostAsync("api/v1/in/9999901/msgs", Xml(Message));
 
         // Assert
-        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        await ShouldBeProblemAsync(response, HttpStatusCode.NotFound, "not-found");
+    }
+
+    [Fact]
+    public async Task Put_Should_Return405_WithTheAllowedMethods()
+    {
+        // Act
+        HttpResponseMessage response = await IcomClient.PutAsync(Route, Xml(Message));
+
+        // Assert
+        await ShouldBeProblemAsync(response, HttpStatusCode.MethodNotAllowed, "method-not-allowed");
+        response.Content.Headers.Allow.ShouldContain("POST");
     }
 
     [Fact]
@@ -258,6 +269,7 @@ public sealed class ReceiveMessagesTests(IntegrationTestWebAppFactory factory) :
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        response.Content.Headers.ContentType?.MediaType.ShouldNotBe("application/problem+xml");
     }
 
     private static StringContent Xml(string message)

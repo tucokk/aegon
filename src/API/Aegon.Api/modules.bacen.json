@@ -23,6 +23,17 @@
         "admi.002.spi.1.5"
       ]
     },
+    "Failures": {
+      "LatencyInMilliseconds": 0,
+      "UnavailableRate": 0,
+      "TokenBucket": {
+        "Enabled": false,
+        "Capacity": 3750,
+        "RefillPerSecond": 750
+      },
+      "RedeliveryRate": 0,
+      "SettlementTimeoutInSeconds": 0
+    },
     "Outbox": {
       "IntervalInSeconds": 1,
       "BatchSize": 20,

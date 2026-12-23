@@ -18,6 +18,11 @@ internal sealed class ExceptionHandlingPipelineBehavior<TRequest, TResponse>(
         {
             return await next(cancellationToken);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The caller gave up (e.g. a client closing the long polling): not an error of the request
+            throw;
+        }
         catch (Exception exception)
         {
             logger.LogError(exception, "Unhandled exception for {RequestName}", typeof(TRequest).Name);

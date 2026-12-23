@@ -31,7 +31,11 @@ internal static class CreditTransfer
                 priority,
                 serviceLevel,
                 OriginalInstruction.From(transaction.ToString(SaveOptions.DisableFormatting)),
-                ReceiverAccount(transaction)))
+                ReceiverAccount(transaction),
+                DateTime.Parse(
+                    transaction.Element(Ns + "AccptncDtTm")!.Value,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal)))
             .ToList();
 
         return new CreditTransferMessage(
@@ -141,6 +145,7 @@ internal sealed record CreditTransferTransaction(
     PaymentPriority Priority,
     PaymentServiceLevel ServiceLevel,
     OriginalInstruction OriginalInstruction,
-    CreditTransferAccount ReceiverAccount);
+    CreditTransferAccount ReceiverAccount,
+    DateTime AcceptedAtUtc);
 
 internal sealed record CreditTransferAccount(string Number, string? Agency);

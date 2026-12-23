@@ -5,6 +5,7 @@ using Aegon.Modules.Bacen.Database;
 using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Domain.Messages;
 using Aegon.Modules.Bacen.Domain.Streams;
+using Aegon.Modules.Bacen.Features.Failures;
 using Aegon.Modules.Bacen.Icom;
 using Microsoft.Extensions.Options;
 
@@ -15,7 +16,8 @@ namespace Aegon.Modules.Bacen.Features.Streams;
 internal sealed class StreamDelivery(
     BacenDbContext dbContext,
     IDateTimeProvider dateTimeProvider,
-    IOptions<StreamOptions> options)
+    IOptions<StreamOptions> options,
+    IOptions<FailureOptions> failureOptions)
 {
     public StreamOptions Options => options.Value;
 
@@ -40,9 +42,15 @@ internal sealed class StreamDelivery(
     {
         DateTime utcNow = dateTimeProvider.UtcNow;
 
+        double redeliveryRate = failureOptions.Value.RedeliveryRate;
+
         foreach (OutboundMessage message in await dbContext.LockDeliveredMessagesAsync(stream.Id, pullToken, cancellationToken))
         {
-            message.MarkAsRead(utcNow);
+            bool redeliver = redeliveryRate > 0 && Random.Shared.NextDouble() < redeliveryRate;
+            if (!redeliver || !message.ReturnToQueue(utcNow))
+            {
+                message.MarkAsRead(utcNow);
+            }
         }
     }
 
@@ -55,6 +63,12 @@ internal sealed class StreamDelivery(
             stream.Id, 
             stream.CurrentToken,
             cancellationToken);
+
+        // Nothing to deliver again: the read waits for new messages, as any other (section 2.2.2.7)
+        if (delivered.Count == 0)
+        {
+            return await ReadAsync(stream, maxMessages, cancellationToken);
+        }
 
         List<OutboundMessage> redelivered = delivered.Take(maxMessages).ToList();
         foreach (OutboundMessage message in redelivered)

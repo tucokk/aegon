@@ -169,10 +169,11 @@ public sealed class PaymentCycleTests(IntegrationTestWebAppFactory factory) : Ba
         // Arrange
         await OpenAccountsAsync(payerBalance: 100m);
         string endToEndId = PaymentMessages.NewEndToEndId(Payer);
-        await SendAsync(Payer, PaymentMessages.CreditTransfer(Payer, endToEndId, Payer, Receiver, 150m));
+        string order = PaymentMessages.CreditTransfer(Payer, endToEndId, Payer, Receiver, 150m);
+        await SendAsync(Payer, order);
 
         // Act
-        await SendAsync(Payer, PaymentMessages.CreditTransfer(Payer, endToEndId, Payer, Receiver, 150m));
+        await SendAsync(Payer, order);
 
         // Assert
         (await WithDbContextAsync(db => db.Payments.CountAsync())).ShouldBe(1);

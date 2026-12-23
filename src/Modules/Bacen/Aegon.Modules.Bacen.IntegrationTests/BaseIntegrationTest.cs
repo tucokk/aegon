@@ -39,9 +39,9 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
     }
 
     // Quartz is off in the tests, so the job runs here instead of waiting for its interval
-    protected async Task RunProcessOutboxJobAsync()
+    protected async Task RunProcessOutboxJobAsync(IServiceProvider? services = null)
     {
-        using IServiceScope scope = Factory.Services.CreateScope();
+        using IServiceScope scope = (services ?? Factory.Services).CreateScope();
         ProcessOutboxJob job = ActivatorUtilities.CreateInstance<ProcessOutboxJob>(scope.ServiceProvider);
 
         // The job does not read the Quartz context
@@ -49,13 +49,14 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
     }
 
     // A message is validated by one domain event and processed by the next, so the job runs until the outbox is empty
-    protected async Task RunProcessOutboxJobUntilIdleAsync()
+    // services: the ones of a factory with other settings (WithWebHostBuilder), when the handlers must see them
+    protected async Task RunProcessOutboxJobUntilIdleAsync(IServiceProvider? services = null)
     {
         const int maxRuns = 10;
 
         for (int run = 0; run < maxRuns; run++)
         {
-            await RunProcessOutboxJobAsync();
+            await RunProcessOutboxJobAsync(services);
 
             bool pending = await WithDbContextAsync(dbContext => dbContext.Database
                 .SqlQueryRaw<int>("SELECT 1 AS \"Value\" FROM bacen.outbox_messages WHERE processed_at_utc IS NULL")
