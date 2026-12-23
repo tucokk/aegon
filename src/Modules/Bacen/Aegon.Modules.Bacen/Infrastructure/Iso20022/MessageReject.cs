@@ -4,8 +4,8 @@ using Aegon.Modules.Bacen.Xml;
 
 namespace Aegon.Modules.Bacen.Infrastructure.Iso20022;
 
-// admi.002.spi.1.5, with the rules of ADMI002.xlsx and HEAD001.xlsx (mensageria 5.13.2)
-internal static class Admi002
+// admi.002.spi.1.5 (MessageReject), with the rules of ADMI002.xlsx and HEAD001.xlsx (mensageria 5.13.2)
+internal static class MessageReject
 {
     public const string Definition = MessageDefinitions.Admi002;
     public static readonly Ispb SpiIspb = SpiMessageHeader.SpiIspb;
