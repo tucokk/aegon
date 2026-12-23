@@ -31,6 +31,11 @@ COPY ["src/Modules/Accounts/Aegon.Modules.Accounts.Infrastructure/Aegon.Modules.
 COPY ["src/Modules/Accounts/Aegon.Modules.Accounts.IntegrationEvents/Aegon.Modules.Accounts.IntegrationEvents.csproj", "src/Modules/Accounts/Aegon.Modules.Accounts.IntegrationEvents/"]
 COPY ["src/Modules/Accounts/Aegon.Modules.Accounts.Presentation/Aegon.Modules.Accounts.Presentation.csproj", "src/Modules/Accounts/Aegon.Modules.Accounts.Presentation/"]
 COPY ["src/Modules/Bacen/Aegon.Modules.Bacen/Aegon.Modules.Bacen.csproj", "src/Modules/Bacen/Aegon.Modules.Bacen/"]
+COPY ["src/Modules/Spi/Aegon.Modules.Spi.Application/Aegon.Modules.Spi.Application.csproj", "src/Modules/Spi/Aegon.Modules.Spi.Application/"]
+COPY ["src/Modules/Spi/Aegon.Modules.Spi.Domain/Aegon.Modules.Spi.Domain.csproj", "src/Modules/Spi/Aegon.Modules.Spi.Domain/"]
+COPY ["src/Modules/Spi/Aegon.Modules.Spi.Infrastructure/Aegon.Modules.Spi.Infrastructure.csproj", "src/Modules/Spi/Aegon.Modules.Spi.Infrastructure/"]
+COPY ["src/Modules/Spi/Aegon.Modules.Spi.IntegrationEvents/Aegon.Modules.Spi.IntegrationEvents.csproj", "src/Modules/Spi/Aegon.Modules.Spi.IntegrationEvents/"]
+COPY ["src/Modules/Spi/Aegon.Modules.Spi.Presentation/Aegon.Modules.Spi.Presentation.csproj", "src/Modules/Spi/Aegon.Modules.Spi.Presentation/"]
 
 RUN dotnet restore "src/API/Aegon.Api/Aegon.Api.csproj"
 

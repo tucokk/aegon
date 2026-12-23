@@ -3,12 +3,21 @@ using Aegon.ArchitectureTests.Abstractions;
 using Aegon.Modules.Accounts.Infrastructure;
 using Aegon.Modules.Example.Domain.Items;
 using Aegon.Modules.Example.Infrastructure;
+using Aegon.Modules.Spi.Infrastructure;
 using FluentAssertions;
 
 namespace Aegon.ArchitectureTests.Layers;
 
 public class ModuleTests : BaseTest
 {
+    private static readonly List<Assembly> SpiAssemblies =
+    [
+        Modules.Spi.Domain.AssemblyReference.Assembly,
+        Modules.Spi.Application.AssemblyReference.Assembly,
+        Modules.Spi.Presentation.AssemblyReference.Assembly,
+        typeof(SpiModule).Assembly
+    ];
+
     [Fact]
     public void ExampleModule_ShouldNotReferenceAnyOtherModule()
     {
@@ -41,6 +50,32 @@ public class ModuleTests : BaseTest
     public void BacenModule_ShouldNotReferenceAnyOtherModule()
     {
         GetForbiddenModuleReferences([Modules.Bacen.AssemblyReference.Assembly], "Bacen").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void SpiModule_ShouldNotReferenceAnyOtherModule()
+    {
+        GetForbiddenModuleReferences(SpiAssemblies, "Spi").Should().BeEmpty();
+    }
+
+    // The Spi talks to the simulated BCB only over HTTP, as it would with the real one
+    // (docs/decisions/bacen-simulation.md): no reference in either direction, not even PublicApi.
+    [Fact]
+    public void SpiModule_ShouldNotReferenceBacenModule()
+    {
+        SpiAssemblies
+            .SelectMany(assembly => assembly.GetReferencedAssemblies())
+            .Select(reference => reference.Name)
+            .Should().NotContain(name => name!.StartsWith("Aegon.Modules.Bacen", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void BacenModule_ShouldNotReferenceSpiModule()
+    {
+        Modules.Bacen.AssemblyReference.Assembly
+            .GetReferencedAssemblies()
+            .Select(reference => reference.Name)
+            .Should().NotContain(name => name!.StartsWith("Aegon.Modules.Spi", StringComparison.Ordinal));
     }
 
     [Fact]
