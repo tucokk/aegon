@@ -195,6 +195,25 @@ public sealed class StreamTests(IntegrationTestWebAppFactory factory) : BaseInte
     }
 
     [Fact]
+    public async Task Read_Should_WaitForNewMessages_WhenThePreviousPullNextHasNothingToRedeliver()
+    {
+        // Arrange
+        await EnqueueAsync("<A/>");
+        HttpResponseMessage first = await IcomClient.GetAsync(Start);
+        await IcomClient.GetAsync(PullNext(first));
+
+        // Act
+        Task<HttpResponseMessage> waiting = IcomClient.GetAsync(OpeningPullNext(first));
+        await Task.Delay(IntegrationTestWebAppFactory.StreamWaitInMilliseconds / 4);
+        OutboundMessage late = await EnqueueAsync("<Late/>");
+        HttpResponseMessage response = await waiting;
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        ResourceIdOf(response).ShouldBe(late.ResourceId.Value);
+    }
+
+    [Fact]
     public async Task Read_Should_ReturnTheRestToTheQueue_WhenTheRetryAcceptsFewerMessages()
     {
         // Arrange

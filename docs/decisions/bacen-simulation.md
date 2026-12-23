@@ -24,8 +24,10 @@ O BCB será simulado por um **módulo `Bacen` dentro do monolito**. Ele expõe p
 1. O `Spi` e o `Bacen` não se referenciam, nem por `PublicApi` nem por `IntegrationEvents`. Um teste de arquitetura garante isso. Se um dia o `Bacen` virar processo próprio, basta trocar a URL.
 2. O endereço do BCB é configurável no `Spi` (em `modules.spi.json`).
 3. As rotas são idênticas às do manual e ficam numa porta própria do Kestrel (5142), separadas da API do Aegon com `RequireHost`. Para poderem ser testadas à mão, aparecem no Scalar num documento próprio (`bacen`) e no Bruno na pasta `Modules/Bacen`, com a variável `icomUrl`. (Revisto no KAN-241: a versão inicial as deixava fora dos dois.)
+   - O PSP manda o `Host` sem a porta (MIC 2.1.6). Quando a conexão chegou na porta da ICOM, o `Bacen` completa a porta no `Host` antes do roteamento (`UseBacenModule`, chamado antes do `UseRouting` no `Program.cs`). (KAN-247.)
+   - Erros do próprio roteamento na porta da ICOM (404 de rota ou ISPB inválido, 405 de método) também saem em problem+xml. (KAN-247.)
 4. Nos testes de integração, o `HttpClient` do `Spi` usa o handler do `WebApplicationFactory`.
-5. Falhas do BCB são simuladas por configuração: latência, 503, 429 e reentrega.
+5. Falhas do BCB são simuladas por configuração (`Bacen:Failures`): latência, 503, 429, reentrega e timeout do ciclo. (Feito no KAN-247; ver a seção abaixo.)
 6. O módulo tem schema próprio (`bacen`), com as contas PI de cada ISPB, as mensagens pendentes de entrega e os streams de leitura.
 
 ## Mínimo do MILE-01
@@ -48,10 +50,20 @@ O BCB será simulado por um **módulo `Bacen` dentro do monolito**. Ele expõe p
 
 ## Ligado por configuração, desligado no começo
 
-- Reentrega de mensagens.
-- Token bucket: no canal primário, 3750 tokens no máximo e reposição de 750 por segundo (MIC, p. 17).
-- Prazo para o PSP recebedor responder. O Manual de Tempos fixa só os 40 segundos totais, de t0' a t4 (seção 1.1), e não traz um prazo próprio para o recebedor.
-- Saldo da conta PI por camt.060 e camt.053.
+Tudo fica em `Bacen:Failures`, no `modules.bacen.json`, com os valores que desligam. Latência, 503 e token bucket valem só para as rotas da ICOM, nunca para as do simulador (`/api/v1/simulator/...`). (KAN-247.)
+
+- Latência (`LatencyInMilliseconds`): espera fixa antes de cada requisição da ICOM.
+- Indisponibilidade (`UnavailableRate`, de 0 a 1): a requisição sorteada recebe 503 em problem+xml antes de qualquer processamento. No `POST /in`, 503 quer dizer "não houve gravação" (MIC 2.2.1.2).
+- Token bucket (`TokenBucket`): saldo em memória por ISPB, com 3750 tokens no máximo e reposição de 750 por segundo no canal primário (MIC 2.2.1.5, p. 17 a 19).
+  - Só o `POST /in` paga: 1 token por operação de pacs.008, 0,2 por operação de pacs.002 e 1 por mensagem de outro tipo. O manual só cobra mensagens, então `GET` e `DELETE` do stream não pagam.
+  - O manual debita no processamento, e não na recepção. O simulador simplifica e debita ao receber o `POST`. O débito pode deixar o saldo negativo (multipart).
+  - Com o saldo zerado ou negativo, a resposta é 429 em problem+xml (tipo `too-many-requests`, o mesmo do limite de streams), com `Retry-After` em segundos inteiros até o saldo voltar a ser positivo, ou seja, a parte inteira do déficit dividido pela reposição, mais 1. A requisição recusada não paga.
+- Reentrega (`RedeliveryRate`, de 0 a 1): na confirmação, a mensagem sorteada volta para a fila em vez de ser marcada como lida, e sai de novo com o mesmo `PI-ResourceId` (MIC 2.2.2.8). Isso acontece no máximo uma vez por mensagem (`returned_at_utc`), para a fila não travar com a taxa 1.
+- Timeout do ciclo (`SettlementTimeoutInSeconds`; 0 desliga, ligado fica em 40): conta do `AccptncDtTm` do pacs.008 (t0') até a liquidação (Manual de Tempos 7.0, seção 1.1).
+  - Um job de 1 s dispara o command `RejectOverduePayments`, que rejeita os pagamentos ainda à espera do recebedor com AB03.
+  - Uma resposta do recebedor que chegue depois do limite, antes do job, também leva ao AB03 em vez de liquidar. O limite é comparado com a hora em que o outbox processa o pacs.002, e não com t3'; o manual encerra a contagem em t4, a liquidação.
+  - O acervo não traz o Regulamento do SPI (Resolução BCB 195) nem a contagem a partir de t1' na suspeita de fraude, que não é simulada. Três pontos são decisão nossa: o pacs.002 RJCT AB03 vai ao pagador e ao recebedor; o valor bloqueado volta ao pagador; e um pacs.002 do recebedor que chegue depois do AB03 recebe o AB03 de novo, e não um admi.002. A regra de idempotência do Catálogo Vol. VI (p. 15) poderia pedir um erro nesse caso; preferimos repetir o resultado.
+- Saldo da conta PI por camt.060 e camt.053. (Ainda não feito.)
 
 ## Fora do escopo
 

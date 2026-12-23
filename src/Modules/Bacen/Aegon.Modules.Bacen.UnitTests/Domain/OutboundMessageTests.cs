@@ -74,4 +74,25 @@ public sealed class OutboundMessageTests
         message.DeliveredAtUtc.ShouldBeNull();
         message.ResourceId.ShouldBe(resourceId);
     }
+
+    [Fact]
+    public void ReturnToQueue_Should_PutTheMessageBackOnlyOnce()
+    {
+        // Arrange
+        var message = OutboundMessage.Enqueue(Ispb.Create("99999010").Value, null, "<A/>"u8.ToArray(), UtcNow);
+        ResourceId resourceId = message.ResourceId;
+        message.Deliver(Guid.NewGuid(), "token-1", UtcNow);
+
+        // Act
+        bool first = message.ReturnToQueue(UtcNow.AddSeconds(1));
+        message.Deliver(Guid.NewGuid(), "token-2", UtcNow.AddSeconds(2));
+        bool second = message.ReturnToQueue(UtcNow.AddSeconds(3));
+
+        // Assert
+        first.ShouldBeTrue();
+        second.ShouldBeFalse();
+        message.ReturnedAtUtc.ShouldBe(UtcNow.AddSeconds(1));
+        message.Status.ShouldBe(OutboundMessageStatus.Delivered);
+        message.ResourceId.ShouldBe(resourceId);
+    }
 }

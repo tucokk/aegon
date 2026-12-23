@@ -64,6 +64,9 @@ if (app.Environment.IsDevelopment())
     app.ApplyMigrations();
 }
 
+// The ICOM adjusts the Host before the routing, so the routing is called explicitly after it
+app.UseBacenModule();
+app.UseRouting();
 app.UseCors();
 
 app.MapEndpoints();

@@ -271,6 +271,10 @@ namespace Aegon.Modules.Bacen.Database.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("resource_id");
 
+                    b.Property<DateTime?>("ReturnedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("returned_at_utc");
+
                     b.Property<long>("Sequence")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bigint")
@@ -309,6 +313,10 @@ namespace Aegon.Modules.Bacen.Database.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTime>("AcceptedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("accepted_at_utc");
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 2)
@@ -399,6 +407,9 @@ namespace Aegon.Modules.Bacen.Database.Migrations
                     b.HasIndex("EndToEndIdentifier")
                         .IsUnique()
                         .HasDatabaseName("ix_payments_end_to_end_identifier");
+
+                    b.HasIndex("Status", "AcceptedAtUtc")
+                        .HasDatabaseName("ix_payments_status_accepted_at_utc");
 
                     b.ToTable("payments", "bacen");
                 });

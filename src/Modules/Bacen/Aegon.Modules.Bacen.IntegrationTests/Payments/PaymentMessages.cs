@@ -19,7 +19,8 @@ internal static class PaymentMessages
         string receiver,
         decimal amount,
         int? declaredTransactions = null,
-        string? receiverAccount = null)
+        string? receiverAccount = null,
+        DateTime? acceptedAtUtc = null)
     {
         XDocument document = Load("pacs.008_CONTA_1_msg.xml");
         XNamespace ns = document.Root!.Name.Namespace;
@@ -30,6 +31,8 @@ internal static class PaymentMessages
         document.Descendants(ns + "IntrBkSttlmAmt").Single().Value = amount.ToString("0.00", CultureInfo.InvariantCulture);
         document.Descendants(ns + "DbtrAgt").Descendants(ns + "MmbId").Single().Value = payer;
         document.Descendants(ns + "CdtrAgt").Descendants(ns + "MmbId").Single().Value = receiver;
+        document.Descendants(ns + "AccptncDtTm").Single().Value = (acceptedAtUtc ?? DateTime.UtcNow)
+            .ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
 
         if (receiverAccount is not null)
         {

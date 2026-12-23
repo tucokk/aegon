@@ -67,7 +67,8 @@ internal sealed class Iso20022PaymentInstructionReader : IPaymentInstructionRead
             transaction.Amount,
             transaction.Priority,
             transaction.ServiceLevel,
-            transaction.OriginalInstruction);
+            transaction.OriginalInstruction,
+            transaction.AcceptedAtUtc);
 
         return new ReceivedPaymentOrder(transaction.EndToEndId, order, null);
     }

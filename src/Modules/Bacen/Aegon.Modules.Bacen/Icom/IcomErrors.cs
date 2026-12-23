@@ -39,6 +39,17 @@ internal static class IcomErrors
     public static Error TooManyStreams => Error.Conflict(
         "too-many-requests", "Limite de streams simultâneos excedido.");
 
+    // Same type as TooManyStreams: the 429 of the token bucket (section 2.2.1.5)
+    public static Error TokensExhausted => Error.Conflict(
+        "too-many-requests", "Saldo de tokens esgotado.");
+
+    public static Error MethodNotAllowed => Error.Validation(
+        "method-not-allowed", "Método não permitido.");
+
+    // Simulated unavailability: nothing was recorded (section 2.2.1.2)
+    public static Error ServiceUnavailable => Error.Failure(
+        "service-unavailable", "Serviço indisponível.");
+
     public static Error InternalServerError => Error.Failure(
         "internal-server-error", "Erro interno.");
 }

@@ -10,6 +10,7 @@ public sealed class PaymentTests
     private static readonly Ispb Receiver = Ispb.Create("99999020").Value;
 
     private static readonly DateTime UtcNow = new(2026, 12, 21, 14, 30, 5, DateTimeKind.Utc);
+    private static readonly DateTime AcceptedAtUtc = UtcNow.AddSeconds(-2);
 
     private static readonly OriginalInstruction Instruction = OriginalInstruction.From("<CdtTrfTxInf/>");
 
@@ -255,8 +256,69 @@ public sealed class PaymentTests
         payment.Repeat(Instruction, UtcNow.AddHours(24).AddSeconds(1)).ShouldBe(RepeatedOrderOutcome.IdentifierExpired);
     }
 
+    [Fact]
+    public void IsOverdue_Should_CountFromTheAcceptanceByThePayer()
+    {
+        // Arrange
+        var payment = Payment.Initiate(Order(), Account(Payer, 1000m), Account(Receiver, 0m), UtcNow);
+        TimeSpan timeout = TimeSpan.FromSeconds(40);
+
+        // Act & Assert
+        payment.AcceptedAtUtc.ShouldBe(AcceptedAtUtc);
+        payment.IsOverdue(AcceptedAtUtc.AddSeconds(40), timeout).ShouldBeFalse();
+        payment.IsOverdue(AcceptedAtUtc.AddSeconds(41), timeout).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void IsOverdue_Should_BeFalse_WhenThePaymentIsNoLongerWaiting()
+    {
+        // Arrange
+        PiAccount payer = Account(Payer, 1000m);
+        PiAccount receiver = Account(Receiver, 0m);
+        var payment = Payment.Initiate(Order(), payer, receiver, UtcNow);
+        payment.Settle(payer, receiver, UtcNow);
+
+        // Act & Assert
+        payment.IsOverdue(UtcNow.AddMinutes(5), TimeSpan.FromSeconds(40)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void RejectBySettlementTimeout_Should_ReleaseTheAmountWithAb03()
+    {
+        // Arrange
+        PiAccount payer = Account(Payer, 1000m);
+        var payment = Payment.Initiate(Order(), payer, Account(Receiver, 0m), UtcNow);
+
+        // Act
+        var result = payment.RejectBySettlementTimeout(payer, UtcNow.AddSeconds(45));
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        ShouldBeRejected(payment, PaymentRejectionReason.SettlementTimeout);
+        payment.RejectedAtUtc.ShouldBe(UtcNow.AddSeconds(45));
+        payer.Balance.ShouldBe(1000m);
+        payer.BlockedAmount.ShouldBe(0m);
+    }
+
+    [Fact]
+    public void RejectBySettlementTimeout_Should_Fail_WhenThePaymentIsSettled()
+    {
+        // Arrange
+        PiAccount payer = Account(Payer, 1000m);
+        PiAccount receiver = Account(Receiver, 0m);
+        var payment = Payment.Initiate(Order(), payer, receiver, UtcNow);
+        payment.Settle(payer, receiver, UtcNow);
+
+        // Act
+        var result = payment.RejectBySettlementTimeout(payer, UtcNow.AddSeconds(45));
+
+        // Assert
+        result.Error.ShouldBe(PaymentErrors.NotAwaitingReceiver);
+        payment.Status.ShouldBe(PaymentStatus.Settled);
+    }
+
     private static PaymentOrder Order() =>
-        new(Identifier, Payer, Payer, Receiver, 100m, PaymentPriority.High, PaymentServiceLevel.Instant, Instruction);
+        new(Identifier, Payer, Payer, Receiver, 100m, PaymentPriority.High, PaymentServiceLevel.Instant, Instruction, AcceptedAtUtc);
 
     private static PiAccount Account(Ispb ispb, decimal balance) => PiAccount.Open(ispb, balance, active: true, UtcNow);
 

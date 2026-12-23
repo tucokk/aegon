@@ -17,7 +17,7 @@ internal sealed class RequestLoggingPipelineBehavior<TRequest, TResponse>(
         CancellationToken cancellationToken)
     {
         string moduleName = GetModuleName(typeof(TRequest).FullName!);
-        string requestName = typeof(TRequest).Name;
+        string requestName = typeof(TRequest).FullName;
 
         using (LogContext.PushProperty("Module", moduleName))
         {

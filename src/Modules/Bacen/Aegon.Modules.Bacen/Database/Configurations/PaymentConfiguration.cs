@@ -71,5 +71,8 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.HasIndex(p => p.EndToEndIdentifier)
             .IsUnique();
+
+        // The settlement timeout looks for the payments still waiting for the receiver
+        builder.HasIndex(p => new { p.Status, p.AcceptedAtUtc });
     }
 }

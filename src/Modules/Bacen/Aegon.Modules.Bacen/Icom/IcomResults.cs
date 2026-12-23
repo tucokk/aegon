@@ -21,6 +21,8 @@ internal static class IcomResults
         [IcomErrors.NotFound.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status404NotFound,
         [IcomErrors.Gone.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status410Gone,
         [IcomErrors.TooManyStreams.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status429TooManyRequests,
+        [IcomErrors.MethodNotAllowed.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status405MethodNotAllowed,
+        [IcomErrors.ServiceUnavailable.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status503ServiceUnavailable,
         [IcomErrors.InternalServerError.Code] = Microsoft.AspNetCore.Http.StatusCodes.Status500InternalServerError
     };
 
