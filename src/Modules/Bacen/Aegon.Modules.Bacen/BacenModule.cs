@@ -164,7 +164,7 @@ public static class BacenModule
             endpoint.MapEndpoint(icom);
         }
 
-        RouteGroupBuilder simulator = port.MapGroup(string.Empty).WithTags("Simulador");
+        RouteGroupBuilder simulator = port.MapGroup(string.Empty).WithTags("Simulator");
         foreach (ISimulatorEndpoint endpoint in app.ServiceProvider.GetRequiredService<IEnumerable<ISimulatorEndpoint>>())
         {
             endpoint.MapEndpoint(simulator);
