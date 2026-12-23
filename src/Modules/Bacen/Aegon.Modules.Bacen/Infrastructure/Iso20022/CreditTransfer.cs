@@ -6,21 +6,7 @@ using Aegon.Modules.Bacen.Xml;
 
 namespace Aegon.Modules.Bacen.Infrastructure.Iso20022;
 
-internal sealed record CreditTransferMessage(
-    string MessageId,
-    Ispb SenderIspb,
-    int DeclaredTransactions,
-    IReadOnlyList<CreditTransferTransaction> Transactions);
-
-internal sealed record CreditTransferTransaction(
-    string EndToEndId,
-    Ispb PayerIspb,
-    Ispb ReceiverIspb,
-    decimal Amount,
-    PaymentPriority Priority,
-    PaymentServiceLevel ServiceLevel,
-    OriginalInstruction OriginalInstruction);
-
+// pacs.008.spi.1.16 (FIToFICustomerCreditTransfer), with the rules of PACS008.xlsx and HEAD001.xlsx (mensageria 5.13.2)
 internal static class CreditTransfer
 {
     private static readonly XNamespace Ns = MessageDefinitions.Pacs008Namespace;
@@ -76,3 +62,18 @@ internal static class CreditTransfer
     private static Ispb MemberId(XElement transaction, string agent) =>
         Ispb.Create(transaction.Element(Ns + agent)!.Descendants(Ns + "MmbId").Single().Value).Value;
 }
+
+internal sealed record CreditTransferMessage(
+    string MessageId,
+    Ispb SenderIspb,
+    int DeclaredTransactions,
+    IReadOnlyList<CreditTransferTransaction> Transactions);
+
+internal sealed record CreditTransferTransaction(
+    string EndToEndId,
+    Ispb PayerIspb,
+    Ispb ReceiverIspb,
+    decimal Amount,
+    PaymentPriority Priority,
+    PaymentServiceLevel ServiceLevel,
+    OriginalInstruction OriginalInstruction);

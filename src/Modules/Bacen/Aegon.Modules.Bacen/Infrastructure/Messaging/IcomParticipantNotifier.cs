@@ -28,7 +28,7 @@ internal sealed class IcomParticipantNotifier(
             dateTimeProvider.UtcNow));
 
     public void RefuseInstruction(InstructionSource source, string endToEndId, string reason) =>
-        Enqueue(source.Ispb, MessageDefinitions.Admi002, Admi002.Create(
+        Enqueue(source.Ispb, MessageDefinitions.Admi002, MessageReject.Create(
             source.Ispb,
             source.Reference,
             MessageRejections.ProcessingError(endToEndId, reason),
@@ -37,14 +37,14 @@ internal sealed class IcomParticipantNotifier(
     public void RefuseMessage(InboundMessage message, ValidatedMessage validated)
     {
         // An admi.002 is never answered with another one
-        if (validated.Definition == Admi002.Definition)
+        if (validated.Definition == MessageReject.Definition)
         {
             return;
         }
 
         string reference = validated.Reference ?? $"R{message.ResourceId.Value}";
 
-        Enqueue(message.Ispb, MessageDefinitions.Admi002, Admi002.Create(message.Ispb, reference, validated.Rejection!, dateTimeProvider.UtcNow));
+        Enqueue(message.Ispb, MessageDefinitions.Admi002, MessageReject.Create(message.Ispb, reference, validated.Rejection!, dateTimeProvider.UtcNow));
     }
 
     private void Notify(Ispb ispb, Payment payment, TransactionStatus settledStatus)

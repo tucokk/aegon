@@ -6,19 +6,7 @@ using Aegon.Modules.Bacen.Xml;
 
 namespace Aegon.Modules.Bacen.Infrastructure.Iso20022;
 
-internal sealed record PaymentStatusReportMessage(
-    string MessageId,
-    Ispb SenderIspb,
-    IReadOnlyList<PaymentStatusEntry> Entries);
-
-internal sealed record PaymentStatusEntry(
-    string EndToEndId,
-    TransactionStatus Status,
-    PaymentRejectionReason? Reason = null,
-    string? AdditionalInformation = null,
-    DateTime? SettledAtUtc = null,
-    DateOnly? AccountingDate = null);
-
+// pacs.002.spi.1.18 (FIToFIPaymentStatusReport), with the rules of PACS002.xlsx and HEAD001.xlsx (mensageria 5.13.2)
 internal static class PaymentStatusReport
 {
     private const int MaxAdditionalInformationLength = 105;
@@ -86,3 +74,16 @@ internal static class PaymentStatusReport
     private static string? Truncate(string? value) =>
         value is { Length: > MaxAdditionalInformationLength } ? value[..MaxAdditionalInformationLength] : value;
 }
+
+internal sealed record PaymentStatusReportMessage(
+    string MessageId,
+    Ispb SenderIspb,
+    IReadOnlyList<PaymentStatusEntry> Entries);
+
+internal sealed record PaymentStatusEntry(
+    string EndToEndId,
+    TransactionStatus Status,
+    PaymentRejectionReason? Reason = null,
+    string? AdditionalInformation = null,
+    DateTime? SettledAtUtc = null,
+    DateOnly? AccountingDate = null);
