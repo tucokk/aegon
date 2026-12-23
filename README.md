@@ -66,7 +66,7 @@ Em Development, a API aplica as migrations de todos os módulos na inicializaç�
 
 ### Docker
 
-Suba a infraestrutura (PostgreSQL, Redis e Seq) pelo [compose da raiz](docker-compose.yml):
+Suba a infraestrutura (PostgreSQL, Redis e Aspire Dashboard) pelo [compose da raiz](docker-compose.yml):
 
 ```bash
 docker compose up -d
@@ -76,9 +76,9 @@ docker compose up -d
 |---|---|
 | PostgreSQL | `localhost:5432`, banco `aegon`, usuário `postgres` e senha `postgres` |
 | Redis | `localhost:6379` |
-| Seq | http://localhost:8081 |
+| Aspire Dashboard (traces, logs e métricas) | http://localhost:18888 |
 
-Para subir tudo em containers, inclusive a API, use o [compose de deploy](deploy/docker-compose.yml). Pare o compose da raiz antes, porque os dois usam as mesmas portas.
+Para subir tudo em containers, inclusive a API, use o [compose de deploy](deploy/docker-compose.yml). Pare o compose da raiz antes, porque os dois usam as mesmas portas. No deploy, a telemetria vai para o Seq, em http://localhost:8081.
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d --build
@@ -129,7 +129,9 @@ docker compose down -v
 
 | O quê | Onde | Detalhes |
 |---|---|---|
-| Logs | [Seq](http://localhost:8081) | Logs estruturados (Serilog), enviados ao Seq e ao console, com um registro por requisição HTTP. |
+| Traces | [Aspire Dashboard](http://localhost:18888) (local) ou [Seq](http://localhost:8081) (deploy) | OpenTelemetry: requisições HTTP, commands e queries, comandos do PostgreSQL, MassTransit e cada mensagem da outbox e da inbox com os seus handlers. A outbox guarda o contexto do trace, então um Pix inteiro, do pacs.008 ao ACSC, é um trace só. |
+| Logs | Os mesmos | Logs estruturados (Serilog) enviados por OTLP, ligados ao trace e ao span, e no console com o `TraceId`. Um registro por requisição HTTP. |
+| Métricas | [Aspire Dashboard](http://localhost:18888) | ASP.NET Core, HttpClient, runtime do .NET e Npgsql. O Seq não recebe métricas, então o deploy não as envia. |
 | Health check | http://localhost:5141/health | Verifica a conexão com o PostgreSQL e com o Redis. |
 
 ## Documentação

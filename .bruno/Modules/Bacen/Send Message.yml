@@ -4,7 +4,7 @@ info:
   seq: 3
 
 http:
-  method: PUT
+  method: POST
   url: "{{icomUrl}}/api/v1/in/:ispb/msgs"
   headers:
     - name: Content-Type

@@ -14,8 +14,10 @@ services:
       # Dentro da rede do compose, os serviços são acessados pelo nome do serviço, não por localhost.
       - ConnectionStrings__Database=Host=aegon.database;Port=5432;Database=aegon;Username=postgres;Password=postgres;Include Error Detail=true
       - ConnectionStrings__Cache=aegon.redis:6379
-      # O índice 1 de WriteTo é o sink do Seq no appsettings.Development.json.
-      - Serilog__WriteTo__1__Args__serverUrl=http://aegon.seq:5341
+      # Traces e logs por OTLP para o Seq. Ele não recebe métricas, e o gRPC dele exige HTTPS.
+      - OpenTelemetry__Endpoint=http://aegon.seq:5341/ingest/otlp
+      - OpenTelemetry__Protocol=HttpProtobuf
+      - OpenTelemetry__ExportMetrics=false
     depends_on:
       aegon.database:
         condition: service_healthy
@@ -49,6 +51,8 @@ services:
     environment:
       - ACCEPT_EULA=Y
       - SEQ_FIRSTRUN_ADMINPASSWORD=admin
+    ports:
+      - "8081:80"
     restart: unless-stopped
 
 volumes:

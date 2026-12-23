@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Aegon.Common.Domain;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -19,15 +20,18 @@ internal sealed class RequestLoggingPipelineBehavior<TRequest, TResponse>(
         string moduleName = GetModuleName(typeof(TRequest).FullName!);
         string requestName = typeof(TRequest).FullName;
 
+        // A request outside any trace comes from a job on a timer, every few seconds: only its errors are worth reading
+        LogLevel level = Activity.Current is null ? LogLevel.Debug : LogLevel.Information;
+
         using (LogContext.PushProperty("Module", moduleName))
         {
-            logger.LogInformation("Processing request {RequestName}", requestName);
+            logger.Log(level, "Processing request {RequestName}", requestName);
 
             TResponse result = await next(cancellationToken);
 
             if (result.IsSuccess)
             {
-                logger.LogInformation("Completed request {RequestName}", requestName);
+                logger.Log(level, "Completed request {RequestName}", requestName);
             }
             else
             {

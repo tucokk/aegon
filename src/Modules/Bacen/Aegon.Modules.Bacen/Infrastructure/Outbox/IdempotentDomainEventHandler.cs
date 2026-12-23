@@ -3,6 +3,7 @@ using Aegon.Common.Application.Data;
 using Aegon.Common.Application.Messaging;
 using Aegon.Common.Domain;
 using Aegon.Common.Infrastructure.Outbox;
+using Aegon.Common.Infrastructure.Tracing;
 using Aegon.Modules.Bacen.Database;
 using Dapper;
 
@@ -25,7 +26,9 @@ public class IdempotentDomainEventHandler<TDomainEvent>(
             return;
         }
         
-        await decorated.Handle(domainEvent, cancellationToken);
+        await MessageTracing.TraceHandlerAsync(
+            decorated.GetType(),
+            () => decorated.Handle(domainEvent, cancellationToken));
         
         await InsertOutboxConsumerAsync(connection, outboxMessageConsumer);
     }

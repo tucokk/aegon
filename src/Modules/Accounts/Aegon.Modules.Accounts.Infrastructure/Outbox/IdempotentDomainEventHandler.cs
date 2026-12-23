@@ -1,3 +1,4 @@
+using Aegon.Common.Infrastructure.Tracing;
 using System.Data.Common;
 using Dapper;
 using Aegon.Common.Application.Data;
@@ -23,7 +24,9 @@ public class IdempotentDomainEventHandler<TDomainEvent>(
             return;
         }
         
-        await decorated.Handle(domainEvent, cancellationToken);
+        await MessageTracing.TraceHandlerAsync(
+            decorated.GetType(),
+            () => decorated.Handle(domainEvent, cancellationToken));
         
         await InsertOutboxConsumerAsync(connection, outboxMessageConsumer);
     }

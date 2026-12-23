@@ -24,15 +24,16 @@ services:
       - 6379:6379
     restart: unless-stopped
 
-  aegon.seq:
-    image: datalust/seq:latest
-    container_name: Aegon.Seq
+  # Traces, logs and metrics by OTLP, kept in memory: restarting the container clears them
+  aegon.aspire:
+    image: mcr.microsoft.com/aspire/dashboard:latest
+    container_name: Aegon.Aspire
     environment:
-      - ACCEPT_EULA=Y
-      - SEQ_FIRSTRUN_ADMINPASSWORD=admin
+      - ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS=true
     ports:
-      - 5341:5341
-      - 8081:80
+      - 18888:18888
+      - 4317:18889
+      - 4318:18890
     restart: unless-stopped
 
 volumes:

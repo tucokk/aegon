@@ -1,3 +1,4 @@
+using Aegon.Common.Infrastructure.Tracing;
 using System.Data.Common;
 using Dapper;
 using Aegon.Common.Application.Data;
@@ -25,7 +26,9 @@ public class IdempotentIntegrationEventHandler<TIntegrationEvent>(
             return;
         }
 
-        await decorated.Handle(integrationEvent, cancellationToken);
+        await MessageTracing.TraceHandlerAsync(
+            decorated.GetType(),
+            () => decorated.Handle(integrationEvent, cancellationToken));
 
         await InsertInboxConsumerAsync(connection, inboxMessageConsumer);
     }

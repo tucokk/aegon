@@ -6,6 +6,7 @@ public sealed class InboxMessage
     public string Type { get; init; } = string.Empty;
     public string Content { get; init; } = string.Empty;
     public DateTime OccurredAtUtc { get; init; }
+    public string? TraceContext { get; init; }
     public InboxMessageStatus Status { get; private set; } = InboxMessageStatus.Pending;
     public int Attempts { get; private set; }
     public DateTime? ProcessedAtUtc { get; private set; }

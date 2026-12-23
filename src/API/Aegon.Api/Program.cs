@@ -3,6 +3,7 @@ using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Aegon.Api.Extensions;
 using Aegon.Api.Middleware;
+using Aegon.Api.Telemetry;
 using Aegon.Common.Application;
 using Aegon.Common.Infrastructure;
 using Aegon.Common.Presentation.Endpoints;
@@ -14,8 +15,7 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Host.UseSerilog((context, config) =>
-    config.ReadFrom.Configuration(context.Configuration));
+builder.AddTelemetry();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
