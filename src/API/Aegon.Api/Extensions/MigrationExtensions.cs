@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Aegon.Modules.Bacen.Database;
 using Aegon.Modules.Example.Infrastructure.Database;
 using Aegon.Modules.Accounts.Infrastructure.Database;
+using Aegon.Modules.Spi.Infrastructure.Database;
 
 namespace Aegon.Api.Extensions;
 
@@ -15,6 +16,7 @@ internal static class MigrationExtensions
         ApplyMigration<ExampleDbContext>(scope);
         ApplyMigration<AccountsDbContext>(scope);
         ApplyMigration<BacenDbContext>(scope);
+        ApplyMigration<SpiDbContext>(scope);
     }
 
     private static void ApplyMigration<TDbContext>(this IServiceScope scope)

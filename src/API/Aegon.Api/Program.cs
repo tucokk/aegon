@@ -10,6 +10,7 @@ using Aegon.Common.Presentation.Endpoints;
 using Aegon.Modules.Bacen;
 using Aegon.Modules.Example.Infrastructure;
 using Aegon.Modules.Accounts.Infrastructure;
+using Aegon.Modules.Spi.Infrastructure;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -28,7 +29,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddApplication([
     Aegon.Modules.Example.Application.AssemblyReference.Assembly,
     Aegon.Modules.Accounts.Application.AssemblyReference.Assembly,
-    Aegon.Modules.Bacen.AssemblyReference.Assembly
+    Aegon.Modules.Bacen.AssemblyReference.Assembly,
+    Aegon.Modules.Spi.Application.AssemblyReference.Assembly
 ]);
 
 string databaseConnectionString = builder.Configuration.GetConnectionString("Database")!;
@@ -37,13 +39,14 @@ string redisConnectionString = builder.Configuration.GetConnectionString("Cache"
 builder.Services.AddInfrastructure(
     [
         ExampleModule.ConfigureConsumers,
-        AccountsModule.ConfigureConsumers
+        AccountsModule.ConfigureConsumers,
+        SpiModule.ConfigureConsumers
     ],
     databaseConnectionString,
     redisConnectionString);
 
 builder.Configuration.AddModuleConfiguration(
-    ["example", "accounts", "bacen"]);
+    ["example", "accounts", "bacen", "spi"]);
 
 builder.Services.AddHealthChecks()
     .AddNpgSql(databaseConnectionString)
@@ -52,6 +55,7 @@ builder.Services.AddHealthChecks()
 builder.Services.AddExampleModule(builder.Configuration);
 builder.Services.AddAccountsModule(builder.Configuration);
 builder.Services.AddBacenModule(builder.Configuration);
+builder.Services.AddSpiModule(builder.Configuration);
 
 var app = builder.Build();
 
