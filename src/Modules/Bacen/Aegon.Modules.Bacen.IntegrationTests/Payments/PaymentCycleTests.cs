@@ -246,6 +246,27 @@ public sealed class PaymentCycleTests(IntegrationTestWebAppFactory factory) : Ba
         (await GetAccountAsync(Receiver)).Balance.ShouldBe(150m);
     }
 
+    [Fact]
+    public async Task Notices_Should_RecordTheMessageDefinition()
+    {
+        // Arrange
+        await OpenAccountsAsync(payerBalance: 1000m);
+        string endToEndId = PaymentMessages.NewEndToEndId(Payer);
+        await SendAsync(Payer, PaymentMessages.CreditTransfer(Payer, endToEndId, Payer, Receiver, 150m));
+
+        // Act
+        await SendAsync(Receiver, PaymentMessages.StatusReport(Receiver, endToEndId, "ACSP"));
+
+        // Assert
+        List<string?> definitions = await WithDbContextAsync(db => db.OutboundMessages
+            .AsNoTracking()
+            .OrderBy(m => m.Sequence)
+            .Select(m => m.Definition)
+            .ToListAsync());
+
+        definitions.ShouldBe(["pacs.008.spi.1.16", "pacs.002.spi.1.18", "pacs.002.spi.1.18"], ignoreOrder: true);
+    }
+
     private async Task<string> InitiateAsync(decimal amount)
     {
         string endToEndId = PaymentMessages.NewEndToEndId(Payer);

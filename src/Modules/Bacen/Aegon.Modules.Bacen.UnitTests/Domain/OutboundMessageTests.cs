@@ -11,7 +11,7 @@ public sealed class OutboundMessageTests
     public void Enqueue_Should_StartPendingWithAResourceId()
     {
         // Act
-        var message = OutboundMessage.Enqueue(Ispb.Create("99999010").Value, "<A/>"u8.ToArray(), UtcNow);
+        var message = OutboundMessage.Enqueue(Ispb.Create("99999010").Value, null, "<A/>"u8.ToArray(), UtcNow);
 
         // Assert
         message.Status.ShouldBe(OutboundMessageStatus.Pending);
@@ -24,7 +24,7 @@ public sealed class OutboundMessageTests
     public void Deliver_Should_KeepTheResourceId_WhenDeliveredAgain()
     {
         // Arrange
-        var message = OutboundMessage.Enqueue(Ispb.Create("99999010").Value, "<A/>"u8.ToArray(), UtcNow);
+        var message = OutboundMessage.Enqueue(Ispb.Create("99999010").Value, null, "<A/>"u8.ToArray(), UtcNow);
         ResourceId resourceId = message.ResourceId;
         var secondStream = Guid.NewGuid();
 
@@ -44,7 +44,7 @@ public sealed class OutboundMessageTests
     public void MarkAsRead_Should_RecordWhenItWasRead()
     {
         // Arrange
-        var message = OutboundMessage.Enqueue(Ispb.Create("99999010").Value, "<A/>"u8.ToArray(), UtcNow);
+        var message = OutboundMessage.Enqueue(Ispb.Create("99999010").Value, null, "<A/>"u8.ToArray(), UtcNow);
         message.Deliver(Guid.NewGuid(), "token", UtcNow);
 
         // Act
@@ -59,7 +59,7 @@ public sealed class OutboundMessageTests
     public void Release_Should_PutTheMessageBackInTheQueueWithTheSameResourceId()
     {
         // Arrange
-        var message = OutboundMessage.Enqueue(Ispb.Create("99999010").Value, "<A/>"u8.ToArray(), UtcNow);
+        var message = OutboundMessage.Enqueue(Ispb.Create("99999010").Value, null, "<A/>"u8.ToArray(), UtcNow);
         ResourceId resourceId = message.ResourceId;
         message.Deliver(Guid.NewGuid(), "token", UtcNow);
 

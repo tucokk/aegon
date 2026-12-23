@@ -4,8 +4,10 @@ using System.Net.Http.Headers;
 using System.Text;
 using Aegon.Modules.Bacen.Domain.Messages;
 using Aegon.Modules.Bacen.Domain.Streams;
+using Aegon.Modules.Bacen.Features.Streams;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Aegon.Modules.Bacen.IntegrationTests.Streams;
 
@@ -390,10 +392,31 @@ public sealed class StreamTests(IntegrationTestWebAppFactory factory) : BaseInte
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
+    [Fact]
+    public async Task ExpireIdleStreams_Should_ExpireOnlyTheIdleStreams()
+    {
+        // Arrange
+        string idle = PullNext(await IcomClient.GetAsync(Start)).Split('/')[^1];
+        await WithDbContextAsync(db => db.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE bacen.outbound_streams SET last_activity_at_utc = last_activity_at_utc - interval '1 hour' WHERE current_token = {idle}"));
+        string active = PullNext(await IcomClient.GetAsync(Start)).Split('/')[^1];
+
+        // Act
+        using (IServiceScope scope = Factory.Services.CreateScope())
+        {
+            // The job does not read the Quartz context
+            await ActivatorUtilities.CreateInstance<ExpireIdleStreams>(scope.ServiceProvider).Handle(null!);
+        }
+
+        // Assert
+        (await StatusOfAsync(idle)).ShouldBe(OutboundStreamStatus.Expired);
+        (await StatusOfAsync(active)).ShouldBe(OutboundStreamStatus.Open);
+    }
+
     private Task<OutboundMessage> EnqueueAsync(string content) =>
         WithDbContextAsync(async db =>
         {
-            var message = OutboundMessage.Enqueue(Participant(Ispb), Encoding.UTF8.GetBytes(content), DateTime.UtcNow);
+            var message = OutboundMessage.Enqueue(Participant(Ispb), null, Encoding.UTF8.GetBytes(content), DateTime.UtcNow);
             db.OutboundMessages.Add(message);
             await db.SaveChangesAsync();
 
@@ -411,6 +434,12 @@ public sealed class StreamTests(IntegrationTestWebAppFactory factory) : BaseInte
 
         return $"/api/v1/out/{Ispb}/stream/{previous}";
     }
+
+    private Task<OutboundStreamStatus> StatusOfAsync(string currentToken) =>
+        WithDbContextAsync(db => db.OutboundStreams.AsNoTracking()
+            .Where(s => s.CurrentToken == currentToken)
+            .Select(s => s.Status)
+            .SingleAsync());
 
     private Task<OutboundMessage> GetMessageAsync(Guid id) =>
         WithDbContextAsync(db => db.OutboundMessages.AsNoTracking().SingleAsync(m => m.Id == id));

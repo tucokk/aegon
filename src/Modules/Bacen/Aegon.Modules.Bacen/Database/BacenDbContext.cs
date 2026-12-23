@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Aegon.Modules.Bacen.Database;
 
-public sealed class BacenDbContext(DbContextOptions<BacenDbContext> options) : DbContext(options)
+public sealed partial class BacenDbContext(DbContextOptions<BacenDbContext> options) : DbContext(options)
 {
     public DbSet<InboundMessage> InboundMessages { get; set; }
     public DbSet<OutboundMessage> OutboundMessages { get; set; }

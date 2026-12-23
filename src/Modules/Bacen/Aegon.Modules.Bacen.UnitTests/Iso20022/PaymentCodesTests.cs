@@ -1,5 +1,5 @@
 using Aegon.Modules.Bacen.Domain.Payments;
-using Aegon.Modules.Bacen.Iso20022;
+using Aegon.Modules.Bacen.Infrastructure.Iso20022;
 
 namespace Aegon.Modules.Bacen.UnitTests.Iso20022;
 

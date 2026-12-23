@@ -21,16 +21,24 @@ internal sealed class OpenConfiguredPiAccounts(
         using IServiceScope scope = serviceScopeFactory.CreateScope();
         BacenDbContext dbContext = scope.ServiceProvider.GetRequiredService<BacenDbContext>();
 
-        HashSet<Ispb> existing = (await dbContext.PiAccounts
+        HashSet<Ispb> existing =
+        [
+            .. await dbContext.PiAccounts
                 .Select(a => a.Ispb)
-                .ToListAsync(cancellationToken))
-            .ToHashSet();
+                .ToListAsync(cancellationToken)
+        ];
+        
 
-        PiAccount[] accounts = options.Value.Participants
-            .Select(p => (Ispb: Ispb.Create(p.Ispb).Value, Participant: p))
-            .Where(p => !existing.Contains(p.Ispb))
-            .Select(p => PiAccount.Open(p.Ispb, p.Participant.InitialBalance, p.Participant.Active, dateTimeProvider.UtcNow))
-            .ToArray();
+        PiAccount[] accounts =
+        [
+            .. options.Value.Participants
+                .Select(p =>
+                    (Ispb: Ispb.Create(p.Ispb).Value, Participant: p))
+                .Where(p =>
+                    !existing.Contains(p.Ispb))
+                .Select(p =>
+                    PiAccount.Open(p.Ispb, p.Participant.InitialBalance, p.Participant.Active, dateTimeProvider.UtcNow))
+        ];
 
         dbContext.PiAccounts.AddRange(accounts);
         await dbContext.SaveChangesAsync(cancellationToken);

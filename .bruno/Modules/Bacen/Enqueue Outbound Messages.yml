@@ -28,3 +28,4 @@ settings:
 docs: |-
   Simulator control route (not part of the ICOM): puts a message on the output stream of the PSP, as if the SPI
   had generated it. Accepts the same bodies as Send Message (XML or multipart). Expects 201 Created with PI-ResourceId.
+  The message type (definition) is recorded from the Envelope namespace, or left empty when it is not in the catalog.

@@ -1,14 +1,16 @@
 using System.Reflection;
 using Aegon.Common.Application.Messaging;
+using Aegon.Common.Infrastructure.Jobs;
 using Aegon.Common.Infrastructure.Outbox;
+using Aegon.Modules.Bacen.Application.Abstractions.Messages;
 using Aegon.Modules.Bacen.Database;
 using Aegon.Modules.Bacen.Features.Catalog;
-using Aegon.Modules.Bacen.Features.Payments;
 using Aegon.Modules.Bacen.Features.PiAccounts;
 using Aegon.Modules.Bacen.Features.Streams;
 using Aegon.Modules.Bacen.Icom;
-using Aegon.Modules.Bacen.Iso20022;
-using Aegon.Modules.Bacen.Outbox;
+using Aegon.Modules.Bacen.Infrastructure.Iso20022;
+using Aegon.Modules.Bacen.Infrastructure.Messaging;
+using Aegon.Modules.Bacen.Infrastructure.Outbox;
 using Aegon.Modules.Bacen.Simulator;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -53,6 +55,7 @@ public static class BacenModule
 
             services.Configure<OutboxOptions>(configuration.GetSection("Bacen:Outbox"));
             services.ConfigureOptions<ConfigureProcessOutboxJob>();
+            services.AddJobs(AssemblyReference.Assembly);
         }
 
         private void AddIcom(IConfiguration configuration)
@@ -65,8 +68,9 @@ public static class BacenModule
             services.Configure<PiAccountOptions>(configuration.GetSection(PiAccountOptions.SectionName));
             services.AddScoped<StreamDelivery>();
             services.AddSingleton<MessageSchemas>();
-            services.AddSingleton<MessageValidator>();
-            services.AddScoped<PaymentMessenger>();
+            services.AddSingleton<IMessageValidator, MessageValidator>();
+            services.AddSingleton<IPaymentInstructionReader, Iso20022PaymentInstructionReader>();
+            services.AddScoped<IParticipantNotifier, IcomParticipantNotifier>();
             services.AddHostedService<OpenConfiguredPiAccounts>();
 
             int port = configuration.GetSection(IcomOptions.SectionName).Get<IcomOptions>()?.Port ?? 0;

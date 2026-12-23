@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 using Aegon.Modules.Bacen.Database;
-using Aegon.Modules.Bacen.Outbox;
+using Aegon.Modules.Bacen.Infrastructure.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

@@ -3,7 +3,7 @@ using Aegon.Common.Domain;
 using Aegon.Modules.Bacen.Database;
 using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Domain.Messages;
-using Aegon.Modules.Bacen.Features.Messages.ReceiveMessages;
+using Aegon.Modules.Bacen.Features.Messages;
 using FluentValidation.Results;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;

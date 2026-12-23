@@ -75,6 +75,5 @@ settings:
 docs: |-
   The receiver 99999020 accepts (ACSP) the payment of the last Send Message, matched by its EndToEndId.
   Expects 201 Created. Through the outbox, the SPI settles: debits 99999010, credits 99999020, sends pacs.002 ACCC
-  to 99999020 and ACSC to 99999010. To reject, change TxSts to RJCT and add, after it,
-  <StsRsnInf><Rsn><Cd>AC03</Cd></Rsn></StsRsnInf>: the block is released and both get a RJCT.
+  to 99999020 and ACSC to 99999010. To reject instead, run Send Payment Rejection.
   Without a payment waiting for 99999020, the answer is an admi.002 with AddtlData EndToEndId=...

@@ -26,21 +26,30 @@ internal sealed class CloseStream
         public async Task<Result> Handle(Command request, CancellationToken cancellationToken)
         {
             await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-
-            Result<OutboundStream> stream = await delivery.OpenStreamWithLockAsync(Ispb.Create(request.Ispb).Value, request.PullToken, cancellationToken);
-
-            if (stream.IsFailure)
+            
+            if (!Ispb.Create(request.Ispb).TryGetValue(out Ispb ispb, out Error ispbError))
             {
-                return stream.Error;
+                return ispbError;
+            }
+
+            Result<OutboundStream> streamResult = await delivery.OpenStreamWithLockAsync(
+                ispb,
+                request.PullToken,
+                cancellationToken);
+
+            if (!streamResult.TryGetValue(out OutboundStream stream, out Error streamError))
+            {
+                return streamError;
             }
 
             // The previous token means the last answer was lost: nothing to confirm
-            if (request.PullToken == stream.Value.CurrentToken)
+            if (request.PullToken == stream.CurrentToken)
             {
-                await delivery.AcknowledgeAsync(stream.Value, request.PullToken, cancellationToken);
+                await delivery.AcknowledgeAsync(stream, request.PullToken, cancellationToken);
             }
 
-            stream.Value.Close(dateTimeProvider.UtcNow);
+            stream.Close(dateTimeProvider.UtcNow);
+            
             await dbContext.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
@@ -53,20 +62,20 @@ internal sealed class CloseStream
         public void MapEndpoint(IEndpointRouteBuilder app)
         {
             app.MapDelete("api/v1/out/{ispb:ispb}/stream/{pullToken}", async (
-                    string ispb,
-                    string pullToken,
-                    ISender sender,
-                    CancellationToken cancellationToken) =>
-                {
-                    Result result = await sender.Send(new Command(ispb, pullToken), cancellationToken);
+                string ispb,
+                string pullToken,
+                ISender sender,
+                CancellationToken cancellationToken) =>
+            {
+                Result result = await sender.Send(new Command(ispb, pullToken), cancellationToken);
 
-                    return result.IsSuccess
-                        ? Results.Ok()
-                        : IcomResults.Problem(result.Error);
-                })
-                .WithSummary("Confirm the last read and close the stream")
-                .Produces(StatusCodes.Status200OK)
-                .ProducesIcomProblems(StatusCodes.Status404NotFound, StatusCodes.Status410Gone);
+                return result.IsSuccess
+                    ? Results.Ok()
+                    : IcomResults.Problem(result.Error);
+            })
+            .WithSummary("Confirm the last read and close the stream")
+            .Produces(StatusCodes.Status200OK)
+            .ProducesIcomProblems(StatusCodes.Status404NotFound, StatusCodes.Status410Gone);
         }
     }
 }

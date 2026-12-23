@@ -1,7 +1,8 @@
 using System.Xml.Linq;
+using Aegon.Modules.Bacen.Application.Abstractions.Messages;
 using Aegon.Modules.Bacen.Domain;
 using Aegon.Modules.Bacen.Features.Catalog;
-using Aegon.Modules.Bacen.Iso20022;
+using Aegon.Modules.Bacen.Infrastructure.Iso20022;
 using Microsoft.Extensions.Options;
 
 namespace Aegon.Modules.Bacen.UnitTests.Iso20022;
@@ -16,7 +17,7 @@ public sealed class Admi002Tests
     public void Create_Should_BeValidAgainstTheXsd()
     {
         // Act
-        byte[] content = Admi002.Create(Ispb.Create("99999010").Value, "RUEkBcEPZ/0RXw6MnruFHGaLlc9V3j7IN", MessageRejection.InvalidXml("NbOfTxs", "Invalid value"), UtcNow);
+        byte[] content = Admi002.Create(Ispb.Create("99999010").Value, "RUEkBcEPZ/0RXw6MnruFHGaLlc9V3j7IN", MessageRejections.InvalidXml("NbOfTxs", "Invalid value"), UtcNow);
 
         // Assert
         var validator = new MessageValidator(
@@ -30,7 +31,7 @@ public sealed class Admi002Tests
     public void Create_Should_AddressTheSenderFromTheSpi()
     {
         // Act
-        XDocument admi002 = Load(Admi002.Create(Ispb.Create("99999010").Value, "M9999901012345678901234567890123", MessageRejection.WrongSender("99999020", "99999010"), UtcNow));
+        XDocument admi002 = Load(Admi002.Create(Ispb.Create("99999010").Value, "M9999901012345678901234567890123", MessageRejections.WrongSender("99999020", "99999010"), UtcNow));
 
         // Assert
         XElement header = admi002.Root!.Element(Ns + "AppHdr")!;
@@ -45,7 +46,7 @@ public sealed class Admi002Tests
     public void Create_Should_FillTheReferenceAndTheReason()
     {
         // Act
-        XDocument admi002 = Load(Admi002.Create(Ispb.Create("99999010").Value, "M9999901012345678901234567890123", MessageRejection.WrongSender("99999020", "99999010"), UtcNow));
+        XDocument admi002 = Load(Admi002.Create(Ispb.Create("99999010").Value, "M9999901012345678901234567890123", MessageRejections.WrongSender("99999020", "99999010"), UtcNow));
 
         // Assert
         admi002.Descendants(Ns + "Ref").Single().Value.ShouldBe("M9999901012345678901234567890123");
@@ -76,7 +77,7 @@ public sealed class Admi002Tests
         byte[] content = Admi002.Create(
             Ispb.Create("99999020").Value,
             "M9999902012345678901234567890123",
-            MessageRejection.ProcessingError("E999990102026122014309abcDEF1234", "Sem pagamento"),
+            MessageRejections.ProcessingError("E999990102026122014309abcDEF1234", "Sem pagamento"),
             UtcNow);
 
         // Assert
